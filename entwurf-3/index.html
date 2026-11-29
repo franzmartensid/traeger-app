@@ -803,6 +803,21 @@ body { font-variant-numeric: tabular-nums; }
 .z-zeile .z-ok { color: var(--grey); }
 .z-zeile .z-offen { font-weight: 600; }
 .z-zeile .z-frage { font-weight: 600; color: var(--frage); }
+/* Assistent: Werkstätten mit 3D-Daten und Unterlagen */
+.sb-daten { grid-column: 2 / 4; grid-row: 3; margin-top: 10px; display: grid; gap: 10px; }
+.sb-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sb-knoepfe .btn { min-height: 42px; font-size: 15px; padding: 0 8px; }
+.pdatei { display: grid; grid-template-columns: 44px minmax(0, 1fr) 32px; gap: 10px; align-items: start; }
+.pdatei .rest { display: grid; gap: 6px; min-width: 0; }
+.pdatei .rest > .text { min-height: 40px; display: flex; align-items: center; overflow-wrap: anywhere; }
+.pdatei input, .pdatei select { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-feld); padding: 0 10px; background: var(--surface); color: var(--ink); font: 400 15px/1.2 var(--font); }
+.pdatei input:focus, .pdatei select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.pdatei .mini-btn { width: 32px; height: 32px; margin-top: 4px; }
+.vorschau.klein.dok { color: var(--grey); }
+.vorschau.klein.dok svg { width: 20px; height: 20px; }
+.p-werkstaetten { margin-top: 12px; }
+.p-werkstaetten::before { display: none; }
+.p-werkstaetten .stationsblock + .stationsblock { border-top: 1px solid var(--line); padding-top: 14px; }
 </style>
 </head>
 <body>
@@ -2180,7 +2195,7 @@ body { font-variant-numeric: tabular-nums; }
     if (!w0) return { kopf, body: `<section class="karte">${dokZeilen(a.unterlagen.filter(u => u.station == null)) || '<p class="leer">Keine Unterlagen</p>'}</section>` };
     // Unterlagen, zuerst der Auftragstext dieser Station. Eine Werkstatt sieht nur ihren eigenen.
     const docs = a.unterlagen.filter(u => u.station == null || u.station === nr);
-    const textZeile = state.ich === "AG" || rolleVon(a, nr) === state.ich
+    const textZeile = (st(a, nr).leistung || "").trim() && (state.ich === "AG" || rolleVon(a, nr) === state.ich)
       ? `<div class="zeile dokzeile-a"><button class="dok-auf" type="button" data-act="auftragstext" data-nr="${nr}"><span class="dokic d-text">${ICO.dok}</span>
           <span class="rest"><span class="text">Auftragstext</span><span class="neben">Leistung für ${kurzName(a, nr)}</span></span></button></div>` : "";
     const unterlagen = `<section class="karte">${textZeile}${dokZeilen(docs) || (textZeile ? "" : '<p class="leer">Keine Unterlagen</p>')}</section>`;
@@ -2336,16 +2351,14 @@ body { font-variant-numeric: tabular-nums; }
     if (!q) return { kopf: "", body: "" };
     const w = WERK[q.werkstatt];
     const inhalt = [`Auftragstext zu Auftrag ${a.id}: ${a.titel}`, `${kurzName(a, nr)}, ${w.verfahren} bei ${w.name}`, "", "Leistung", q.leistung || "–", "",
-      `Stückzahl: ${a.auftrag.stueckzahl}`, `Termin: ${fmtDatum(a.auftrag.termin)}`, `Hinweise: ${a.auftrag.hinweise || "Keine"}`].join("\n");
+      `Stückzahl: ${a.auftrag.stueckzahl}`].join("\n");
     if (!TEXT_URL.has(inhalt)) TEXT_URL.set(inhalt, URL.createObjectURL(new Blob([inhalt], { type: "text/plain;charset=utf-8" })));
     const kopf = `<div class="blatt-kopf"><div class="kopfzeile"><button class="rundknopf" type="button" data-act="dok-zurueck" aria-label="Zurück">${ICO.zurueck}</button>
         <span class="btitel dok-titel">Auftragstext</span></div>
       <p class="neben">${kurzName(a, nr)}, ${esc(w.verfahren)} bei ${esc(w.name)}</p></div>`;
     const body = `<section class="karte"><h2 class="ktitel">Leistung</h2><p class="text leistung-text">${esc(q.leistung || "Keine Leistung angegeben.")}</p></section>
       <section class="karte"><h2 class="ktitel">Auftrag</h2>
-        <div class="zeile"><span class="rest neben">Stückzahl</span><span class="text">${a.auftrag.stueckzahl}</span></div>
-        <div class="zeile"><span class="rest neben">Termin</span><span class="text">${fmtDatum(a.auftrag.termin)}</span></div>
-        <div class="zeile"><span class="rest"><span class="neben">Hinweise</span><span class="text">${esc(a.auftrag.hinweise || "Keine")}</span></span></div></section>
+        <div class="zeile"><span class="rest neben">Stückzahl</span><span class="text">${a.auftrag.stueckzahl}</span></div></section>
       <div class="fusszeile dok-tasten"><a class="btn umriss block" href="${TEXT_URL.get(inhalt)}" download="Auftragstext-${a.id}-Station-${nr}.txt">${ICO.laden} Herunterladen</a></div>`;
     return { kopf, body };
   }
@@ -2463,13 +2476,83 @@ body { font-variant-numeric: tabular-nums; }
   }
 
   /* Änderung 6: Der Auftraggeber richtet ein Projekt ein */
-  const P_TITEL = ["Auftrag", "Werkstätten", "Bauteile", "Unterlagen", "Träger koppeln", "Prüfen und anlegen"];
+  const P_TITEL = ["Auftrag", "Werkstätten", "Träger koppeln", "Prüfen und anlegen"];
   function projektWeiterOk(p) {
     if (p.schritt === 0) return p.titel.trim().length > 0;
-    if (p.schritt === 1) return p.stationen.length > 0;
-    if (p.schritt === 2) return !p.modelle.some(x => x.laedt || (x.stufen || []).some(st => st.laedt)) && !p.baugruppen.some(g => g.laedt || g.teile.length < 2 || (g.stufen || []).some(st => st.laedt));
-    if (p.schritt === 4) return !!p.traeger;
+    if (p.schritt === 1) return p.stationen.length > 0 && !p.dateien.some(d => d.laedt || (d.rel === "gruppe" && (d.teile || []).length < 2));
+    if (p.schritt === 2) return !!p.traeger;
     return true;
+  }
+  /* Werkstätten aus der Datenbank: Treffer zur Suchzeile */
+  function trefferHtml(p) {
+    const q = (p.suche || "").trim().toLowerCase();
+    if (!q) return "";
+    const ids = Object.keys(WERK).filter(id => (WERK[id].name + " " + WERK[id].verfahren).toLowerCase().includes(q)).slice(0, 6);
+    if (!ids.length) return '<p class="leer">Keine Werkstatt gefunden</p>';
+    return `<section class="karte wahl">${ids.map(id => `<button class="zeile" type="button" data-act="p-werk" data-w="${id}">
+        <span class="rest"><span class="ktitel">${esc(WERK[id].name)}</span><span class="neben">${esc(WERK[id].verfahren)}</span></span><span class="textbtn">Hinzufügen</span></button>`).join("")}</section>`;
+  }
+  /* 3D-Daten je Werkstatt. Jede Datei ist ein Bauteil, das hier entsteht, ein beigestelltes Teil,
+     der Stand eines früheren Bauteils nach der Bearbeitung hier oder eine Baugruppe, die hier gefügt wird. */
+  const pIndex = (p, key) => p.stationen.findIndex(q => q.key === key);
+  const frueher = (p, d, k) => p.dateien.filter(e => e !== d && !e.laedt && (e.rel === "ag" || ((e.rel === "neu" || e.rel === "gruppe") && pIndex(p, e.an) < k)));
+  const inGruppe = (p, e, ausser) => p.dateien.some(g => g !== ausser && g.rel === "gruppe" && (g.teile || []).includes(e.id));
+  function relVorschlag(p, d, k) {
+    const q = p.stationen[k], hg = q ? WERK[q.w].hg : 0, fr = frueher(p, d, k);
+    const teile = fr.filter(e => (e.rel === "neu" || e.rel === "ag") && !inGruppe(p, e, d));
+    if (hg === 4 && teile.length >= 2) return { rel: "gruppe", teile: teile.map(e => e.id), ziel: null };
+    if ([2, 5, 6].includes(hg) && fr.length) {
+      const n = d.name.toLowerCase();
+      const z = fr.find(e => n.includes(e.name.toLowerCase())) || fr.find(e => !p.dateien.some(f => f !== d && f.an === d.an && f.rel === "stufe" && f.ziel === e.id)) || fr[fr.length - 1];
+      return { rel: "stufe", ziel: z.id, teile: [] };
+    }
+    return { rel: "neu", ziel: null, teile: [] };
+  }
+  function bereinigen(p) {
+    for (let r = 0; r < 2; r++) p.dateien.forEach(d => {
+      if (d.laedt) return;
+      const k = pIndex(p, d.an), fr = frueher(p, d, k);
+      if (d.rel === "stufe" && !fr.some(e => e.id === d.ziel)) Object.assign(d, relVorschlag(p, d, k));
+      if (d.rel === "gruppe") d.teile = (d.teile || []).filter(id => fr.some(e => e.id === id && (e.rel === "neu" || e.rel === "ag")));
+    });
+  }
+  /* Aus den Dateien je Werkstatt: Bauteile mit Bearbeitungen und Baugruppen für das Anlegen */
+  function ableiten(p) {
+    bereinigen(p);
+    const D = p.dateien.filter(d => !d.laedt);
+    const kopie = d => ({ id: d.id, name: (d.name || "").trim() || "Bauteil", datei: d.datei, min: d.min, max: d.max, ext: d.ext, dreiecke: d.dreiecke, draufsicht: d.draufsicht, kontur: d.kontur, stufen: [] });
+    p.modelle = D.filter(d => d.rel === "neu" || d.rel === "ag").map(d => Object.assign(kopie(d), { entsteht: d.rel === "ag" ? "AG" : d.an }));
+    p.baugruppen = D.filter(d => d.rel === "gruppe").map(d => Object.assign(kopie(d), { fuegt: d.an, teile: (d.teile || []).filter(id => p.modelle.some(x => x.id === id)) }));
+    D.filter(d => d.rel === "stufe").forEach(d => {
+      const z = p.modelle.find(x => x.id === d.ziel) || p.baugruppen.find(g => g.id === d.ziel);
+      if (z) z.stufen.push(Object.assign(kopie(d), { bei: d.an }));
+    });
+  }
+  function dateiZeile(p, d, k) {
+    if (d.laedt) return `<div class="pdatei"><span class="vorschau klein"></span><span class="rest"><span class="text">${esc(d.name)}</span><span class="neben">wird gelesen …</span></span><span></span></div>`;
+    const fr = frueher(p, d, k), teile = fr.filter(e => e.rel === "neu" || e.rel === "ag");
+    const wert = d.rel === "stufe" ? "stufe:" + d.ziel : d.rel;
+    const opt = (v, t) => `<option value="${v}" ${v === wert ? "selected" : ""}>${esc(t)}</option>`;
+    const optionen = opt("neu", "Wird hier gefertigt") + opt("ag", "Beigestellt vom Auftraggeber")
+      + fr.map(e => opt("stufe:" + e.id, `Bearbeitung von ${e.name}`)).join("")
+      + (teile.length >= 2 || d.rel === "gruppe" ? opt("gruppe", "Baugruppe, hier gefügt") : "");
+    const wahl = d.rel === "gruppe" ? `<span class="wahlreihe" role="group" aria-label="Teile der Baugruppe">${teile.map(e => {
+      const drin = (d.teile || []).includes(e.id), anderswo = !drin && inGruppe(p, e, d);
+      return `<button class="wahlknopf" type="button" data-act="p-teil" data-id="${d.id}" data-m="${e.id}" aria-pressed="${drin}" ${anderswo ? "disabled" : ""}>${esc(e.name)}</button>`;
+    }).join("")}</span>` : "";
+    const name = d.rel === "stufe" ? `<span class="text">${esc(d.datei || d.name)}</span>`
+      : `<input data-pdat="name" data-id="${d.id}" value="${esc(d.name)}" aria-label="${d.rel === "gruppe" ? "Name der Baugruppe" : "Name des Bauteils"}" autocomplete="off">`;
+    return `<div class="pdatei"><span class="vorschau klein"><img src="${vorschauBild(d, 76, 64)}" alt=""></span>
+      <span class="rest">${name}<select data-pdat="rel" data-id="${d.id}" aria-label="Bauteil">${optionen}</select>${wahl}</span>
+      <button class="mini-btn" type="button" data-act="p-3d-weg" data-id="${d.id}" aria-label="${esc(d.name)} entfernen">×</button></div>`;
+  }
+  function stationsDaten(p, s, k) {
+    const dat = p.dateien.filter(d => d.an === s.key).map(d => dateiZeile(p, d, k)).join("");
+    const doks = p.unterlagen.map((u, i) => [u, i]).filter(([u]) => u.station === s.key).map(([u, i]) => `<div class="pdatei"><span class="vorschau klein dok">${ICO.dok}</span>
+      <span class="rest"><span class="text">${esc(u.name)}</span></span>
+      <button class="mini-btn" type="button" data-act="p-dok-weg" data-i="${i}" aria-label="${esc(u.name)} entfernen">×</button></div>`).join("");
+    return `<div class="sb-daten">${dat}${doks}<div class="sb-knoepfe"><button class="btn umriss" type="button" data-act="p-3d" data-k="${s.key}">+ 3D-Daten</button>
+      <button class="btn umriss" type="button" data-act="p-dok" data-k="${s.key}">+ Unterlagen</button></div></div>`;
   }
   const bauteilZahl = p => (p.modelle.length ? p.modelle.length : p.bauteile);
   const PJ = () => ui.projekt || (ui.kette && ui.kette.p) || null;
@@ -2518,7 +2601,7 @@ body { font-variant-numeric: tabular-nums; }
            ${p.lauf && x.bid ? `<button class="textbtn klein" type="button" data-act="p-modell-tauschen" data-i="${k}">3D-Modell tauschen</button>` : ""}`;
       const stufen = stufenZeilen(x, k, "");
       return `<div class="modellzeile"><span class="vorschau"><img src="${vorschauBild(x, 112, 80)}" alt=""></span>
-          <span class="rest"><input data-pm="name" data-i="${k}" value="${esc(x.name)}" aria-label="Name des Bauteils" autocomplete="off"><span class="neben">${masz}${x.bid || x.fest ? "" : ` <button class="textbtn klein" type="button" data-act="p-modell-kippen" data-i="${k}">Kippen</button>`}</span>${entsteht}</span>
+          <span class="rest"><input data-pm="name" data-i="${k}" value="${esc(x.name)}" aria-label="Name des Bauteils" autocomplete="off"><span class="neben">${masz}</span>${entsteht}</span>
           ${x.bid ? "<span></span>" : `<button class="mini-btn" type="button" data-act="p-modell-weg" data-i="${k}" aria-label="${esc(x.name)} entfernen">×</button>`}
           <div class="stufen-block">${stufen}${plusBearbeitung(k, "")}</div></div>`;
     }).join("");
@@ -2533,7 +2616,7 @@ body { font-variant-numeric: tabular-nums; }
           <span class="rest"><span class="ktitel">${esc(g.name)}</span><span class="neben gesperrt">Gefügt bei ${stationText(pFuegt(p, g))}</span></span><span></span>
           <div class="stufen-block">${stufenZeilen(g, k, "g")}${plusBearbeitung(k, "g")}</div></div>`;
       return `<div class="modellzeile gruppe"><span class="vorschau"><img src="${vorschauBild(g, 112, 80)}" alt=""></span>
-          <span class="rest"><input data-pg="name" data-i="${k}" value="${esc(g.name)}" aria-label="Name der Baugruppe" autocomplete="off">${g.gid ? "" : `<span class="neben">${masse([g.ext[0], g.ext[2], g.ext[1]])} mm <button class="textbtn klein" type="button" data-act="p-gruppe-kippen" data-i="${k}">Kippen</button></span>`}
+          <span class="rest"><input data-pg="name" data-i="${k}" value="${esc(g.name)}" aria-label="Name der Baugruppe" autocomplete="off">
           <span class="wahlreihe" role="group" aria-label="Teile der Baugruppe">${fertig.map(x => {
             const drin = g.teile.includes(x.id), anderswo = !drin && p.baugruppen.some(h => h !== g && h.teile.includes(x.id));
             return `<button class="wahlknopf" type="button" data-act="p-gruppe-teil" data-i="${k}" data-m="${x.id}" aria-pressed="${drin}" ${anderswo ? "disabled" : ""}>${esc(x.name)}</button>`;
@@ -2556,37 +2639,21 @@ body { font-variant-numeric: tabular-nums; }
     let body = "";
     if (i === 0) {
       body = `<label class="feld"><span class="beschr">Bezeichnung</span><input data-p="titel" type="text" value="${esc(p.titel)}" autocomplete="off"></label>
-        <div class="tasten"><label class="feld"><span class="beschr">Stückzahl</span><input data-p="stueckzahl" type="number" min="1" inputmode="numeric" value="${p.stueckzahl}"></label>
-        <label class="feld"><span class="beschr">Termin</span><input data-p="termin" type="date" value="${esc(p.termin)}"></label></div>
-        <label class="feld"><span class="beschr">Hinweise für alle Stationen</span><textarea data-p="hinweise" rows="2">${esc(p.hinweise)}</textarea></label>`;
+        <label class="feld"><span class="beschr">Stückzahl</span><input data-p="stueckzahl" type="number" min="1" inputmode="numeric" value="${p.stueckzahl}"></label>`;
     } else if (i === 1) {
+      bereinigen(p);
       const glieder = p.stationen.map((s, k) => {
         const w = WERK[s.w];
-        return stationsBlock({ nr: k + 1, name: esc(w.name), meta: `${esc(w.verfahren)}, Hauptgruppe ${w.hg}`,
+        return stationsBlock({ nr: k + 1, name: esc(w.name), meta: esc(w.verfahren),
           tasten: `<button class="mini-btn" type="button" data-act="p-hoch" data-i="${k}" ${k === 0 ? "disabled" : ""} aria-label="${esc(w.name)} nach vorn">↑</button>
             <button class="mini-btn" type="button" data-act="p-runter" data-i="${k}" ${k === p.stationen.length - 1 ? "disabled" : ""} aria-label="${esc(w.name)} nach hinten">↓</button>
             <button class="mini-btn" type="button" data-act="p-weg" data-i="${k}" aria-label="${esc(w.name)} entfernen">×</button>`,
-          feld: `<textarea class="sb-leistung" data-ps="leistung" data-i="${k}" rows="2" placeholder="Leistung" aria-label="Leistung von ${esc(w.name)}">${esc(s.leistung || "")}</textarea>` });
+          feld: stationsDaten(p, s, k) });
       }).join("");
-      const wahl = p.waehlen ? `<section class="karte wahl">${Object.keys(WERK).map(id => `<button class="zeile" type="button" data-act="p-werk" data-w="${id}">
-          <span class="rest"><span class="ktitel">${esc(WERK[id].name)}</span><span class="neben">${esc(WERK[id].verfahren)}</span><span class="neben">${esc(WERK[id].adresse)}</span></span><span class="textbtn">Hinzufügen</span></button>`).join("")}</section>` : "";
-      body = `<div class="kette"><div class="kglied"><span class="knoten a">A</span><span class="rest"><span class="ktitel">Auftraggeber</span></span></div>
-        ${glieder || '<div class="kglied"><span class="knoten a">?</span><span class="rest neben">Noch keine Werkstatt gewählt</span></div>'}
-        <div class="kglied"><span class="knoten a">A</span><span class="rest"><span class="ktitel">Rückkehr</span></span></div></div>
-        <button class="btn umriss block" type="button" data-act="p-waehlen" aria-expanded="${!!p.waehlen}" style="margin-bottom:12px">${p.waehlen ? "Liste schließen" : "+ Werkstatt hinzufügen"}</button>${wahl}`;
+      body = `<label class="feld"><span class="beschr">Werkstatt suchen</span><input data-p="suche" type="search" value="${esc(p.suche || "")}" autocomplete="off" enterkeyhint="search"></label>
+        <div id="pTreffer">${trefferHtml(p)}</div>
+        ${glieder ? `<div class="kette p-werkstaetten">${glieder}</div>` : ""}`;
     } else if (i === 2) {
-      body = bauteilSchritt(p);
-    } else if (i === 3) {
-      const optStation = sel => `<option value="">Alle Stationen</option>` + p.stationen.map((s, k) => `<option value="${s.key}" ${sel === s.key ? "selected" : ""}>Station ${k + 1}, ${esc(WERK[s.w].name)}</option>`).join("");
-      const arten = ["Zeichnung", "3D-Modell", "Prüfplan", "Sonstiges"];
-      const zeilen = p.unterlagen.map((u, k) => `<div class="dokzeile"><div class="reihe"><span class="name">${esc(u.name)}</span>
-          <button class="mini-btn" type="button" data-act="p-dok-weg" data-i="${k}" aria-label="${esc(u.name)} entfernen">×</button></div>
-          <div class="reihe"><select data-pd="art" data-i="${k}" aria-label="Art der Unterlage">${arten.map(x => `<option ${x === u.art ? "selected" : ""}>${x}</option>`).join("")}</select>
-          <input data-pd="index" data-i="${k}" value="${esc(u.index)}" aria-label="Index" style="width:64px"></div>
-          <select data-pd="station" data-i="${k}" aria-label="Für welche Station">${optStation(u.station)}</select></div>`).join("");
-      body = `<button class="btn umriss block" type="button" data-act="p-datei" style="margin-bottom:12px">Datei wählen</button>
-        <section class="karte">${zeilen || '<p class="leer">Noch keine Unterlagen.</p>'}</section>`;
-    } else if (i === 4) {
       if (p.traeger) {
         body = `<div class="status fertig"><span class="ico">${ICO.haken}</span><div><p class="t">Träger ${p.traeger} gekoppelt</p></div></div>
           <button class="textbtn" type="button" data-act="p-scan-neu">Anderen Träger scannen</button>`;
@@ -2595,19 +2662,15 @@ body { font-variant-numeric: tabular-nums; }
           <button class="btn dunkel block" type="button" data-act="p-scan">Code am Träger scannen</button>`;
       }
     } else {
-      const weg = `<div class="kette"><div class="kglied"><span class="knoten a">A</span><span class="rest text">${esc(AUFTRAGGEBER.name)}</span></div>
-        ${p.stationen.map((s, k) => `<div class="kglied"><span class="knoten">${k + 1}</span><span class="rest"><span class="text">${esc(WERK[s.w].name)}</span><span class="neben">${esc(WERK[s.w].verfahren)}${s.leistung && s.leistung.trim() ? ": " + esc(ersterSatz(s.leistung.trim())) : ""}</span></span></div>`).join("")}
-        <div class="kglied"><span class="knoten a">A</span><span class="rest text">Rückkehr</span></div></div>`;
-      const tags = p.unterlagen.map(u => `<span class="tag">${esc(u.art)}, Index ${esc(u.index)}</span>`).join("");
-      body = `<section class="karte"><p class="beschr">Auftrag</p><h2 class="ktitel">${esc(p.titel)}</h2><p class="neben">${p.stueckzahl} Stück, Termin ${fmtDatum(p.termin)}, ${bauteilZahl(p)} Bauteil${bauteilZahl(p) > 1 ? "e" : ""}</p></section>
-        ${p.modelle.length ? `<section class="karte"><p class="beschr">Bauteile</p><div class="modellreihe">${p.modelle.map(x => `<img src="${vorschauBild(x, 112, 80)}" alt="${esc(x.name)}">`).join("")}</div>
-          ${p.modelle.filter(x => (x.stufen || []).length).map(x => `<p class="neben">${esc(x.name)}: ${(x.stufen || []).length} Bearbeitung${(x.stufen || []).length > 1 ? "en" : ""}</p>`).join("")}</section>` : ""}
-        ${p.baugruppen.length ? `<section class="karte"><p class="beschr">Baugruppen</p>${p.baugruppen.map(g => {
-          const k = p.stationen.findIndex(q => q.key === pFuegt(p, g));
-          return `<div class="zeile"><span class="rest"><span class="text">${esc(g.name)}</span><span class="neben">${g.teile.map(id => esc((p.modelle.find(x => x.id === id) || {}).name || "")).join(" + ")}, gefügt bei Station ${k + 1}</span></span></div>`;
-        }).join("")}</section>` : ""}
-        <section class="karte"><p class="beschr">Weg des Trägers</p>${weg}</section>
-        <section class="karte"><p class="beschr">Unterlagen</p><div class="tags">${tags || '<span class="leer">Keine</span>'}</div></section>
+      ableiten(p);
+      const weg = `<div class="kette">${p.stationen.map((s, k) => {
+        const namen = p.dateien.filter(d => d.an === s.key && !d.laedt).map(d => d.name).concat(p.unterlagen.filter(u => u.station === s.key).map(u => u.name));
+        return `<div class="kglied"><span class="knoten">${k + 1}</span><span class="rest"><span class="text">${esc(WERK[s.w].name)}</span><span class="neben">${esc(WERK[s.w].verfahren)}${namen.length ? ": " + esc(namen.join(", ")) : ""}</span></span></div>`;
+      }).join("")}</div>`;
+      const n = bauteilZahl(p);
+      body = `<section class="karte"><p class="beschr">Auftrag</p><h2 class="ktitel">${esc(p.titel)}</h2><p class="neben">${Math.max(1, parseInt(p.stueckzahl, 10) || 1)} Stück, ${n} Bauteil${n > 1 ? "e" : ""}</p></section>
+        ${p.modelle.length ? `<section class="karte"><p class="beschr">Bauteile</p><div class="modellreihe">${p.modelle.map(x => `<img src="${vorschauBild(x, 112, 80)}" alt="${esc(x.name)}">`).join("")}</div></section>` : ""}
+        <section class="karte"><p class="beschr">Werkstätten</p>${weg}</section>
         <section class="karte"><p class="beschr">Träger</p><h2 class="ktitel">${p.traeger}</h2></section>`;
     }
     body += `<div class="fusszeile"><div class="tasten"><button class="btn umriss" type="button" data-act="p-zurueck">${i === 0 ? "Abbrechen" : "Zurück"}</button>
@@ -2853,12 +2916,6 @@ body { font-variant-numeric: tabular-nums; }
     const W = 100, H = 80, M = 7, G = 7, n = liste.length;
     const E = liste.map(m => Ansicht.bildExt(hoch ? [m.ext[2], m.ext[1], m.ext[0]] : m.ext)), ws = E.map(e => e[0]), ds = E.map(e => e[2]);
     return Math.min((W - 2 * M - (n - 1) * G) / ws.reduce((a, b) => a + b, 0), (H - 2 * M) / Math.max.apply(null, ds));
-  }
-  /* Kippen: die nächste Achse zeigt nach oben (x, z, y im Wechsel); dreimal kippen ergibt wieder den Anfang */
-  function kippe(m) {
-    const pos = new Float32Array(m.pos.length);
-    for (let i = 0; i < pos.length; i += 3) { pos[i] = m.pos[i + 2]; pos[i + 1] = m.pos[i]; pos[i + 2] = m.pos[i + 1]; }
-    return mitNormalen(pos);
   }
   /* Bauteil um 90° um die Hochachse drehen, damit es in der Reihe mehr Platz bekommt */
   function drehe90(m) {
@@ -3462,7 +3519,7 @@ body { font-variant-numeric: tabular-nums; }
         tasten: `<button class="mini-btn" type="button" data-act="kette-hoch" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(w.name)} nach vorn">↑</button>
           <button class="mini-btn" type="button" data-act="kette-runter" data-i="${i}" ${i === K.liste.length - 1 ? "disabled" : ""} aria-label="${esc(w.name)} nach hinten">↓</button>
           <button class="mini-btn" type="button" data-act="kette-weg" data-i="${i}" ${gebunden ? "disabled" : ""} aria-label="${esc(w.name)} entfernen">×</button>`,
-        feld: `<textarea class="sb-leistung" data-kl="leistung" data-i="${i}" rows="2" placeholder="Leistung" aria-label="Leistung von ${esc(w.name)}">${esc(e.leistung)}</textarea>` });
+      });
     }).join("");
     const wahl = K.waehlen ? `<section class="karte wahl">${Object.keys(WERK).map(id => `<button class="zeile" type="button" data-act="kette-werk" data-w="${id}">
         <span class="rest"><span class="ktitel">${esc(WERK[id].name)}</span><span class="neben">${esc(WERK[id].verfahren)}</span></span><span class="textbtn">Hinzufügen</span></button>`).join("")}</section>` : "";
@@ -3855,7 +3912,7 @@ body { font-variant-numeric: tabular-nums; }
   function neuesProjekt(traeger) {
     schliesseAlles();
     ui.ebene = "alle";
-    ui.projekt = { schritt: 0, titel: "", stueckzahl: 1, termin: "", hinweise: "", bauteile: 3, stationen: [], waehlen: true, unterlagen: [], modelle: [], baugruppen: [], modellZiel: "teil", traeger: traeger || null, scannt: false, n: 0 };
+    ui.projekt = { schritt: 0, titel: "", stueckzahl: 1, termin: "", hinweise: "", bauteile: 3, stationen: [], suche: "", dateien: [], unterlagen: [], modelle: [], baugruppen: [], modellZiel: "teil", dokZiel: "", traeger: traeger || null, scannt: false, n: 0 };
     ui.blatt = "projekt"; ui.blattHoehe = "voll";
     render();
   }
@@ -3921,6 +3978,25 @@ body { font-variant-numeric: tabular-nums; }
   async function ladeModelle(dateien) {
     const p = PJ();
     if (!p) return;
+    const an = /^an:(.+)$/.exec(String(p.modellZiel)) || (p === ui.projekt && p.stationen.length ? [null, p.stationen[p.stationen.length - 1].key] : null);
+    if (an) {
+      p.modellZiel = "teil";
+      for (const f of dateien) {
+        const d = { id: "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), laedt: true, name: f.name.replace(/\.[^.]+$/, ""), an: an[1], rel: "neu", ziel: null, teile: [] };
+        p.dateien.push(d); render();
+        await new Promise(r => setTimeout(r, 30));
+        try {
+          const x = await leseModellDatei(f);
+          Object.assign(d, x, { laedt: false, file: f });
+          Object.assign(d, relVorschlag(p, d, pIndex(p, d.an)));
+        } catch (err) {
+          p.dateien.splice(p.dateien.indexOf(d), 1);
+          toast(err && err.message ? err.message : `${f.name}: Die Datei ließ sich nicht lesen.`);
+        }
+        if (ui.projekt === p) render();
+      }
+      return;
+    }
     const tausch = /^(g?tausch):(\d+)$/.exec(String(p.modellZiel));
     if (tausch) {
       /* 3D-Modell eines Bauteils oder einer Baugruppe ersetzen, Name und Zuordnung bleiben */
@@ -4003,6 +4079,8 @@ body { font-variant-numeric: tabular-nums; }
   }
   function projektStarten() {
     const p = ui.projekt;
+    ableiten(p);
+    const alleUnterlagen = p.dateien.filter(d => !d.laedt).map(d => ({ name: d.datei || d.name, art: "3D-Modell", index: "A", station: d.an, modell: d.id, datei: d.file })).concat(p.unterlagen);
     const zahlen = state.auftraege.map(a => parseInt(a.id.slice(2), 10));
     const id = "A-" + String((zahlen.length ? Math.max.apply(null, zahlen) : 0) + 1).padStart(4, "0");
     const stationen = p.stationen.map((s, i) => ({ uid: "S" + s.key, nr: i + 1, werkstatt: s.w, status: "geplant", leistung: (s.leistung || "").trim() }));
@@ -4012,7 +4090,7 @@ body { font-variant-numeric: tabular-nums; }
     const a = {
       id, traeger: p.traeger, titel: p.titel.trim(),
       auftrag: { stueckzahl: Math.max(1, parseInt(p.stueckzahl, 10) || 1), termin: p.termin, hinweise: p.hinweise.trim() },
-      unterlagen: p.unterlagen.map((u, i) => {
+      unterlagen: alleUnterlagen.map((u, i) => {
         const ablage = u.datei ? "F" + Date.now().toString(36) + i : null;
         if (ablage) dateiSpeichern(ablage, u.datei);
         return { id: "D" + (i + 1), art: u.art, name: u.name, index: u.index || "A", station: u.station ? nrVonKey[u.station] : null,
@@ -4283,31 +4361,34 @@ body { font-variant-numeric: tabular-nums; }
       case "p-weiter": if (ui.projekt.schritt === P_TITEL.length - 1) projektStarten(); else { ui.projekt.schritt++; letztesBlatt = null; render(); } break;
       case "p-bauteile": ui.projekt.bauteile = klemme(ui.projekt.bauteile + (+el.dataset.d), 1, 4); render(); break;
       case "p-waehlen": ui.projekt.waehlen = !ui.projekt.waehlen; render(); break;
-      case "p-werk": ui.projekt.n++; ui.projekt.stationen.push({ key: "k" + ui.projekt.n, w: el.dataset.w, leistung: "" }); render(); break;
+      case "p-werk": ui.projekt.n++; ui.projekt.stationen.push({ key: "k" + ui.projekt.n, w: el.dataset.w, leistung: "" }); ui.projekt.suche = ""; render(); break;
+      case "p-3d": ui.projekt.modellZiel = "an:" + el.dataset.k; $("#modellInput").click(); break;
+      case "p-dok": ui.projekt.dokZiel = el.dataset.k; $("#dateiInput").click(); break;
+      case "p-3d-weg": {
+        const P = ui.projekt, d = P.dateien.find(x => x.id === el.dataset.id);
+        if (d) { P.dateien.splice(P.dateien.indexOf(d), 1); MODELLE.delete(d.id); }
+        render(); break;
+      }
+      case "p-teil": {
+        const d = ui.projekt.dateien.find(x => x.id === el.dataset.id), m = el.dataset.m;
+        if (d) d.teile = (d.teile || []).includes(m) ? d.teile.filter(x => x !== m) : (d.teile || []).concat(m);
+        render(); break;
+      }
       case "p-hoch": case "p-runter": {
         const s = ui.projekt.stationen, i = +el.dataset.i, k = act === "p-hoch" ? i - 1 : i + 1;
         [s[i], s[k]] = [s[k], s[i]]; render(); break;
       }
       case "p-weg": {
-        const weg = ui.projekt.stationen.splice(+el.dataset.i, 1)[0];
-        ui.projekt.unterlagen.forEach(u => { if (u.station === weg.key) u.station = ""; });
+        const P = ui.projekt, weg = P.stationen.splice(+el.dataset.i, 1)[0];
+        P.dateien.filter(d => d.an === weg.key).forEach(d => MODELLE.delete(d.id));
+        P.dateien = P.dateien.filter(d => d.an !== weg.key);
+        P.unterlagen = P.unterlagen.filter(u => u.station !== weg.key);
         render(); break;
       }
       case "p-datei": $("#dateiInput").click(); break;
       case "p-modell": PJ().modellZiel = "teil"; $("#modellInput").click(); break;
       case "p-modell-tauschen": PJ().modellZiel = "tausch:" + el.dataset.i; $("#modellInput").click(); break;
       case "p-gruppe-tauschen": PJ().modellZiel = "gtausch:" + el.dataset.i; $("#modellInput").click(); break;
-      case "p-modell-kippen": case "p-gruppe-kippen": {
-        const P = PJ(), x = (el.dataset.act === "p-modell-kippen" ? P.modelle : P.baugruppen)[+el.dataset.i];
-        if (x) [x].concat((x.stufen || []).filter(y => y.id && !y.alt)).forEach(y => {
-          const m = MODELLE.get(y.id);
-          if (!m) return;
-          const g = kippe(m);
-          MODELLE.set(y.id, g); Ansicht.vergessen(y.id);
-          Object.assign(y, { min: g.min, max: g.max, ext: g.ext, draufsicht: draufsicht(g, 256), kontur: kontur(g, 256) });
-        });
-        render(); break;
-      }
       case "p-modell-weg": {
         const P = PJ(), x = P.modelle.splice(+el.dataset.i, 1)[0];
         if (x) (x.stufen || []).forEach(st => { MODELLE.delete(st.id); P.unterlagen = P.unterlagen.filter(u => u.modell !== st.id); });
@@ -4421,14 +4502,29 @@ body { font-variant-numeric: tabular-nums; }
       PJ().baugruppen[+t.dataset.i][t.dataset.pg] = t.value;
     } else if (t.dataset.kl && ui.kette) {
       ui.kette.liste[+t.dataset.i][t.dataset.kl] = t.value;
+    } else if (t.dataset.pdat && ui.projekt && t.tagName === "INPUT") {
+      const d = ui.projekt.dateien.find(x => x.id === t.dataset.id);
+      if (d) d[t.dataset.pdat] = t.value;
     } else if (t.dataset.p && ui.projekt) {
       ui.projekt[t.dataset.p] = t.value;
+      if (t.dataset.p === "suche") { const z = $("#pTreffer"); if (z) z.innerHTML = trefferHtml(ui.projekt); }
       const b = $("#pWeiter"); if (b) b.disabled = !projektWeiterOk(ui.projekt);
     }
   });
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.pd && ui.projekt) { ui.projekt.unterlagen[+t.dataset.i][t.dataset.pd] = t.value; return; }
+    if (t.dataset.pdat === "rel" && ui.projekt) {
+      const P = ui.projekt, d = P.dateien.find(x => x.id === t.dataset.id);
+      if (d) {
+        const k = pIndex(P, d.an);
+        if (t.value.startsWith("stufe:")) Object.assign(d, { rel: "stufe", ziel: t.value.slice(6), teile: [] });
+        else if (t.value === "gruppe") Object.assign(d, { rel: "gruppe", ziel: null, teile: frueher(P, d, k).filter(e => (e.rel === "neu" || e.rel === "ag") && !inGruppe(P, e, d)).map(e => e.id) });
+        else Object.assign(d, { rel: t.value, ziel: null, teile: [] });
+        bereinigen(P);
+      }
+      render(); return;
+    }
     if (t.dataset.pm && PJ() && t.tagName === "SELECT") { PJ().modelle[+t.dataset.i][t.dataset.pm] = t.value; return; }
     if (t.dataset.pg && PJ() && t.tagName === "SELECT") { PJ().baugruppen[+t.dataset.i][t.dataset.pg] = t.value; return; }
     if (t.dataset.pst && PJ() && t.tagName === "SELECT") { PJ().modelle[+t.dataset.i].stufen[+t.dataset.k][t.dataset.pst] = t.value; return; }
@@ -4449,7 +4545,7 @@ body { font-variant-numeric: tabular-nums; }
     if (t.id === "dateiInput" && t.files && ui.projekt) {
       Array.from(t.files).forEach(f => {
         const art = /\.(step|stp|igs|iges|stl)$/i.test(f.name) ? "3D-Modell" : /pr[üu]f/i.test(f.name) ? "Prüfplan" : /\.(pdf|dxf|dwg|png|jpe?g)$/i.test(f.name) ? "Zeichnung" : "Sonstiges";
-        ui.projekt.unterlagen.push({ name: f.name, art, index: "A", station: "", datei: f });
+        ui.projekt.unterlagen.push({ name: f.name, art, index: "A", station: ui.projekt.dokZiel || "", datei: f });
       });
       t.value = ""; render();
     }
@@ -4895,7 +4991,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261129211641";
+  const BUILD = "20261129220346";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
