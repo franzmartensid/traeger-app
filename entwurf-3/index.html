@@ -1488,14 +1488,14 @@ body { font-variant-numeric: tabular-nums; }
   const zeigtZiel = a => state.ich === "AG" || (istWerk() && meinNr(a) === jetzt(a));
   /* Platz im Zwilling: so groß wie die größte Stufe, damit ein Wechsel der Stufe nichts verschiebt */
   function platzExt(b) {
-    const E = [b.ext].concat((b.stufen || []).filter(x => x.modell).map(x => x.ext)).filter(Boolean);
+    const E = [b.ext].concat((b.stufen || []).filter(x => x.modell).map(x => x.ext)).filter(Boolean).map(e => Ansicht.bildExt(e));
     return [0, 1, 2].map(i => Math.max.apply(null, E.map(e => e[i])));
   }
   /* Rechteck einer Stufe im Platz, mittig, im gemeinsamen Maßstab (x, w in Einheiten; y, h in Prozent der Höhe) */
   function stufenRect(b, x, L) {
     if (b.form !== "modell" || !x || !x.ext) return L;
     const E = platzExt(b), m = L.w / Math.max(E[0], 1e-6);
-    const w = x.ext[0] * m, h = x.ext[2] * m * 100 / 80;
+    const e = Ansicht.bildExt(x.ext), w = e[0] * m, h = e[2] * m * 100 / 80;
     return { x: L.x + (L.w - w) / 2, y: L.y + (L.h - h) / 2, w, h };
   }
   const gruppeVon = (a, b) => a.bauteile.find(g => g.art === "baugruppe" && g.teile.includes(b.id));
@@ -1710,7 +1710,7 @@ body { font-variant-numeric: tabular-nums; }
       const farbe = orange ? "orange" : "neutral", W = Math.max(8, Math.round(w * 8)), H = Math.max(8, Math.round(h * 8));
       const mid = b.form === "modell" ? stufe.modell : koerperId(b, w, h);
       const bild = standbildVon(mid, W, H, farbe) || (b.form === "modell" ? stufe.draufsicht : "");
-      if (bild) return `<g data-bt="${b.id}" class="${da ? "da" : "geplant"}${kls}"><image class="teil-bild" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" data-farbe="${farbe}" data-modell="${mid}"/></g>`;
+      if (bild) return `<g data-bt="${b.id}" class="${da ? "da" : "geplant"}${kls}"><image class="teil-bild" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="${farbe}" data-modell="${mid}"/></g>`;
       /* Ohne WebGL: flache Form */
       const form = cls => (b.form === "rund"
         ? `<ellipse class="${cls}" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}"/>`
@@ -1756,6 +1756,7 @@ body { font-variant-numeric: tabular-nums; }
     }
     return { pos: new Float32Array(pos), nor: new Float32Array(nor), min: [-X, 0, -Z], max: [X, t, Z], ext: [w, t, h] };
   }
+  const vorschauBild = (x, W, H) => (x.id && standbildVon(x.id, W, H, "neutral")) || x.draufsicht;
   /* Standbild eines Modells; fehlt das Modell im Speicher, wird es geholt und danach neu gezeichnet */
   const HOLT = new Set();
   function standbildVon(id, W, H, farbe) {
@@ -2498,7 +2499,7 @@ body { font-variant-numeric: tabular-nums; }
     const stationText = key => { const q = offen.find(o => o.key === key); return q ? `Station ${q.nr}, ${esc(WERK[q.w].verfahren)}` : "Vom Auftraggeber"; };
     /* Bearbeitungen eines Bauteils (g = "") oder einer Baugruppe (g = "g"): Station, 3D-Modell optional */
     const stufenZeilen = (x, k, g) => (x.stufen || []).map((st, n) => {
-      const bild = `<span class="vorschau klein">${st.draufsicht && !st.laedt ? `<img src="${st.draufsicht}" alt="">` : ""}</span>`;
+      const bild = `<span class="vorschau klein">${st.draufsicht && !st.laedt ? `<img src="${vorschauBild(st, 76, 64)}" alt="">` : ""}</span>`;
       if (st.fest) return `<div class="stufe-zeile">${bild}<span class="neben gesperrt sz-text">Bearbeitet bei ${stationText(pStufeBei(p, x, n))}</span></div>`;
       return `<div class="stufe-zeile">${bild}
             <label class="klein-feld"><span class="beschr">Bearbeitung bei</span><select data-p${g}st="bei" data-i="${k}" data-k="${n}">${optStationen(pStufeBei(p, x, n), false)}</select></label>
@@ -2516,8 +2517,8 @@ body { font-variant-numeric: tabular-nums; }
         : `<label class="klein-feld"><span class="beschr">Entsteht bei</span><select data-pm="entsteht" data-i="${k}">${optStationen(pEntsteht(p, x), true)}</select></label>
            ${p.lauf && x.bid ? `<button class="textbtn klein" type="button" data-act="p-modell-tauschen" data-i="${k}">3D-Modell tauschen</button>` : ""}`;
       const stufen = stufenZeilen(x, k, "");
-      return `<div class="modellzeile"><span class="vorschau"><img src="${x.draufsicht}" alt=""></span>
-          <span class="rest"><input data-pm="name" data-i="${k}" value="${esc(x.name)}" aria-label="Name des Bauteils" autocomplete="off"><span class="neben">${masz}</span>${entsteht}</span>
+      return `<div class="modellzeile"><span class="vorschau"><img src="${vorschauBild(x, 112, 80)}" alt=""></span>
+          <span class="rest"><input data-pm="name" data-i="${k}" value="${esc(x.name)}" aria-label="Name des Bauteils" autocomplete="off"><span class="neben">${masz}${x.bid || x.fest ? "" : ` <button class="textbtn klein" type="button" data-act="p-modell-kippen" data-i="${k}">Kippen</button>`}</span>${entsteht}</span>
           ${x.bid ? "<span></span>" : `<button class="mini-btn" type="button" data-act="p-modell-weg" data-i="${k}" aria-label="${esc(x.name)} entfernen">×</button>`}
           <div class="stufen-block">${stufen}${plusBearbeitung(k, "")}</div></div>`;
     }).join("");
@@ -2528,11 +2529,11 @@ body { font-variant-numeric: tabular-nums; }
     const fertig = p.modelle.filter(x => !x.laedt);
     const gruppen = p.baugruppen.map((g, k) => {
       if (g.laedt) return `<div class="modellzeile"><span class="vorschau"></span><span class="rest"><span class="ktitel">${esc(g.name)}</span><span class="neben">wird gelesen …</span></span></div>`;
-      if (g.fest) return `<div class="modellzeile gruppe"><span class="vorschau"><img src="${g.draufsicht}" alt=""></span>
+      if (g.fest) return `<div class="modellzeile gruppe"><span class="vorschau"><img src="${vorschauBild(g, 112, 80)}" alt=""></span>
           <span class="rest"><span class="ktitel">${esc(g.name)}</span><span class="neben gesperrt">Gefügt bei ${stationText(pFuegt(p, g))}</span></span><span></span>
           <div class="stufen-block">${stufenZeilen(g, k, "g")}${plusBearbeitung(k, "g")}</div></div>`;
-      return `<div class="modellzeile gruppe"><span class="vorschau"><img src="${g.draufsicht}" alt=""></span>
-          <span class="rest"><input data-pg="name" data-i="${k}" value="${esc(g.name)}" aria-label="Name der Baugruppe" autocomplete="off">
+      return `<div class="modellzeile gruppe"><span class="vorschau"><img src="${vorschauBild(g, 112, 80)}" alt=""></span>
+          <span class="rest"><input data-pg="name" data-i="${k}" value="${esc(g.name)}" aria-label="Name der Baugruppe" autocomplete="off">${g.gid ? "" : `<span class="neben">${masse([g.ext[0], g.ext[2], g.ext[1]])} mm <button class="textbtn klein" type="button" data-act="p-gruppe-kippen" data-i="${k}">Kippen</button></span>`}
           <span class="wahlreihe" role="group" aria-label="Teile der Baugruppe">${fertig.map(x => {
             const drin = g.teile.includes(x.id), anderswo = !drin && p.baugruppen.some(h => h !== g && h.teile.includes(x.id));
             return `<button class="wahlknopf" type="button" data-act="p-gruppe-teil" data-i="${k}" data-m="${x.id}" aria-pressed="${drin}" ${anderswo ? "disabled" : ""}>${esc(x.name)}</button>`;
@@ -2599,7 +2600,7 @@ body { font-variant-numeric: tabular-nums; }
         <div class="kglied"><span class="knoten a">A</span><span class="rest text">Rückkehr</span></div></div>`;
       const tags = p.unterlagen.map(u => `<span class="tag">${esc(u.art)}, Index ${esc(u.index)}</span>`).join("");
       body = `<section class="karte"><p class="beschr">Auftrag</p><h2 class="ktitel">${esc(p.titel)}</h2><p class="neben">${p.stueckzahl} Stück, Termin ${fmtDatum(p.termin)}, ${bauteilZahl(p)} Bauteil${bauteilZahl(p) > 1 ? "e" : ""}</p></section>
-        ${p.modelle.length ? `<section class="karte"><p class="beschr">Bauteile</p><div class="modellreihe">${p.modelle.map(x => `<img src="${x.draufsicht}" alt="${esc(x.name)}">`).join("")}</div>
+        ${p.modelle.length ? `<section class="karte"><p class="beschr">Bauteile</p><div class="modellreihe">${p.modelle.map(x => `<img src="${vorschauBild(x, 112, 80)}" alt="${esc(x.name)}">`).join("")}</div>
           ${p.modelle.filter(x => (x.stufen || []).length).map(x => `<p class="neben">${esc(x.name)}: ${(x.stufen || []).length} Bearbeitung${(x.stufen || []).length > 1 ? "en" : ""}</p>`).join("")}</section>` : ""}
         ${p.baugruppen.length ? `<section class="karte"><p class="beschr">Baugruppen</p>${p.baugruppen.map(g => {
           const k = p.stationen.findIndex(q => q.key === pFuegt(p, g));
@@ -2711,23 +2712,20 @@ body { font-variant-numeric: tabular-nums; }
     for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const w = pos[i + k]; if (w < min[k]) min[k] = w; if (w > max[k]) max[k] = w; }
     return { min, max, ext: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] };
   }
-  /* Das Bauteil liegt auf seiner größten Fläche: kleinste Ausdehnung zeigt nach oben (y),
-     die längste Seite liegt quer (x). Ergebnis ist um den Mittelpunkt zentriert. */
-  function bereiteModell(roh) {
+  /* Das Bauteil steht so, wie es konstruiert ist. In der App zeigt y nach oben.
+     STL kommt meist aus CAD mit z nach oben, OBJ mit y nach oben. Ergebnis ist um den Mittelpunkt zentriert. */
+  function bereiteModell(roh, zOben) {
     if (!roh || roh.length < 9 || roh.some(w => !isFinite(w))) throw new Error("In der Datei sind keine Flächen.");
     const g0 = grenzen(roh);
     const mitte = [0, 1, 2].map(k => (g0.min[k] + g0.max[k]) / 2);
-    const ach = [0, 1, 2].sort((i, j) => g0.ext[i] - g0.ext[j]);
-    const oben = ach[0], quer = ach[2], tief = ach[1];
-    const B = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-    B[0][quer] = 1; B[1][oben] = 1; B[2][tief] = 1;
-    const det = B[0][0] * (B[1][1] * B[2][2] - B[1][2] * B[2][1]) - B[0][1] * (B[1][0] * B[2][2] - B[1][2] * B[2][0]) + B[0][2] * (B[1][0] * B[2][1] - B[1][1] * B[2][0]);
-    if (det < 0) B[2][tief] = -1;
     const pos = new Float32Array(roh.length);
     for (let i = 0; i < roh.length; i += 3) {
       const x = roh[i] - mitte[0], y = roh[i + 1] - mitte[1], z = roh[i + 2] - mitte[2];
-      for (let r = 0; r < 3; r++) pos[i + r] = B[r][0] * x + B[r][1] * y + B[r][2] * z;
+      pos[i] = x; pos[i + 1] = zOben ? z : y; pos[i + 2] = zOben ? -y : z;
     }
+    return mitNormalen(pos);
+  }
+  function mitNormalen(pos) {
     const nor = new Float32Array(pos.length);
     for (let i = 0; i < pos.length; i += 9) {
       const ux = pos[i + 3] - pos[i], uy = pos[i + 4] - pos[i + 1], uz = pos[i + 5] - pos[i + 2];
@@ -2853,8 +2851,14 @@ body { font-variant-numeric: tabular-nums; }
   }
   function reiheMassstab(liste, hoch) {
     const W = 100, H = 80, M = 7, G = 7, n = liste.length;
-    const ws = liste.map(m => (hoch ? m.ext[2] : m.ext[0])), ds = liste.map(m => (hoch ? m.ext[0] : m.ext[2]));
+    const E = liste.map(m => Ansicht.bildExt(hoch ? [m.ext[2], m.ext[1], m.ext[0]] : m.ext)), ws = E.map(e => e[0]), ds = E.map(e => e[2]);
     return Math.min((W - 2 * M - (n - 1) * G) / ws.reduce((a, b) => a + b, 0), (H - 2 * M) / Math.max.apply(null, ds));
+  }
+  /* Kippen: die nächste Achse zeigt nach oben (x, z, y im Wechsel); dreimal kippen ergibt wieder den Anfang */
+  function kippe(m) {
+    const pos = new Float32Array(m.pos.length);
+    for (let i = 0; i < pos.length; i += 3) { pos[i] = m.pos[i + 2]; pos[i + 1] = m.pos[i]; pos[i + 2] = m.pos[i + 1]; }
+    return mitNormalen(pos);
   }
   /* Bauteil um 90° um die Hochachse drehen, damit es in der Reihe mehr Platz bekommt */
   function drehe90(m) {
@@ -2872,7 +2876,7 @@ body { font-variant-numeric: tabular-nums; }
     const buf = await f.arrayBuffer();
     let roh = endung === "stl" ? leseStl(buf) : leseObj(new TextDecoder().decode(buf));
     if (endung === "stl" && !roh.length) roh = leseStlText(buf);
-    const m = bereiteModell(roh);
+    const m = bereiteModell(roh, endung === "stl");
     const id = "M" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     MODELLE.set(id, m);
     return { id, name: f.name.replace(/\.[^.]+$/, ""), datei: f.name, min: m.min, max: m.max, ext: m.ext, dreiecke: m.pos.length / 9, draufsicht: draufsicht(m, 256), kontur: kontur(m, 256) };
@@ -3035,7 +3039,7 @@ body { font-variant-numeric: tabular-nums; }
         }
         HUELLE.set(mm, h);
       }
-      const s = Math.min(W / ((h.x1 - h.x0) || 1), H / ((h.y1 - h.y0) || 1)) * 0.9;
+      const b = bildExt(mm.ext), s = Math.min(W / (b[0] || 1), H / (b[2] || 1)) * 0.9;
       return { R, s, cx: (h.x0 + h.x1) / 2, cy: (h.y0 + h.y1) / 2, z0: h.z0, z1: h.z1, W, H };
     }
     function standbild(id, W, H, farbe) {
@@ -3077,6 +3081,12 @@ body { font-variant-numeric: tabular-nums; }
       const vx = R[0][0] * p[0] + R[0][1] * p[1] + R[0][2] * p[2], vy = R[1][0] * p[0] + R[1][1] * p[1] + R[1][2] * p[2];
       return { x: (W / 2 + (vx - k.cx) * k.s) / W, y: (H / 2 - (vy - k.cy) * k.s) / H };
     }
+    /* Größe des Standbilds aus den Maßen: Breite und Höhe der gedrehten Hülle (Quader), damit alle Bauteile im selben Maßstab stehen */
+    function bildExt(e) {
+      const R = STAND_R, a = k => Math.abs(R[k][0]) * e[0] + Math.abs(R[k][1]) * e[1] + Math.abs(R[k][2]) * e[2];
+      return [a(0), e[1], a(1)];
+    }
+    function vergessen(id) { [...BILDER.keys()].forEach(k => { if (k.startsWith(id + "|")) BILDER.delete(k); }); }
     /* Oberkante und Unterkante des Bauteils im Standbild, als Anteil der Höhe */
     function standRahmen(id, W, H) {
       const mm = MODELLE.get(id);
@@ -3085,7 +3095,7 @@ body { font-variant-numeric: tabular-nums; }
       return { y0: (H / 2 - (h.y1 - k.cy) * k.s) / H, y1: (H / 2 - (h.y0 - k.cy) * k.s) / H };
     }
     return {
-      standbild, standPunkt, standRahmen,
+      standbild, standPunkt, standRahmen, bildExt, vergessen,
       anbinden(s, a) {
         slot = s;
         const b = a.bauteile.find(q => q.id === s.dataset.bt);
@@ -4287,6 +4297,17 @@ body { font-variant-numeric: tabular-nums; }
       case "p-modell": PJ().modellZiel = "teil"; $("#modellInput").click(); break;
       case "p-modell-tauschen": PJ().modellZiel = "tausch:" + el.dataset.i; $("#modellInput").click(); break;
       case "p-gruppe-tauschen": PJ().modellZiel = "gtausch:" + el.dataset.i; $("#modellInput").click(); break;
+      case "p-modell-kippen": case "p-gruppe-kippen": {
+        const P = PJ(), x = (el.dataset.act === "p-modell-kippen" ? P.modelle : P.baugruppen)[+el.dataset.i];
+        if (x) [x].concat((x.stufen || []).filter(y => y.id && !y.alt)).forEach(y => {
+          const m = MODELLE.get(y.id);
+          if (!m) return;
+          const g = kippe(m);
+          MODELLE.set(y.id, g); Ansicht.vergessen(y.id);
+          Object.assign(y, { min: g.min, max: g.max, ext: g.ext, draufsicht: draufsicht(g, 256), kontur: kontur(g, 256) });
+        });
+        render(); break;
+      }
       case "p-modell-weg": {
         const P = PJ(), x = P.modelle.splice(+el.dataset.i, 1)[0];
         if (x) (x.stufen || []).forEach(st => { MODELLE.delete(st.id); P.unterlagen = P.unterlagen.filter(u => u.modell !== st.id); });
@@ -4874,7 +4895,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261127191226";
+  const BUILD = "20261129211641";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
