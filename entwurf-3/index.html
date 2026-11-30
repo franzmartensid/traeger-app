@@ -818,6 +818,12 @@ body { font-variant-numeric: tabular-nums; }
 .p-werkstaetten { margin-top: 12px; }
 .p-werkstaetten::before { display: none; }
 .p-werkstaetten .stationsblock + .stationsblock { border-top: 1px solid var(--line); padding-top: 14px; }
+/* Lieferadressen der Verpackung */
+.sb-knoepfe .sb-breit { grid-column: 1 / -1; }
+.padresse { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 10px; align-items: start; }
+.padresse .feld { margin: 0; }
+.padresse .mini-btn { width: 32px; height: 32px; margin-top: 28px; }
+.zeile.adresse .text { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -1326,7 +1332,13 @@ body { font-variant-numeric: tabular-nums; }
     W4: { name: "Fügewerk Süd", verfahren: "Fügen", hg: 4, adresse: "Montageallee 9, 50004 Beispielstadt" },
     W5: { name: "Formteil West", verfahren: "Umformen", hg: 2, adresse: "Pressenstraße 2, 60005 Beispielstadt" },
     W6: { name: "Härterei Nordost", verfahren: "Stoffeigenschaft ändern", hg: 6, adresse: "Ofenweg 8, 70006 Beispielstadt" },
-    W7: { name: "Gießerei Süd", verfahren: "Urformen", hg: 1, adresse: "Formsandweg 1, 80007 Beispielstadt" }
+    W7: { name: "Gießerei Süd", verfahren: "Urformen", hg: 1, adresse: "Formsandweg 1, 80007 Beispielstadt" },
+    W8: { name: "Montagewerk West", verfahren: "Montage", hg: 4, art: "montage", adresse: "Hallenweg 4, 90008 Beispielstadt" },
+    W9: { name: "Montagetechnik Nord", verfahren: "Montage", hg: 4, art: "montage", adresse: "Schraubergasse 7, 21009 Beispielstadt" },
+    W10: { name: "Prüflabor Mitte", verfahren: "Qualitätskontrolle", hg: 0, art: "pruefen", adresse: "Messweg 2, 31010 Beispielstadt" },
+    W11: { name: "Qualitätsprüfung Ost", verfahren: "Qualitätskontrolle", hg: 0, art: "pruefen", adresse: "Am Prüfstand 11, 41011 Beispielstadt" },
+    W12: { name: "Packbetrieb Süd", verfahren: "Verpackung", hg: 0, art: "verpacken", adresse: "Kartonweg 6, 51012 Beispielstadt" },
+    W13: { name: "Verpackung Nordwest", verfahren: "Verpackung", hg: 0, art: "verpacken", adresse: "Versandhof 3, 61013 Beispielstadt" }
   };
   const AUFTRAGGEBER = { name: "Produktentwicklung", adresse: "Entwicklungsweg 1, 10001 Beispielstadt" };
   const LOGISTIK = { name: "Kurier Mitte" };
@@ -1412,7 +1424,7 @@ body { font-variant-numeric: tabular-nums; }
   let state = laden();
   const ui = {
     ebene: "alle", bauteil: null, ansicht: null, blatt: "zu", blattHoehe: "peek", kreismenue: null, modus: null,
-    mehr: {}, notiz: { text: "" }, uebernahme: { text: "" }, offeneAnmerkung: null, unterlagenVon: null, dokument: null, dokVon: null, auftragAuf: false, neu: null, antwort: null, projekt: null, kette: null, zielSicht: false, landet: null, logAuftrag: null
+    mehr: {}, notiz: { text: "" }, uebernahme: { text: "" }, adresse: { text: "" }, offeneAnmerkung: null, unterlagenVon: null, dokument: null, dokVon: null, auftragAuf: false, neu: null, antwort: null, projekt: null, kette: null, zielSicht: false, landet: null, logAuftrag: null
   };
 
   /* =====================================================================
@@ -1545,7 +1557,7 @@ body { font-variant-numeric: tabular-nums; }
   /* Eine Station betrifft ein Bauteil, wenn es dort entsteht, bearbeitet oder gefügt wird */
   function betrifft(a, b, q) {
     if (!q) return false;
-    if (b.entsteht === q.uid || (b.stufen || []).some(x => x.bei === q.uid)) return true;
+    if (b.entsteht === q.uid || (b.stufen || []).some(x => x.bei === q.uid) || alleTeile(a, b, q)) return true;
     const g = b.art === "baugruppe" ? null : gruppeVon(a, b);
     return !!g && g.entsteht === q.uid;
   }
@@ -1850,10 +1862,19 @@ body { font-variant-numeric: tabular-nums; }
   /* Was eine Station mit einem Bauteil tut: fertigen, bearbeiten oder fügen */
   function teilAufgabe(a, b, q) {
     if (!q) return null;
-    if (b.entsteht === q.uid) return b.art === "baugruppe" ? "Fügen" : "Fertigen";
+    const w = WERK[q.werkstatt] || {}, fuegen = w.art === "montage" ? "Montieren" : "Fügen";
+    if (b.entsteht === q.uid) return b.art === "baugruppe" ? fuegen : "Fertigen";
     if ((b.stufen || []).some(x => x.bei === q.uid)) return "Bearbeiten";
     const g = b.art === "baugruppe" ? null : gruppeVon(a, b);
-    return g && g.entsteht === q.uid ? "Fügen" : null;
+    if (g && g.entsteht === q.uid) return fuegen;
+    if (alleTeile(a, b, q)) return w.art === "pruefen" ? "Prüfen" : "Verpacken";
+    return null;
+  }
+  /* Qualitätskontrolle und Verpackung betreffen alles, was vor ihnen in den Träger kommt */
+  function alleTeile(a, b, q) {
+    const w = q && WERK[q.werkstatt];
+    if (!w || (w.art !== "pruefen" && w.art !== "verpacken")) return false;
+    return !b.entsteht || b.entsteht === "AG" || ((stUid(a, b.entsteht) || {}).nr || 0) < q.nr;
   }
   /* Schild mit der Tätigkeit an jedem Bauteil der Werkstatt, mittig über dem Bauteil */
   function teilMarken(a, v) {
@@ -2191,7 +2212,7 @@ body { font-variant-numeric: tabular-nums; }
     }
     const w0 = nr >= 1 && nr <= anzahl(a) ? werkVon(a, nr) : null;
     const arbeitsgang = istWerk() && !nurLesen;
-    const kopf = `<div class="blatt-kopf"><p class="neben">${feld("Auftrag", a.id)}${w0 ? feld("Station", `${nr}, ${w0.verfahren}`) : ""}${nurLesen ? "nur lesen" : ""}</p><h2 class="btitel">Unterlagen</h2></div>`;
+    const kopf = `<div class="blatt-kopf"><p class="neben">${feld("Auftrag", a.id)}${w0 ? feld("Station", `${nr}, ${w0.verfahren}`) : ""}${nurLesen && state.ich !== "AG" ? "nur lesen" : ""}</p><h2 class="btitel">Unterlagen</h2></div>`;
     if (!w0) return { kopf, body: `<section class="karte">${dokZeilen(a.unterlagen.filter(u => u.station == null)) || '<p class="leer">Keine Unterlagen</p>'}</section>` };
     // Unterlagen, zuerst der Auftragstext dieser Station. Eine Werkstatt sieht nur ihren eigenen.
     const docs = a.unterlagen.filter(u => u.station == null || u.station === nr);
@@ -2225,11 +2246,21 @@ body { font-variant-numeric: tabular-nums; }
         <button class="btn umriss block" type="button" data-act="notiz-speichern" id="notizSpeichern" ${ui.notiz.text.trim() ? "" : "disabled"}>Notiz speichern</button></section>`;
       const bestaetigung = a.vorbereitung && !meineStationen(a).every(q => q.bestaetigt)
         ? `<div class="fusszeile"><div class="tasten"><button class="btn umriss" type="button" data-act="rueckfrage">Rückfrage</button><button class="btn pri" type="button" data-act="bestaetigen">Bestätigen</button></div></div>` : "";
-      return { kopf, body: unterlagen + abschnitt("Hinweise zum Arbeitsgang", hinweise, "ag-hinweise-" + a.id) + notizKarte + abholung + bestaetigung };
+      return { kopf, body: unterlagen + adressKarte(a, nr) + abschnitt("Hinweise zum Arbeitsgang", hinweise, "ag-hinweise-" + a.id) + notizKarte + abholung + bestaetigung };
     }
-    return { kopf, body: unterlagen + stoppKarte + agTeil + abholung + uebernehmen };
+    return { kopf, body: unterlagen + adressKarte(a, nr) + stoppKarte + agTeil + abholung + uebernehmen };
   }
 
+  /* Lieferadressen der Verpackung: Der Betrieb schickt das Produkt direkt an diese Adressen */
+  function adressKarte(a, nr) {
+    const q = st(a, nr), w = q && WERK[q.werkstatt];
+    if (!w || w.art !== "verpacken") return "";
+    const ag = state.ich === "AG", liste = (q.adressen || []).map(x => `<div class="zeile adresse"><span class="rest"><span class="text">${esc(x.text)}</span><span class="neben">${fmt(x.zeit)}</span></span></div>`).join("");
+    if (!liste && !ag) return "";
+    const form = ag ? `<label class="feld" style="margin:8px 0"><span class="sr">Neue Lieferadresse</span><textarea data-bind="adresse.text" rows="3">${esc(ui.adresse.text)}</textarea></label>
+      <button class="btn umriss block" type="button" data-act="adresse-senden" data-nr="${nr}" id="adresseSenden" ${ui.adresse.text.trim() ? "" : "disabled"}>Adresse senden</button>` : "";
+    return `<section class="karte"><h2 class="ktitel">Lieferadressen</h2>${liste}${form}</section>`;
+  }
   /* Stufe wählen: die vier Prüffragen von oben nach unten */
   function blattStufe(a) {
     const km = ui.kreismenue, me = meinNr(a);
@@ -2551,8 +2582,13 @@ body { font-variant-numeric: tabular-nums; }
     const doks = p.unterlagen.map((u, i) => [u, i]).filter(([u]) => u.station === s.key).map(([u, i]) => `<div class="pdatei"><span class="vorschau klein dok">${ICO.dok}</span>
       <span class="rest"><span class="text">${esc(u.name)}</span></span>
       <button class="mini-btn" type="button" data-act="p-dok-weg" data-i="${i}" aria-label="${esc(u.name)} entfernen">×</button></div>`).join("");
-    return `<div class="sb-daten">${dat}${doks}<div class="sb-knoepfe"><button class="btn umriss" type="button" data-act="p-3d" data-k="${s.key}">+ 3D-Daten</button>
-      <button class="btn umriss" type="button" data-act="p-dok" data-k="${s.key}">+ Unterlagen</button></div></div>`;
+    const verpacken = WERK[s.w].art === "verpacken";
+    const adr = verpacken ? (s.adressen || []).map((t, i) => `<div class="padresse"><label class="feld"><span class="beschr">Lieferadresse ${i + 1}</span>
+      <textarea data-padr="${s.key}" data-i="${i}" rows="3">${esc(t)}</textarea></label>
+      <button class="mini-btn" type="button" data-act="p-adresse-weg" data-k="${s.key}" data-i="${i}" aria-label="Lieferadresse ${i + 1} entfernen">×</button></div>`).join("") : "";
+    return `<div class="sb-daten">${dat}${doks}${adr}<div class="sb-knoepfe"><button class="btn umriss" type="button" data-act="p-3d" data-k="${s.key}">+ 3D-Daten</button>
+      <button class="btn umriss" type="button" data-act="p-dok" data-k="${s.key}">+ Unterlagen</button>
+      ${verpacken ? `<button class="btn umriss sb-breit" type="button" data-act="p-adresse" data-k="${s.key}">+ Lieferadresse</button>` : ""}</div></div>`;
   }
   const bauteilZahl = p => (p.modelle.length ? p.modelle.length : p.bauteile);
   const PJ = () => ui.projekt || (ui.kette && ui.kette.p) || null;
@@ -2567,7 +2603,7 @@ body { font-variant-numeric: tabular-nums; }
     const rest = p.stationen.slice(Math.max(i + 1, 0)).filter(q => !q.fest);
     return (rest[0] || p.stationen.filter(q => !q.fest).pop() || {}).key || "";
   }
-  const pFuegt = (p, g) => (p.stationen.some(q => q.key === g.fuegt) ? g.fuegt : (p.stationen.find(q => !q.fest && WERK[q.w].verfahren === "Fügen") || p.stationen.filter(q => !q.fest).pop() || {}).key || "");
+  const pFuegt = (p, g) => (p.stationen.some(q => q.key === g.fuegt) ? g.fuegt : (p.stationen.find(q => !q.fest && WERK[q.w].hg === 4) || p.stationen.filter(q => !q.fest).pop() || {}).key || "");
   /* Station mit Leistung: Nummer auf Höhe des Namens, Tasten oben rechts, darunter Verfahren und das Feld */
   function stationsBlock({ nr, name, meta, marke, tasten, feld }) {
     return `<div class="stationsblock"><span class="knoten${marke === "fest" ? " n-fertig" : marke === "jetzt" ? " n-jetzt" : ""}">${nr}</span>
@@ -2664,7 +2700,9 @@ body { font-variant-numeric: tabular-nums; }
     } else {
       ableiten(p);
       const weg = `<div class="kette">${p.stationen.map((s, k) => {
-        const namen = p.dateien.filter(d => d.an === s.key && !d.laedt).map(d => d.name).concat(p.unterlagen.filter(u => u.station === s.key).map(u => u.name));
+        const nAdr = (s.adressen || []).filter(t => t.trim()).length;
+        const namen = p.dateien.filter(d => d.an === s.key && !d.laedt).map(d => d.name).concat(p.unterlagen.filter(u => u.station === s.key).map(u => u.name))
+          .concat(nAdr ? [`${nAdr} Lieferadresse${nAdr > 1 ? "n" : ""}`] : []);
         return `<div class="kglied"><span class="knoten">${k + 1}</span><span class="rest"><span class="text">${esc(WERK[s.w].name)}</span><span class="neben">${esc(WERK[s.w].verfahren)}${namen.length ? ": " + esc(namen.join(", ")) : ""}</span></span></div>`;
       }).join("")}</div>`;
       const n = bauteilZahl(p);
@@ -3508,14 +3546,14 @@ body { font-variant-numeric: tabular-nums; }
     if (K.tab === "bauteile") return { kopf, body: bauteilSchritt(K.p) + fuss };
     const festZeilen = fest.map(q => {
       const w = WERK[q.werkstatt];
-      return stationsBlock({ nr: q.nr, name: esc(w.name), meta: `${esc(w.verfahren)}, Hauptgruppe ${w.hg}`, marke: q.status === "abgeschlossen" ? "fest" : "jetzt",
+      return stationsBlock({ nr: q.nr, name: esc(w.name), meta: esc(w.verfahren), marke: q.status === "abgeschlossen" ? "fest" : "jetzt",
         tasten: q.nr === j ? '<span class="tl-jetzt" style="position:static;transform:none">jetzt</span>' : statusPill(q.status) });
     }).join("");
     const offen = K.liste.map((e, i) => {
       const w = WERK[e.werkstatt], nr = fest.length + i + 1;
       const gebunden = !e.neu && (stationGebunden(a, e.uid) || K.p.modelle.some(x => x.entsteht === e.uid || (x.stufen || []).some(y => y.bei === e.uid)) || K.p.baugruppen.some(g => g.fuegt === e.uid || (g.stufen || []).some(y => y.bei === e.uid)));
       const schleife = a.stationen.some(q => q.werkstatt === e.werkstatt && q.status !== "geplant") || K.liste.some((f, k) => k < i && f.werkstatt === e.werkstatt);
-      return stationsBlock({ nr, name: esc(w.name), meta: `${e.neu ? '<span class="pill st-arbeit sb-neu">neu</span>' : ""}${esc(w.verfahren)}, Hauptgruppe ${w.hg}${schleife ? ", erneut" : ""}`,
+      return stationsBlock({ nr, name: esc(w.name), meta: `${e.neu ? '<span class="pill st-arbeit sb-neu">neu</span>' : ""}${esc(w.verfahren)}${schleife ? ", erneut" : ""}`,
         tasten: `<button class="mini-btn" type="button" data-act="kette-hoch" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(w.name)} nach vorn">↑</button>
           <button class="mini-btn" type="button" data-act="kette-runter" data-i="${i}" ${i === K.liste.length - 1 ? "disabled" : ""} aria-label="${esc(w.name)} nach hinten">↓</button>
           <button class="mini-btn" type="button" data-act="kette-weg" data-i="${i}" ${gebunden ? "disabled" : ""} aria-label="${esc(w.name)} entfernen">×</button>`,
@@ -4083,7 +4121,8 @@ body { font-variant-numeric: tabular-nums; }
     const alleUnterlagen = p.dateien.filter(d => !d.laedt).map(d => ({ name: d.datei || d.name, art: "3D-Modell", index: "A", station: d.an, modell: d.id, datei: d.file })).concat(p.unterlagen);
     const zahlen = state.auftraege.map(a => parseInt(a.id.slice(2), 10));
     const id = "A-" + String((zahlen.length ? Math.max.apply(null, zahlen) : 0) + 1).padStart(4, "0");
-    const stationen = p.stationen.map((s, i) => ({ uid: "S" + s.key, nr: i + 1, werkstatt: s.w, status: "geplant", leistung: (s.leistung || "").trim() }));
+    const stationen = p.stationen.map((s, i) => ({ uid: "S" + s.key, nr: i + 1, werkstatt: s.w, status: "geplant", leistung: (s.leistung || "").trim(),
+      adressen: (s.adressen || []).map(t => t.trim()).filter(Boolean).map(text => ({ text, zeit: jetztIso() })) }));
     const uidVonKey = key => (key === "AG" ? "AG" : "S" + key);
     const nrVonKey = {};
     p.stationen.forEach((s, i) => { nrVonKey[s.key] = i + 1; });
@@ -4280,7 +4319,8 @@ body { font-variant-numeric: tabular-nums; }
         if (ui.blatt === "uebergabe") { if (nr === j) schliesseBlatt(); break; }
         if (nr <= j) setzeAnsicht(nr);
         else if (nr === j + 1 && darfUebergeben(a)) oeffneUebergabe();
-        else toast(`${kurzName(a, nr)} ist noch nicht dran`);
+        else if (state.ich === "AG" && nr < ende(a)) oeffneUnterlagen(nr);
+        else toast(`${kurzName(a, nr)}: geplant`);
         break;
       }
       case "unterlagen-von": oeffneUnterlagen(+el.dataset.nr); break;
@@ -4331,6 +4371,13 @@ body { font-variant-numeric: tabular-nums; }
       case "meldung-verwerfen": meldungUebernehmen(false); break;
       case "zur-auswertung": ui.offeneAnmerkung = null; ui.blatt = "unterlagen"; ui.blattHoehe = "voll"; ui.unterlagenVon = null; render(); break;
       case "bestaetigen": bestaetigen(); break;
+      case "adresse-senden": {
+        const q = st(a, +el.dataset.nr), text = ui.adresse.text.trim();
+        if (!q || !text) break;
+        q.adressen = (q.adressen || []).concat({ text, zeit: jetztIso() });
+        post(q.werkstatt, a, { titel: "Neue Lieferadresse", text: `Auftrag ${a.id}, ${kurzName(a, q.nr)}` }, true);
+        ui.adresse.text = ""; render(); toast("Adresse gesendet"); break;
+      }
       case "notiz-speichern": {
         const text = ui.notiz.text.trim();
         if (!text) break;
@@ -4362,6 +4409,8 @@ body { font-variant-numeric: tabular-nums; }
       case "p-bauteile": ui.projekt.bauteile = klemme(ui.projekt.bauteile + (+el.dataset.d), 1, 4); render(); break;
       case "p-waehlen": ui.projekt.waehlen = !ui.projekt.waehlen; render(); break;
       case "p-werk": ui.projekt.n++; ui.projekt.stationen.push({ key: "k" + ui.projekt.n, w: el.dataset.w, leistung: "" }); ui.projekt.suche = ""; render(); break;
+      case "p-adresse": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.adressen = (s.adressen || []).concat(""); render(); break; }
+      case "p-adresse-weg": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.adressen.splice(+el.dataset.i, 1); render(); break; }
       case "p-3d": ui.projekt.modellZiel = "an:" + el.dataset.k; $("#modellInput").click(); break;
       case "p-dok": ui.projekt.dokZiel = el.dataset.k; $("#dateiInput").click(); break;
       case "p-3d-weg": {
@@ -4489,6 +4538,7 @@ body { font-variant-numeric: tabular-nums; }
       if (ui[obj]) ui[obj][feld] = t.value;
       if (obj === "antwort") { const b = $("#antwortSenden"); if (b) b.disabled = !antwortBereit(); }
       if (obj === "notiz") { const b = $("#notizSpeichern"); if (b) b.disabled = !ui.notiz.text.trim(); }
+      if (obj === "adresse") { const b = $("#adresseSenden"); if (b) b.disabled = !ui.adresse.text.trim(); }
       if (obj === "uebernahme") { const b = $("#uebernehmenBtn"); if (b) b.disabled = !ui.uebernahme.text.trim(); }
     } else if (t.dataset.pm && PJ()) {
       PJ().modelle[+t.dataset.i][t.dataset.pm] = t.value;
@@ -4502,6 +4552,9 @@ body { font-variant-numeric: tabular-nums; }
       PJ().baugruppen[+t.dataset.i][t.dataset.pg] = t.value;
     } else if (t.dataset.kl && ui.kette) {
       ui.kette.liste[+t.dataset.i][t.dataset.kl] = t.value;
+    } else if (t.dataset.padr && ui.projekt) {
+      const s = ui.projekt.stationen.find(q => q.key === t.dataset.padr);
+      if (s && s.adressen) s.adressen[+t.dataset.i] = t.value;
     } else if (t.dataset.pdat && ui.projekt && t.tagName === "INPUT") {
       const d = ui.projekt.dateien.find(x => x.id === t.dataset.id);
       if (d) d[t.dataset.pdat] = t.value;
@@ -4991,7 +5044,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261129220346";
+  const BUILD = "20261130182324";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
