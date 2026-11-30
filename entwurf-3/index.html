@@ -824,6 +824,11 @@ body { font-variant-numeric: tabular-nums; }
 .padresse .feld { margin: 0; }
 .padresse .mini-btn { width: 32px; height: 32px; margin-top: 28px; }
 .zeile.adresse .text { white-space: pre-line; }
+/* Mehrere Schritte an einem Bauteil: Umschalter läuft seitlich weiter */
+.stufen-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.stufen-seg::-webkit-scrollbar { display: none; }
+.stufen-seg button { flex: 0 0 auto; white-space: nowrap; }
+.notiz-ag { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -1508,12 +1513,23 @@ body { font-variant-numeric: tabular-nums; }
     return L[k];
   }
   /* Ziel: die Stufe, die die Station, die jetzt dran ist, aus dem Bauteil macht */
+  /* Ziele: alle Stände, die die Station, die jetzt dran ist, aus dem Bauteil macht, in Reihenfolge; zuletzt die Baugruppe, wenn sie hier gefügt wird */
+  function zielStufen(a, b, v) {
+    const j = jetzt(a);
+    if (v !== j) return [];
+    const q = st(a, j);
+    if (!q || q.status === "abgeschlossen") return [];
+    const eigene = stufenVon(a, b).filter((x, i) => i > 0 && x.bei === q.uid);
+    const g = gruppeVon(a, b);
+    if (g && g.entsteht === q.uid && !vorhanden(a, g, v)) eigene.push({ modell: g.modell, draufsicht: g.draufsicht, kontur: g.kontur, ext: g.ext, bei: g.entsteht, gruppe: g.id, name: g.name });
+    return eigene;
+  }
   function zielStufe(a, b, v) {
     const j = jetzt(a);
     if (v !== j) return null;
     const q = st(a, j);
     if (!q || q.status === "abgeschlossen") return null;
-    const g = b.art === "baugruppe" ? null : gruppeVon(a, b);
+    const g = gruppeVon(a, b);
     if (g && g.entsteht === q.uid && !vorhanden(a, g, v)) return { modell: g.modell, draufsicht: g.draufsicht, kontur: g.kontur, ext: g.ext, bei: g.entsteht, gruppe: g.id, name: g.name };
     return stufenVon(a, b).find((x, i) => i > 0 && x.bei === q.uid) || null;
   }
@@ -1535,13 +1551,16 @@ body { font-variant-numeric: tabular-nums; }
   /* Was der Zwilling bei Station v zeigt: Einzelteile, nach dem Fügen die Baugruppe an ihrer Stelle */
   function zwillingTeile(a, v) {
     const liste = [], gesetzt = new Set();
+    /* Eine Baugruppe kann selbst Teil einer weiteren Baugruppe sein: gezeigt wird die äußerste, die schon gefügt ist */
+    const oben = b => { let c = b, g, n = 0; while ((g = gruppeVon(a, c)) && vorhanden(a, g, v) && n++ < 20) c = g; return c; };
+    const blaetter = (g, n = 0) => (n > 20 ? [] : g.teile.flatMap(id => { const t = a.bauteile.find(q => q.id === id); return !t ? [] : t.art === "baugruppe" ? blaetter(t, n + 1) : [t]; }));
+    const setze = b => { const t = oben(b); if (!gesetzt.has(t.id)) { gesetzt.add(t.id); liste.push(t); } };
     a.bauteile.forEach(b => {
-      if (b.art === "baugruppe" || gesetzt.has(b.id)) return;
-      const g = gruppeVon(a, b);
-      if (g && vorhanden(a, g, v)) { if (!gesetzt.has(g.id)) { gesetzt.add(g.id); liste.push(g); } return; }
+      if (b.art === "baugruppe" || gesetzt.has(oben(b).id)) return;
       /* Teile, die später zusammengefügt werden, nebeneinander */
-      if (g) { g.teile.forEach(id => { const t = a.bauteile.find(q => q.id === id); if (t && !gesetzt.has(id)) { gesetzt.add(id); liste.push(t); } }); return; }
-      gesetzt.add(b.id); liste.push(b);
+      let g = gruppeVon(a, b), aussen = null, n = 0;
+      while (g && n++ < 20) { if (!vorhanden(a, g, v)) aussen = g; g = gruppeVon(a, g); }
+      if (aussen) blaetter(aussen).sort((x, y) => a.bauteile.indexOf(x) - a.bauteile.indexOf(y)).forEach(setze); else setze(b);
     });
     return liste;
   }
@@ -1564,8 +1583,7 @@ body { font-variant-numeric: tabular-nums; }
   function betrifft(a, b, q) {
     if (!q) return false;
     if (b.entsteht === q.uid || (b.stufen || []).some(x => x.bei === q.uid) || alleTeile(a, b, q)) return true;
-    const g = b.art === "baugruppe" ? null : gruppeVon(a, b);
-    return !!g && g.entsteht === q.uid;
+    return !!fuegtBei(a, b, q);
   }
   function entstehungText(a, b) {
     if (b.art === "baugruppe") {
@@ -1871,9 +1889,14 @@ body { font-variant-numeric: tabular-nums; }
     const w = WERK[q.werkstatt] || {}, fuegen = w.art === "montage" ? "Montieren" : "Fügen";
     if (b.entsteht === q.uid) return b.art === "baugruppe" ? fuegen : "Fertigen";
     if ((b.stufen || []).some(x => x.bei === q.uid)) return "Bearbeiten";
-    const g = b.art === "baugruppe" ? null : gruppeVon(a, b);
-    if (g && g.entsteht === q.uid) return fuegen;
+    if (fuegtBei(a, b, q)) return fuegen;
     if (alleTeile(a, b, q)) return w.art === "pruefen" ? "Prüfen" : "Verpacken";
+    return null;
+  }
+  /* Die Baugruppe, die Station q aus diesem Teil fügt, auch über eine Baugruppe dazwischen */
+  function fuegtBei(a, b, q) {
+    let g = gruppeVon(a, b), n = 0;
+    while (g && n++ < 20) { if (g.entsteht === q.uid) return g; g = gruppeVon(a, g); }
     return null;
   }
   /* Qualitätskontrolle und Verpackung betreffen alles, was vor ihnen in den Träger kommt */
@@ -2120,15 +2143,18 @@ body { font-variant-numeric: tabular-nums; }
     /* Stufen: jetzt oder, während die Station daran arbeitet, nach der Bearbeitung */
     const L = stufenVon(a, b), da = vorhanden(a, b, j);
     const jetztStufe = da ? aktuelleStufe(a, b, j) : L[0];
-    const zielRoh = zeigtZiel(a) && ansicht(a) === j && da ? zielStufe(a, b, j) : null;
-    const ziel = zielRoh && zielRoh.modell && zielRoh.modell !== jetztStufe.modell ? zielRoh : null;
-    if (!ziel) ui.zielSicht = false;
-    const gezeigt = ziel && ui.zielSicht ? ziel : jetztStufe;
+    const zq = st(a, j), hier = !da && zq && b.entsteht === zq.uid;
+    const ziele = zeigtZiel(a) && ansicht(a) === j && (da || hier) ? zielStufen(a, b, j).filter(x => x.modell && x.modell !== jetztStufe.modell) : [];
+    if (!ziele.length) ui.zielSicht = 0;
+    const zs = klemme(+ui.zielSicht || 0, 0, ziele.length), ziel = zs ? ziele[zs - 1] : null;
+    let nSchritt = 0;
+    const namen = ziele.map(x => (x.gruppe ? "Nach dem Fügen" : `Schritt ${++nSchritt}`));
+    const gezeigt = ziel || jetztStufe;
     const gk = L.indexOf(gezeigt);
     const pins3d = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x) && (x.modell ? x.modell === gezeigt.modell : gk === 0)).map(x => pinHtml(a, x, { x: -100, y: -100 })).join("");
-    const umschalter = ziel ? `<div class="seg stufen-seg" role="group" aria-label="Stand des Bauteils">
-        <button type="button" data-act="stufe-zeigen" data-z="0" aria-pressed="${!ui.zielSicht}">Jetzt</button>
-        <button type="button" data-act="stufe-zeigen" data-z="1" aria-pressed="${!!ui.zielSicht}">${ziel.gruppe ? "Nach dem Fügen" : "Nach Bearbeitung"}</button></div>` : "";
+    const umschalter = ziele.length ? `<div class="seg stufen-seg" role="group" aria-label="Stand des Bauteils">
+        <button type="button" data-act="stufe-zeigen" data-z="0" aria-pressed="${zs === 0}">${da ? "Jetzt" : "Fertigen"}</button>
+        ${namen.map((t, i) => `<button type="button" data-act="stufe-zeigen" data-z="${i + 1}" aria-pressed="${zs === i + 1}">${t}</button>`).join("")}</div>` : "";
     const zeilen = verlaufVon(a, b).map(nr => {
       const chips = a.anmerkungen.filter(x => x.bauteil === b.id && x.von === nr && darfSehen(a, x)).map(x => chip(x.art, "s")).join("");
       const nebenher = !betrifft(a, b, st(a, nr));
@@ -2147,7 +2173,7 @@ body { font-variant-numeric: tabular-nums; }
         <h1 class="titel">${esc(b.name)}</h1></div></div>
       ${umschalter}
       ${b.form === "modell"
-        ? `<div class="bwell-rahmen"><div class="bwell b3d${ziel && ui.zielSicht ? " ziel-sicht" : ""}" id="slot3d" data-twin="bauteil3d" data-bt="${b.id}" data-modell="${gezeigt.modell}" data-bild="${gk}" role="group" aria-label="3D-Modell ${esc(b.name)}${ziel && ui.zielSicht ? ", nach der Bearbeitung" : ""}">${pins3d}</div>${anmKnopf}</div>`
+        ? `<div class="bwell-rahmen"><div class="bwell b3d${ziel ? " ziel-sicht" : ""}" id="slot3d" data-twin="bauteil3d" data-bt="${b.id}" data-modell="${gezeigt.modell}" data-bild="${gk}" role="group" aria-label="3D-Modell ${esc(b.name)}${ziel ? ", " + namen[zs - 1] : ""}">${pins3d}</div>${anmKnopf}</div>`
         : `<div class="bwell-rahmen"><div class="bwell"><div class="bpart${b.form === "rund" ? " rund" : ""}" id="bpart" data-twin="bauteil" style="aspect-ratio:${verhaeltnis};${groesse}">${pins}</div></div>${anmKnopf}</div>`}
       <section class="karte"><h2 class="ktitel">Verlauf</h2><div class="verlauf">${zeilen}</div></section>
       ${mitDoks ? `<section class="karte"><h2 class="ktitel">Unterlagen</h2>${dokZeilen(doks) || '<p class="leer">Keine Unterlagen</p>'}</section>` : ""}
@@ -2225,7 +2251,9 @@ body { font-variant-numeric: tabular-nums; }
     const textZeile = (st(a, nr).leistung || "").trim() && (state.ich === "AG" || rolleVon(a, nr) === state.ich)
       ? `<div class="zeile dokzeile-a"><button class="dok-auf" type="button" data-act="auftragstext" data-nr="${nr}"><span class="dokic d-text">${ICO.dok}</span>
           <span class="rest"><span class="text">Auftragstext</span><span class="neben">Leistung für ${kurzName(a, nr)}</span></span></button></div>` : "";
-    const unterlagen = `<section class="karte">${textZeile}${dokZeilen(docs) || (textZeile ? "" : '<p class="leer">Keine Unterlagen</p>')}</section>`;
+    const qn = st(a, nr), notizKarteAG = qn && qn.notiz && (state.ich === "AG" || rolleVon(a, nr) === state.ich)
+      ? `<section class="karte"><h2 class="ktitel">${state.ich === "AG" ? "Notiz an die Werkstatt" : "Notiz vom Auftraggeber"}</h2><p class="text notiz-ag">${esc(qn.notiz)}</p></section>` : "";
+    const unterlagen = notizKarteAG + `<section class="karte">${textZeile}${dokZeilen(docs) || (textZeile ? "" : '<p class="leer">Keine Unterlagen</p>')}</section>`;
     // Stops: Der Auftraggeber sieht alle offenen, eine Werkstatt ihre eigenen
     const stopps = (state.ich === "AG" ? offeneStopps(a) : a.anmerkungen.filter(x => x.art === "stopp" && rolleVon(a, x.von) === state.ich))
       .map(x => (state.ich === "AG" ? meldungZeile(a, x, `${artName(x)}, Station ${x.von}`, meldungInhalt(a, x)) : eigeneZeile(a, x)));
@@ -2532,11 +2560,15 @@ body { font-variant-numeric: tabular-nums; }
   /* 3D-Daten je Werkstatt. Jede Datei ist ein Bauteil, das hier entsteht, ein beigestelltes Teil,
      der Stand eines früheren Bauteils nach der Bearbeitung hier oder eine Baugruppe, die hier gefügt wird. */
   const pIndex = (p, key) => p.stationen.findIndex(q => q.key === key);
-  const frueher = (p, d, k) => p.dateien.filter(e => e !== d && !e.laedt && (e.rel === "ag" || ((e.rel === "neu" || e.rel === "gruppe") && pIndex(p, e.an) < k)));
+  /* Was eine Datei bearbeiten kann: Bauteile und Baugruppen früherer Werkstätten, beigestellte Teile und, was dieselbe Werkstatt herstellt oder fügt.
+     In eine Baugruppe kommt nur, was in der Liste davor steht, damit keine Baugruppe sich selbst enthält. */
+  const frueher = (p, d, k, auchDanach) => p.dateien.filter(e => e !== d && !e.laedt && (e.rel === "ag" || ((e.rel === "neu" || e.rel === "gruppe")
+    && (pIndex(p, e.an) < k || (pIndex(p, e.an) === k && (auchDanach || p.dateien.indexOf(e) < p.dateien.indexOf(d)))))));
+  const teileFuer = (p, d, k) => frueher(p, d, k, false);
   const inGruppe = (p, e, ausser) => p.dateien.some(g => g !== ausser && g.rel === "gruppe" && (g.teile || []).includes(e.id));
   function relVorschlag(p, d, k) {
-    const q = p.stationen[k], hg = q ? WERK[q.w].hg : 0, fr = frueher(p, d, k);
-    const teile = fr.filter(e => (e.rel === "neu" || e.rel === "ag") && !inGruppe(p, e, d));
+    const q = p.stationen[k], hg = q ? WERK[q.w].hg : 0, fr = frueher(p, d, k, false);
+    const teile = teileFuer(p, d, k).filter(e => !inGruppe(p, e, d));
     if (hg === 4 && teile.length >= 2) return { rel: "gruppe", teile: teile.map(e => e.id), ziel: null };
     if (([2, 5, 6].includes(hg) || (q && WERK[q.w].art === "elektro")) && fr.length) {
       const n = d.name.toLowerCase();
@@ -2548,9 +2580,9 @@ body { font-variant-numeric: tabular-nums; }
   function bereinigen(p) {
     for (let r = 0; r < 2; r++) p.dateien.forEach(d => {
       if (d.laedt) return;
-      const k = pIndex(p, d.an), fr = frueher(p, d, k);
-      if (d.rel === "stufe" && !fr.some(e => e.id === d.ziel)) Object.assign(d, relVorschlag(p, d, k));
-      if (d.rel === "gruppe") d.teile = (d.teile || []).filter(id => fr.some(e => e.id === id && (e.rel === "neu" || e.rel === "ag")));
+      const k = pIndex(p, d.an);
+      if (d.rel === "stufe" && !frueher(p, d, k, true).some(e => e.id === d.ziel)) Object.assign(d, relVorschlag(p, d, k));
+      if (d.rel === "gruppe") d.teile = (d.teile || []).filter(id => teileFuer(p, d, k).some(e => e.id === id));
     });
   }
   /* Aus den Dateien je Werkstatt: Bauteile mit Bearbeitungen und Baugruppen für das Anlegen */
@@ -2559,7 +2591,8 @@ body { font-variant-numeric: tabular-nums; }
     const D = p.dateien.filter(d => !d.laedt);
     const kopie = d => ({ id: d.id, name: (d.name || "").trim() || "Bauteil", datei: d.datei, min: d.min, max: d.max, ext: d.ext, dreiecke: d.dreiecke, draufsicht: d.draufsicht, kontur: d.kontur, stufen: [] });
     p.modelle = D.filter(d => d.rel === "neu" || d.rel === "ag").map(d => Object.assign(kopie(d), { entsteht: d.rel === "ag" ? "AG" : d.an }));
-    p.baugruppen = D.filter(d => d.rel === "gruppe").map(d => Object.assign(kopie(d), { fuegt: d.an, teile: (d.teile || []).filter(id => p.modelle.some(x => x.id === id)) }));
+    p.baugruppen = D.filter(d => d.rel === "gruppe").map(d => Object.assign(kopie(d), { fuegt: d.an, teile: (d.teile || []).slice() }));
+    p.baugruppen.forEach(g => { g.teile = g.teile.filter(id => p.modelle.some(x => x.id === id) || p.baugruppen.some(h => h !== g && h.id === id)); });
     D.filter(d => d.rel === "stufe").forEach(d => {
       const z = p.modelle.find(x => x.id === d.ziel) || p.baugruppen.find(g => g.id === d.ziel);
       if (z) z.stufen.push(Object.assign(kopie(d), { bei: d.an }));
@@ -2567,17 +2600,19 @@ body { font-variant-numeric: tabular-nums; }
   }
   function dateiZeile(p, d, k) {
     if (d.laedt) return `<div class="pdatei"><span class="vorschau klein"></span><span class="rest"><span class="text">${esc(d.name)}</span><span class="neben">wird gelesen …</span></span><span></span></div>`;
-    const fr = frueher(p, d, k), teile = fr.filter(e => e.rel === "neu" || e.rel === "ag");
+    const fr = frueher(p, d, k, true), teile = teileFuer(p, d, k);
     const wert = d.rel === "stufe" ? "stufe:" + d.ziel : d.rel;
     const opt = (v, t) => `<option value="${v}" ${v === wert ? "selected" : ""}>${esc(t)}</option>`;
     const optionen = opt("neu", "Wird hier gefertigt") + opt("ag", "Beigestellt vom Auftraggeber")
       + fr.map(e => opt("stufe:" + e.id, `Bearbeitung von ${e.name}`)).join("")
       + (teile.length >= 2 || d.rel === "gruppe" ? opt("gruppe", "Baugruppe, hier gefügt") : "");
-    const wahl = d.rel === "gruppe" ? `<span class="wahlreihe" role="group" aria-label="Teile der Baugruppe">${teile.map(e => {
-      const drin = (d.teile || []).includes(e.id), anderswo = !drin && inGruppe(p, e, d);
-      return `<button class="wahlknopf" type="button" data-act="p-teil" data-id="${d.id}" data-m="${e.id}" aria-pressed="${drin}" ${anderswo ? "disabled" : ""}>${esc(e.name)}</button>`;
+    const wahl = d.rel === "gruppe" ? `<span class="wahlreihe" role="group" aria-label="Teile der Baugruppe">${teile.filter(e => (d.teile || []).includes(e.id) || !inGruppe(p, e, d)).map(e => {
+      const drin = (d.teile || []).includes(e.id);
+      return `<button class="wahlknopf" type="button" data-act="p-teil" data-id="${d.id}" data-m="${e.id}" aria-pressed="${drin}">${esc(e.name)}</button>`;
     }).join("")}</span>` : "";
-    const name = d.rel === "stufe" ? `<span class="text">${esc(d.datei || d.name)}</span>`
+    /* Mehrere Bearbeitungen desselben Bauteils in einer Werkstatt: Schritt 1, 2, 3 … in der Reihenfolge der Liste */
+    const nr = p.dateien.filter(e => e.an === d.an && e.rel === "stufe" && e.ziel === d.ziel && !e.laedt).indexOf(d) + 1;
+    const name = d.rel === "stufe" ? `<span class="text">Schritt ${nr}: ${esc(d.datei || d.name)}</span>`
       : `<input data-pdat="name" data-id="${d.id}" value="${esc(d.name)}" aria-label="${d.rel === "gruppe" ? "Name der Baugruppe" : "Name des Bauteils"}" autocomplete="off">`;
     return `<div class="pdatei"><span class="vorschau klein"><img src="${vorschauBild(d, 76, 64)}" alt=""></span>
       <span class="rest">${name}<select data-pdat="rel" data-id="${d.id}" aria-label="Bauteil">${optionen}</select>${wahl}</span>
@@ -2592,9 +2627,13 @@ body { font-variant-numeric: tabular-nums; }
     const adr = verpacken ? (s.adressen || []).map((t, i) => `<div class="padresse"><label class="feld"><span class="beschr">Lieferadresse ${i + 1}</span>
       <textarea data-padr="${s.key}" data-i="${i}" rows="3">${esc(t)}</textarea></label>
       <button class="mini-btn" type="button" data-act="p-adresse-weg" data-k="${s.key}" data-i="${i}" aria-label="Lieferadresse ${i + 1} entfernen">×</button></div>`).join("") : "";
-    return `<div class="sb-daten">${dat}${doks}${adr}<div class="sb-knoepfe"><button class="btn umriss" type="button" data-act="p-3d" data-k="${s.key}">+ 3D-Daten</button>
+    const notiz = s.notiz != null ? `<div class="padresse"><label class="feld"><span class="beschr">Notiz</span>
+      <textarea data-pnotiz="${s.key}" rows="2">${esc(s.notiz)}</textarea></label>
+      <button class="mini-btn" type="button" data-act="p-notiz-weg" data-k="${s.key}" aria-label="Notiz entfernen">×</button></div>` : "";
+    return `<div class="sb-daten">${notiz}${dat}${doks}${adr}<div class="sb-knoepfe"><button class="btn umriss" type="button" data-act="p-3d" data-k="${s.key}">+ 3D-Daten</button>
       <button class="btn umriss" type="button" data-act="p-dok" data-k="${s.key}">+ Unterlagen</button>
-      ${verpacken ? `<button class="btn umriss sb-breit" type="button" data-act="p-adresse" data-k="${s.key}">+ Lieferadresse</button>` : ""}</div></div>`;
+      ${s.notiz == null ? `<button class="btn umriss${verpacken ? "" : " sb-breit"}" type="button" data-act="p-notiz" data-k="${s.key}">+ Notiz</button>` : ""}
+      ${verpacken ? `<button class="btn umriss${s.notiz == null ? "" : " sb-breit"}" type="button" data-act="p-adresse" data-k="${s.key}">+ Lieferadresse</button>` : ""}</div></div>`;
   }
   const bauteilZahl = p => (p.modelle.length ? p.modelle.length : p.bauteile);
   const PJ = () => ui.projekt || (ui.kette && ui.kette.p) || null;
@@ -2708,7 +2747,7 @@ body { font-variant-numeric: tabular-nums; }
       const weg = `<div class="kette">${p.stationen.map((s, k) => {
         const nAdr = (s.adressen || []).filter(t => t.trim()).length;
         const namen = p.dateien.filter(d => d.an === s.key && !d.laedt).map(d => d.name).concat(p.unterlagen.filter(u => u.station === s.key).map(u => u.name))
-          .concat(nAdr ? [`${nAdr} Lieferadresse${nAdr > 1 ? "n" : ""}`] : []);
+          .concat(nAdr ? [`${nAdr} Lieferadresse${nAdr > 1 ? "n" : ""}`] : []).concat((s.notiz || "").trim() ? ["Notiz"] : []);
         return `<div class="kglied"><span class="knoten">${k + 1}</span><span class="rest"><span class="text">${esc(WERK[s.w].name)}</span><span class="neben">${esc(WERK[s.w].verfahren)}${namen.length ? ": " + esc(namen.join(", ")) : ""}</span></span></div>`;
       }).join("")}</div>`;
       const n = bauteilZahl(p);
@@ -3643,6 +3682,7 @@ body { font-variant-numeric: tabular-nums; }
       let b = g.gid ? a.bauteile.find(q => q.id === g.gid) : null;
       if (!b) { b = { id: "G" + (++g0), art: "baugruppe", form: "modell" }; a.bauteile.push(b); IDB.legen(g.id, MODELLE.get(g.id)); }
       else if (b.modell !== g.id) IDB.legen(g.id, MODELLE.get(g.id));
+      idVonModell[g.id] = b.id;
       const vorher = JSON.stringify([b.modell, b.teile, b.entsteht, b.stufen]);
       if (!g.fest) Object.assign(b, modellDaten(g), { name: (g.name || "").trim() || b.id, teile: g.teile.map(m => idVonModell[m]).filter(Boolean), entsteht: pFuegt(P, g) });
       b.stufen = (g.stufen || []).filter(y => !y.laedt).map((y, k) => {
@@ -3719,7 +3759,7 @@ body { font-variant-numeric: tabular-nums; }
     if (!b) return;
     const g = $(`#twin [data-bt="${bid}"]`);
     const von = g ? g.getBoundingClientRect() : null;
-    ui.bauteil = bid; ui.ebene = "bauteil"; ui.zielSicht = false; schliesseAlles();
+    ui.bauteil = bid; ui.ebene = "bauteil"; ui.zielSicht = 0; schliesseAlles();
     render();
     flip(von, $("#bpart") || $("#slot3d"), b.form === "modell" ? "g-twin" : "g-part" + (b.form === "rund" ? " rund" : ""));
   }
@@ -4006,16 +4046,21 @@ body { font-variant-numeric: tabular-nums; }
           return { modell: y.id, draufsicht: y.draufsicht, kontur: y.kontur, min: y.min, max: y.max, ext: y.ext, bei };
         }) };
     });
-    const gruppen = p.baugruppen.filter(g => !g.laedt && g.teile.length >= 2).map((g, i) => {
+    const gruppen = [];
+    p.baugruppen.filter(g => !g.laedt).forEach(g => {
+      const teile = g.teile.map(m => idVonModell[m]).filter(Boolean);
+      if (teile.length < 2) return;
+      const i = gruppen.length;
+      idVonModell[g.id] = "G" + (i + 1);
       IDB.legen(g.id, MODELLE.get(g.id));
-      return { id: "G" + (i + 1), art: "baugruppe", name: g.name.trim() || "Baugruppe " + (i + 1), form: "modell", modell: g.id, draufsicht: g.draufsicht, kontur: g.kontur,
-        min: g.min, max: g.max, ext: g.ext, teile: g.teile.map(m => idVonModell[m]).filter(Boolean), entsteht: uidVonKey(pFuegt(p, g)),
+      gruppen.push({ id: "G" + (i + 1), art: "baugruppe", name: g.name.trim() || "Baugruppe " + (i + 1), form: "modell", modell: g.id, draufsicht: g.draufsicht, kontur: g.kontur,
+        min: g.min, max: g.max, ext: g.ext, teile, entsteht: uidVonKey(pFuegt(p, g)),
         stufen: (g.stufen || []).filter(y => !y.laedt).map(y => {
           const bei = uidVonKey(pStufeBei(p, g, (g.stufen || []).indexOf(y)));
           if (!y.id) return { modell: null, bei };
           IDB.legen(y.id, MODELLE.get(y.id));
           return { modell: y.id, draufsicht: y.draufsicht, kontur: y.kontur, min: y.min, max: y.max, ext: y.ext, bei };
-        }) };
+        }) });
     });
     return teile.concat(gruppen);
   }
@@ -4128,7 +4173,7 @@ body { font-variant-numeric: tabular-nums; }
     const zahlen = state.auftraege.map(a => parseInt(a.id.slice(2), 10));
     const id = "A-" + String((zahlen.length ? Math.max.apply(null, zahlen) : 0) + 1).padStart(4, "0");
     const stationen = p.stationen.map((s, i) => ({ uid: "S" + s.key, nr: i + 1, werkstatt: s.w, status: "geplant", leistung: (s.leistung || "").trim(),
-      adressen: (s.adressen || []).map(t => t.trim()).filter(Boolean).map(text => ({ text, zeit: jetztIso() })) }));
+      adressen: (s.adressen || []).map(t => t.trim()).filter(Boolean).map(text => ({ text, zeit: jetztIso() })), notiz: (s.notiz || "").trim() || null }));
     const uidVonKey = key => (key === "AG" ? "AG" : "S" + key);
     const nrVonKey = {};
     p.stationen.forEach((s, i) => { nrVonKey[s.key] = i + 1; });
@@ -4415,6 +4460,8 @@ body { font-variant-numeric: tabular-nums; }
       case "p-bauteile": ui.projekt.bauteile = klemme(ui.projekt.bauteile + (+el.dataset.d), 1, 4); render(); break;
       case "p-waehlen": ui.projekt.waehlen = !ui.projekt.waehlen; render(); break;
       case "p-werk": ui.projekt.n++; ui.projekt.stationen.push({ key: "k" + ui.projekt.n, w: el.dataset.w, leistung: "" }); ui.projekt.suche = ""; render(); break;
+      case "p-notiz": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.notiz = ""; render(); const f = document.querySelector(`[data-pnotiz="${el.dataset.k}"]`); if (f) f.focus(); break; }
+      case "p-notiz-weg": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.notiz = null; render(); break; }
       case "p-adresse": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.adressen = (s.adressen || []).concat(""); render(); break; }
       case "p-adresse-weg": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.adressen.splice(+el.dataset.i, 1); render(); break; }
       case "p-3d": ui.projekt.modellZiel = "an:" + el.dataset.k; $("#modellInput").click(); break;
@@ -4491,7 +4538,7 @@ body { font-variant-numeric: tabular-nums; }
       case "kette-tab": ui.kette.tab = el.dataset.tab; render(); break;
       case "auftragstext": ui.dokVon = ui.blatt === "unterlagen" ? "unterlagen" : null; ui.dokument = "L:" + el.dataset.nr; ui.blatt = "dokument"; ui.blattHoehe = "voll"; render(); break;
       case "kette-auf": oeffneKette(); break;
-      case "stufe-zeigen": ui.zielSicht = el.dataset.z === "1"; render(); break;
+      case "stufe-zeigen": ui.zielSicht = +el.dataset.z || 0; render(); break;
       case "kette-werk": ui.kette.liste.push({ uid: "S" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), neu: true, werkstatt: el.dataset.w, leistung: "" }); ui.kette.waehlen = false; render(); break;
       case "kette-waehlen": ui.kette.waehlen = !ui.kette.waehlen; render(); break;
       case "kette-hoch": case "kette-runter": {
@@ -4558,6 +4605,9 @@ body { font-variant-numeric: tabular-nums; }
       PJ().baugruppen[+t.dataset.i][t.dataset.pg] = t.value;
     } else if (t.dataset.kl && ui.kette) {
       ui.kette.liste[+t.dataset.i][t.dataset.kl] = t.value;
+    } else if (t.dataset.pnotiz && ui.projekt) {
+      const s = ui.projekt.stationen.find(q => q.key === t.dataset.pnotiz);
+      if (s) s.notiz = t.value;
     } else if (t.dataset.padr && ui.projekt) {
       const s = ui.projekt.stationen.find(q => q.key === t.dataset.padr);
       if (s && s.adressen) s.adressen[+t.dataset.i] = t.value;
@@ -4578,7 +4628,7 @@ body { font-variant-numeric: tabular-nums; }
       if (d) {
         const k = pIndex(P, d.an);
         if (t.value.startsWith("stufe:")) Object.assign(d, { rel: "stufe", ziel: t.value.slice(6), teile: [] });
-        else if (t.value === "gruppe") Object.assign(d, { rel: "gruppe", ziel: null, teile: frueher(P, d, k).filter(e => (e.rel === "neu" || e.rel === "ag") && !inGruppe(P, e, d)).map(e => e.id) });
+        else if (t.value === "gruppe") Object.assign(d, { rel: "gruppe", ziel: null, teile: teileFuer(P, d, k).filter(e => !inGruppe(P, e, d)).map(e => e.id) });
         else Object.assign(d, { rel: t.value, ziel: null, teile: [] });
         bereinigen(P);
       }
@@ -5050,7 +5100,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261130215501";
+  const BUILD = "20261130233838";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
