@@ -1338,7 +1338,13 @@ body { font-variant-numeric: tabular-nums; }
     W10: { name: "Prüflabor Mitte", verfahren: "Qualitätskontrolle", hg: 0, art: "pruefen", adresse: "Messweg 2, 31010 Beispielstadt" },
     W11: { name: "Qualitätsprüfung Ost", verfahren: "Qualitätskontrolle", hg: 0, art: "pruefen", adresse: "Am Prüfstand 11, 41011 Beispielstadt" },
     W12: { name: "Packbetrieb Süd", verfahren: "Verpackung", hg: 0, art: "verpacken", adresse: "Kartonweg 6, 51012 Beispielstadt" },
-    W13: { name: "Verpackung Nordwest", verfahren: "Verpackung", hg: 0, art: "verpacken", adresse: "Versandhof 3, 61013 Beispielstadt" }
+    W13: { name: "Verpackung Nordwest", verfahren: "Verpackung", hg: 0, art: "verpacken", adresse: "Versandhof 3, 61013 Beispielstadt" },
+    W14: { name: "Tischlerei Nord", verfahren: "Holzbearbeitung", hg: 0, art: "holz", adresse: "Hobelweg 5, 71014 Beispielstadt" },
+    W15: { name: "Holzwerkstatt Süd", verfahren: "Holzbearbeitung", hg: 0, art: "holz", adresse: "Am Sägewerk 2, 81015 Beispielstadt" },
+    W16: { name: "Metallbau West", verfahren: "Metallbearbeitung", hg: 0, art: "metall", adresse: "Schmiedestraße 9, 91016 Beispielstadt" },
+    W17: { name: "Metallwerkstatt Ost", verfahren: "Metallbearbeitung", hg: 0, art: "metall", adresse: "Ambossweg 4, 22017 Beispielstadt" },
+    W18: { name: "Elektrotechnik Mitte", verfahren: "Elektromontage", hg: 0, art: "elektro", adresse: "Kabelweg 1, 32018 Beispielstadt" },
+    W19: { name: "Elektro Nordwest", verfahren: "Elektromontage", hg: 0, art: "elektro", adresse: "Stromstraße 6, 42019 Beispielstadt" }
   };
   const AUFTRAGGEBER = { name: "Produktentwicklung", adresse: "Entwicklungsweg 1, 10001 Beispielstadt" };
   const LOGISTIK = { name: "Kurier Mitte" };
@@ -2532,7 +2538,7 @@ body { font-variant-numeric: tabular-nums; }
     const q = p.stationen[k], hg = q ? WERK[q.w].hg : 0, fr = frueher(p, d, k);
     const teile = fr.filter(e => (e.rel === "neu" || e.rel === "ag") && !inGruppe(p, e, d));
     if (hg === 4 && teile.length >= 2) return { rel: "gruppe", teile: teile.map(e => e.id), ziel: null };
-    if ([2, 5, 6].includes(hg) && fr.length) {
+    if (([2, 5, 6].includes(hg) || (q && WERK[q.w].art === "elektro")) && fr.length) {
       const n = d.name.toLowerCase();
       const z = fr.find(e => n.includes(e.name.toLowerCase())) || fr.find(e => !p.dateien.some(f => f !== d && f.an === d.an && f.rel === "stufe" && f.ziel === e.id)) || fr[fr.length - 1];
       return { rel: "stufe", ziel: z.id, teile: [] };
@@ -5044,7 +5050,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261130182324";
+  const BUILD = "20261130215501";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
