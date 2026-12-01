@@ -829,6 +829,14 @@ body { font-variant-numeric: tabular-nums; }
 .stufen-seg::-webkit-scrollbar { display: none; }
 .stufen-seg button { flex: 0 0 auto; white-space: nowrap; }
 .notiz-ag { white-space: pre-line; }
+/* Beilagen im Träger: gestricheltes Fach mit Namen */
+.twin .beilage-box { fill: var(--surface); stroke: var(--grey); stroke-width: 1.2px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.twin g.beilage.mein .beilage-box { stroke: var(--ink); stroke-width: 1.6px; }
+.twin g.beilage.mein.aktiv .beilage-box { stroke: var(--accent); }
+.beilage-name { position: absolute; z-index: 1; transform: translate(-50%, -50%); pointer-events: none; text-align: center; font: 600 12px/1.2 var(--font); color: var(--ink); overflow-wrap: anywhere; }
+/* Ebene im Zwilling */
+.zw-ebene { margin: 0 0 10px; }
+.p-suche { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -1547,13 +1555,23 @@ body { font-variant-numeric: tabular-nums; }
     const blaetter = (g, n = 0) => (n > 20 ? [] : g.teile.flatMap(id => { const t = a.bauteile.find(q => q.id === id); return !t ? [] : t.art === "baugruppe" ? blaetter(t, n + 1) : [t]; }));
     const setze = b => { const t = oben(b); if (!gesetzt.has(t.id)) { gesetzt.add(t.id); liste.push(t); } };
     a.bauteile.forEach(b => {
+      /* Beilage: liegt im Träger, bis die Station, für die sie bestimmt ist, fertig ist */
+      if (b.art === "beilage") { if (!stationFertig(a, stUid(a, b.fuer), v)) setze(b); return; }
       if (b.art === "baugruppe" || gesetzt.has(oben(b).id)) return;
       /* Teile, die später zusammengefügt werden, nebeneinander */
       let g = gruppeVon(a, b), aussen = null, n = 0;
       while (g && n++ < 20) { if (!vorhanden(a, g, v)) aussen = g; g = gruppeVon(a, g); }
       if (aussen) blaetter(aussen).sort((x, y) => a.bauteile.indexOf(x) - a.bauteile.indexOf(y)).forEach(setze); else setze(b);
     });
-    return liste;
+    /* Gezeigt wird, was wirklich im Träger liegt. Was später entsteht, erscheint nicht; nur das Bauteil, das die eigene Station fertigt
+       (beim Auftraggeber: die Station, die gerade arbeitet), ist schon zu sehen. */
+    const f = fokusNr(a);
+    return liste.filter(b => vorhanden(a, b, v) || (f != null && (stUid(a, b.entsteht) || {}).nr === f));
+  }
+  function fokusNr(a) {
+    if (istWerk()) { const me = meinNr(a), q = me != null ? st(a, me) : null; return q && q.status !== "abgeschlossen" ? me : null; }
+    const j = jetzt(a), q = st(a, j);
+    return q && q.status === "in-arbeit" ? j : null;
   }
   const LAGE = new Map();
   function lageVon(a, v) {
@@ -1561,7 +1579,7 @@ body { font-variant-numeric: tabular-nums; }
     const schluessel = a.id + "|" + liste.map(b => b.id).join(",");
     if (LAGE.has(schluessel)) return LAGE.get(schluessel);
     const m = new Map();
-    if (liste.length && liste.every(b => b.form === "modell" && b.ext)) packe(liste.map(b => ({ ext: platzExt(b) }))).forEach((l, i) => m.set(liste[i].id, l));
+    if (liste.length && liste.every(b => (b.form === "modell" || b.art === "beilage") && b.ext)) packe(liste.map(b => ({ ext: platzExt(b) }))).forEach((l, i) => m.set(liste[i].id, l));
     else liste.forEach(b => m.set(b.id, { x: b.x, y: b.y, w: b.w, h: b.h }));
     LAGE.set(schluessel, m);
     return m;
@@ -1573,6 +1591,7 @@ body { font-variant-numeric: tabular-nums; }
   /* Eine Station betrifft ein Bauteil, wenn es dort entsteht, bearbeitet oder gefügt wird */
   function betrifft(a, b, q) {
     if (!q) return false;
+    if (b.art === "beilage") return b.fuer === q.uid;
     if (b.entsteht === q.uid || (b.stufen || []).some(x => x.bei === q.uid) || alleTeile(a, b, q)) return true;
     return !!fuegtBei(a, b, q);
   }
@@ -1730,14 +1749,14 @@ body { font-variant-numeric: tabular-nums; }
 
   /* Zwilling als SVG mit viewBox in Prozent der Trägerfläche (Höhe 80 %).
      Noch nicht gefertigte Teile erscheinen blass an ihrem Platz, gefertigte kräftig. */
-  function zwillingSvg(a, sel, v = jetzt(a), mitZiel = false) {
+  function zwillingSvg(a, sel, v = jetzt(a), mitZiel = false, zeigen = null) {
     const lage = lageVon(a, v), liste = zwillingTeile(a, v), j = jetzt(a), jq = st(a, j);
     /* Für eine Werkstatt: was im Träger liegt, deckend; was noch fehlt, durchscheinend; ihr Bauteil orange und pulsierend, wenn sie dran ist */
     const qMe = istWerk() && meinNr(a) != null ? st(a, meinNr(a)) : null;
     const fuerWerk = !!qMe && qMe.status !== "abgeschlossen", aktiv = fuerWerk && qMe.status === "in-arbeit" && v === j;
     const teile = liste.map(b => {
       const P = lage.get(b.id);
-      if (!P) return "";
+      if (!P || (zeigen && !zeigen.has(b.id))) return "";
       const da = vorhanden(a, b, v), stufe = da ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0];
       const L = stufenRect(b, stufe, P);
       const x = L.x, y = L.y * TH / 100, w = L.w, h = L.h * TH / 100, s = sel === b.id;
@@ -1749,6 +1768,7 @@ body { font-variant-numeric: tabular-nums; }
         const eigen = mitZiel && !da && jq && b.entsteht === jq.uid && jq.status !== "abgeschlossen", bearbeiten = mitZiel && da && b.form === "modell" && !!zielStufe(a, b, v);
         orange = eigen || bearbeiten; kls = eigen ? " entsteht" : bearbeiten ? " bearbeiten" : "";
       }
+      if (b.art === "beilage") return `<g class="beilage${kls}"><rect class="beilage-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ry="2"/></g>`;
       const farbe = orange ? "orange" : "neutral", W = Math.max(8, Math.round(w * PXU)), H = Math.max(8, Math.round(h * PXU));
       const mid = b.form === "modell" ? stufe.modell : koerperId(b, w, h);
       const bild = standbildVon(mid, W, H, farbe) || (b.form === "modell" ? stufe.draufsicht : "");
@@ -1759,7 +1779,7 @@ body { font-variant-numeric: tabular-nums; }
         : `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3.4" ry="3.4"/>`);
       return `<g data-bt="${b.id}" class="${da ? "da" : "geplant"}${kls}">${form(s ? "part sel" : "part")}</g>`;
     }).join("");
-    const modelle = liste.filter(b => b.form === "modell" && lage.get(b.id)).map(b => lage.get(b.id)).sort((p, q) => p.x - q.x);
+    const modelle = liste.filter(b => (b.form === "modell" || b.art === "beilage") && lage.get(b.id)).map(b => lage.get(b.id)).sort((p, q) => p.x - q.x);
     let linien = "";
     for (let i = 0; i + 1 < modelle.length; i++) {
       const r = modelle[i].x + modelle[i].w, l = modelle[i + 1].x;
@@ -1838,8 +1858,7 @@ body { font-variant-numeric: tabular-nums; }
     const e = ui.ebene;
     return `<div class="seg" role="group" aria-label="Maßstab">
       <button type="button" data-act="ebene" data-ebene="alle" aria-pressed="${e === "alle"}">Aufgaben</button>
-      <button type="button" data-act="ebene" data-ebene="traeger" aria-pressed="${e === "traeger"}" ${cur() ? "" : "disabled"}>Träger</button>
-      <button type="button" data-act="ebene" data-ebene="bauteil" aria-pressed="${e === "bauteil"}" ${ui.bauteil ? "" : "disabled"}>Bauteil</button></div>`;
+      <button type="button" data-act="ebene" data-ebene="traeger" aria-pressed="${e === "traeger" || e === "bauteil"}" ${cur() ? "" : "disabled"}>Träger</button></div>`;
   }
 
   /* Zeilen für Meldungen und „Mehr“: höchstens drei Einträge je Abschnitt */
@@ -1877,6 +1896,7 @@ body { font-variant-numeric: tabular-nums; }
   /* Was eine Station mit einem Bauteil tut: fertigen, bearbeiten oder fügen */
   function teilAufgabe(a, b, q) {
     if (!q) return null;
+    if (b.art === "beilage") return b.fuer === q.uid ? "Beigelegt" : null;
     const w = WERK[q.werkstatt] || {}, fuegen = w.art === "montage" ? "Montieren" : "Fügen";
     if (b.entsteht === q.uid) return b.art === "baugruppe" ? fuegen : "Fertigen";
     if ((b.stufen || []).some(x => x.bei === q.uid)) return "Bearbeiten";
@@ -1905,11 +1925,35 @@ body { font-variant-numeric: tabular-nums; }
       const auf = teilAufgabe(a, b, q), P = lage.get(b.id);
       if (!auf || !P) return "";
       const stufe = vorhanden(a, b, v) ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0], L = stufenRect(b, stufe, P);
-      const w = L.w, h = L.h * TH / 100, mid = b.form === "modell" ? stufe && stufe.modell : koerperId(b, w, h);
+      const w = L.w, h = L.h * TH / 100, mid = b.art === "beilage" ? null : b.form === "modell" ? stufe && stufe.modell : koerperId(b, w, h);
       const r = mid ? Ansicht.standRahmen(mid, Math.max(8, Math.round(w * PXU)), Math.max(8, Math.round(h * PXU))) : null;
       const x = klemme(L.x + L.w / 2, 13, 87), y = Math.max(L.y + (r ? r.y0 : 0) * L.h, 10);
       return `<span class="teil-marke${aktiv ? " aktiv" : ""}" style="left:${x}%;top:${y}%"><i></i>${auf}</span>`;
     }).join("");
+  }
+  /* Name jeder Beilage mitten in ihrem Fach */
+  function beilageNamen(a, v, zeigen) {
+    const lage = lageVon(a, v);
+    return zwillingTeile(a, v).filter(b => b.art === "beilage" && lage.get(b.id) && (!zeigen || zeigen.has(b.id))).map(b => {
+      const L = lage.get(b.id);
+      return `<span class="beilage-name" style="left:${L.x + L.w / 2}%;top:${L.y + L.h / 2}%;max-width:${Math.max(L.w, 12)}%">${esc(b.name)}</span>`;
+    }).join("");
+  }
+  /* Was der Zwilling zeigt: Eine Werkstatt, bei der der Träger noch nicht war, sieht den Stand, mit dem er bei ihr ankommt (vz).
+     In der Ebene „Ihre Bauteile“ nur ihre eigenen (zeigen). Zeichnen und Antippen nutzen dasselbe. */
+  function zwSicht(a) {
+    const j = jetzt(a), v = ansicht(a), rueck = v < j;
+    const me0 = istWerk() ? meinNr(a) : null, q0 = me0 != null ? st(a, me0) : null;
+    const vz = !rueck && q0 && me0 > j && q0.status !== "abgeschlossen" ? me0 : v;
+    const eigene = rueck ? [] : eigeneIds(a, vz), zeigen = eigene.length && ui.zEbene !== "alle" ? new Set(eigene) : null;
+    return { v, vz, eigene, zeigen };
+  }
+  /* Ebene „Ihre Bauteile“: nur was die Werkstatt fertigt, bearbeitet, fügt oder beigelegt bekommt */
+  function eigeneIds(a, v) {
+    if (!istWerk()) return [];
+    const me = meinNr(a), q = me != null ? st(a, me) : null;
+    if (!q || q.status === "abgeschlossen") return [];
+    return zwillingTeile(a, v).filter(b => teilAufgabe(a, b, q)).map(b => b.id);
   }
   const entscheidungText = x => (x.traegt === "kette" ? "Kette wird geändert" : `Station ${x.traegt} trägt die Anpassung`);
 
@@ -1953,7 +1997,7 @@ body { font-variant-numeric: tabular-nums; }
     if (hinweise.length && s.status === "in-arbeit") t(3, { art: "hinweis", fluss: vonMit(a, hinweise[0].von), titel: hinweise.length > 1 ? `${hinweise.length} Hinweise lesen` : "Hinweis lesen",
       kontext: `Von Station ${hinweise[0].von}, ${werkVon(a, hinweise[0].von).name}`, inhalt: meldungInhalt(a, hinweise[0]), knopf: "Öffnen", act: "pin", id: hinweise[0].id });
     if (a.vorbereitung) {
-      if (!meineStationen(a).every(q => q.bestaetigt)) { if (!wartet(a, me)) t(5, { fluss: "Vom Auftraggeber", titel: "Unterlagen prüfen", act: "unterlagen-auf" }); }
+      if (!meineStationen(a).every(q => q.bestaetigt)) { if (!wartet(a, me)) t(5, { titel: "Unterlagen prüfen", act: "unterlagen-auf" }); }
       else t(7, { zustand: true, titel: "Unterlagen bestätigt", kontext: "Wartet auf Start durch den Auftraggeber" });
     }
     else if (s.status === "lieferung") {
@@ -2054,13 +2098,14 @@ body { font-variant-numeric: tabular-nums; }
     } else {
       kopf = kopfTraeger(a) + jetztBereich(a);
     }
-    /* Eine Werkstatt, bei der der Träger noch nicht war, sieht den Stand, mit dem er bei ihr ankommt */
-    const me0 = istWerk() ? meinNr(a) : null, q0 = me0 != null ? st(a, me0) : null;
-    const vz = !rueck && q0 && me0 > j && q0.status !== "abgeschlossen" ? me0 : v;
-    const pins = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x)).map(x => { const q = pinPos(a, x, vz); return q ? pinHtml(a, x, q) : ""; }).join("");
+    const { vz, eigene, zeigen } = zwSicht(a);
+    const ebenen = eigene.length ? `<div class="seg stufen-seg zw-ebene" role="group" aria-label="Ebene im Zwilling">
+        <button type="button" data-act="zw-ebene" data-e="eigen" aria-pressed="${!!zeigen}">Ihre Bauteile</button>
+        <button type="button" data-act="zw-ebene" data-e="alle" aria-pressed="${!zeigen}">Ganzer Träger</button></div>` : "";
+    const pins = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x) && (!zeigen || !x.bauteil || zeigen.has(x.bauteil))).map(x => { const q = pinPos(a, x, vz); return q ? pinHtml(a, x, q) : ""; }).join("");
     const traegerSel = ui.kreismenue && !ui.kreismenue.bauteil ? " traeger-sel" : "";
     const kennung = a.traeger ? a.traeger + (vz !== v ? ", Stand bei Ankunft" : "") : "";
-    const twin = `<div class="twin${traegerSel}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}">${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j)}${teilMarken(a, vz)}${pins}</div>`;
+    const twin = ebenen + `<div class="twin${traegerSel}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}">${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j, zeigen)}${teilMarken(a, vz)}${beilageNamen(a, vz, zeigen)}${pins}</div>`;
     let unten;
     if (ui.kreismenue) {
       unten = "";
@@ -2572,7 +2617,7 @@ body { font-variant-numeric: tabular-nums; }
   function relVorschlag(p, d, k, ohneGruppe) {
     const q = p.stationen[k], hg = q ? WERK[q.w].hg : 0, fr = frueher(p, d, k, false);
     const teile = teileFuer(p, d, k).filter(e => !inGruppe(p, e, d));
-    if (hg === 4 && !ohneGruppe && teile.length >= 2) return { rel: "gruppe", teile: teile.map(e => e.id), ziel: null };
+    if (hg === 4 && !ohneGruppe && teile.length >= 2) return { rel: "gruppe", teile: [], ziel: null };
     if (([2, 5, 6].includes(hg) || (q && WERK[q.w].art === "elektro")) && fr.length) {
       const n = d.name.toLowerCase();
       const z = fr.find(e => n.includes(e.name.toLowerCase())) || fr.find(e => !p.dateien.some(f => f !== d && f.an === d.an && f.rel === "stufe" && f.ziel === e.id)) || fr[fr.length - 1];
@@ -2633,10 +2678,12 @@ body { font-variant-numeric: tabular-nums; }
     const notiz = s.notiz != null ? `<div class="padresse"><label class="feld"><span class="beschr">Notiz</span>
       <textarea data-pnotiz="${s.key}" rows="2">${esc(s.notiz)}</textarea></label>
       <button class="mini-btn" type="button" data-act="p-notiz-weg" data-k="${s.key}" aria-label="Notiz entfernen">×</button></div>` : "";
-    return `<div class="sb-daten">${notiz}${dat}${doks}${adr}<div class="sb-knoepfe"><button class="btn umriss" type="button" data-act="p-3d" data-k="${s.key}">+ 3D-Daten</button>
-      <button class="btn umriss" type="button" data-act="p-dok" data-k="${s.key}">+ Unterlagen</button>
-      ${s.notiz == null ? `<button class="btn umriss${verpacken ? "" : " sb-breit"}" type="button" data-act="p-notiz" data-k="${s.key}">+ Notiz</button>` : ""}
-      ${verpacken ? `<button class="btn umriss${s.notiz == null ? "" : " sb-breit"}" type="button" data-act="p-adresse" data-k="${s.key}">+ Lieferadresse</button>` : ""}</div></div>`;
+    const beil = (s.beilagen || []).map((t, i) => `<div class="padresse beilage-zeile"><label class="feld"><span class="beschr">Beilage</span>
+      <input data-pbeil="${s.key}" data-i="${i}" value="${esc(t)}" autocomplete="off"></label>
+      <button class="mini-btn" type="button" data-act="p-beilage-weg" data-k="${s.key}" data-i="${i}" aria-label="Beilage entfernen">×</button></div>`).join("");
+    const knoepfe = [["p-3d", "+ 3D-Daten"], ["p-dok", "+ Unterlagen"], ["p-beilage", "+ Beilage"]].concat(s.notiz == null ? [["p-notiz", "+ Notiz"]] : [], verpacken ? [["p-adresse", "+ Lieferadresse"]] : [])
+      .map(([act, t], i, L) => `<button class="btn umriss${L.length % 2 && i === L.length - 1 ? " sb-breit" : ""}" type="button" data-act="${act}" data-k="${s.key}">${t}</button>`).join("");
+    return `<div class="sb-daten">${notiz}${dat}${doks}${beil}${adr}<div class="sb-knoepfe">${knoepfe}</div></div>`;
   }
   const bauteilZahl = p => (p.modelle.length ? p.modelle.length : p.bauteile);
   const PJ = () => ui.projekt || (ui.kette && ui.kette.p) || null;
@@ -2734,9 +2781,9 @@ body { font-variant-numeric: tabular-nums; }
             <button class="mini-btn" type="button" data-act="p-weg" data-i="${k}" aria-label="${esc(w.name)} entfernen">×</button>`,
           feld: stationsDaten(p, s, k) });
       }).join("");
-      body = `<label class="feld"><span class="beschr">Werkstatt suchen</span><input data-p="suche" type="search" value="${esc(p.suche || "")}" autocomplete="off" enterkeyhint="search"></label>
-        <div id="pTreffer">${trefferHtml(p)}</div>
-        ${glieder ? `<div class="kette p-werkstaetten">${glieder}</div>` : ""}`;
+      body = `${glieder ? `<div class="kette p-werkstaetten">${glieder}</div>` : ""}
+        <label class="feld p-suche"><span class="beschr">Werkstatt suchen</span><input data-p="suche" type="search" value="${esc(p.suche || "")}" autocomplete="off" enterkeyhint="search"></label>
+        <div id="pTreffer">${trefferHtml(p)}</div>`;
     } else if (i === 2) {
       if (p.traeger) {
         body = `<div class="status fertig"><span class="ico">${ICO.haken}</span><div><p class="t">Träger ${p.traeger} gekoppelt</p></div></div>
@@ -2750,12 +2797,11 @@ body { font-variant-numeric: tabular-nums; }
       const weg = `<div class="kette">${p.stationen.map((s, k) => {
         const nAdr = (s.adressen || []).filter(t => t.trim()).length;
         const namen = p.dateien.filter(d => d.an === s.key && !d.laedt).map(d => d.name).concat(p.unterlagen.filter(u => u.station === s.key).map(u => u.name))
+          .concat((s.beilagen || []).map(t => t.trim()).filter(Boolean))
           .concat(nAdr ? [`${nAdr} Lieferadresse${nAdr > 1 ? "n" : ""}`] : []).concat((s.notiz || "").trim() ? ["Notiz"] : []);
         return `<div class="kglied"><span class="knoten">${k + 1}</span><span class="rest"><span class="text">${esc(WERK[s.w].name)}</span><span class="neben">${esc(WERK[s.w].verfahren)}${namen.length ? ": " + esc(namen.join(", ")) : ""}</span></span></div>`;
       }).join("")}</div>`;
-      const n = bauteilZahl(p);
-      body = `<section class="karte"><p class="beschr">Auftrag</p><h2 class="ktitel">${esc(p.titel)}</h2><p class="neben">${Math.max(1, parseInt(p.stueckzahl, 10) || 1)} Stück, ${n} Bauteil${n > 1 ? "e" : ""}</p></section>
-        ${p.modelle.length ? `<section class="karte"><p class="beschr">Bauteile</p><div class="modellreihe">${p.modelle.map(x => `<img src="${vorschauBild(x, 112, 80)}" alt="${esc(x.name)}">`).join("")}</div></section>` : ""}
+      body = `<section class="karte"><p class="beschr">Auftrag</p><h2 class="ktitel">${esc(p.titel)}</h2></section>
         <section class="karte"><p class="beschr">Werkstätten</p>${weg}</section>
         <section class="karte"><p class="beschr">Träger</p><h2 class="ktitel">${p.traeger}</h2></section>`;
     }
@@ -2985,9 +3031,15 @@ body { font-variant-numeric: tabular-nums; }
     u.drawImage(bild, 0, 0);
     return umriss.toDataURL("image/png");
   }
-  /* Anordnung im Träger in echter Größe (Maße in mm, eine Einheit = 4 mm). Die Bauteile liegen in Reihen nebeneinander;
-     nur wenn sie nicht hineinpassen, wird alles gleichmäßig verkleinert. Ergebnis: x, w in Einheiten; y, h in Prozent der Höhe. */
+  /* Anordnung im Träger in echter Größe (Maße in mm, eine Einheit = 4 mm): von links nach rechts in einer Reihe, wie die Fächer im Träger.
+     Nur wenn sie nicht hineinpassen, wird alles gleichmäßig verkleinert. Ergebnis: x, w in Einheiten; y, h in Prozent der Höhe. */
   function reihen(ws0, ds0) {
+    const W0 = 100, H0 = TH, R0 = 3, G0 = 3, n0 = ws0.length, summe = ws0.reduce((x, y) => x + y, 0);
+    const s0 = Math.min(1, (W0 - 2 * R0 - (n0 - 1) * G0) / (summe || 1), (H0 - 2 * R0) / (Math.max.apply(null, ds0) || 1));
+    let x0 = (W0 - (summe * s0 + (n0 - 1) * G0)) / 2;
+    return { s: s0, lage: ws0.map((w0, i) => { const w = w0 * s0, d = ds0[i] * s0, l = { x: x0, y: (H0 - d) / 2 / H0 * 100, w, h: d / H0 * 100 }; x0 += w + G0; return l; }) };
+  }
+  function reihenAlt(ws0, ds0) {
     const W = 100, H = TH, R = 3, G = 3;
     const ordne = s => {
       const Z = []; let z = null;
@@ -3814,7 +3866,7 @@ body { font-variant-numeric: tabular-nums; }
     if (!tw) return null;
     const r = tw.getBoundingClientRect();
     const xp = (x - r.left) / r.width * 100, yp = (y - r.top) / r.height * 100;
-    const a = cur(), lage = lageVon(a, ansicht(a)), liste = zwillingTeile(a, ansicht(a));
+    const a = cur(), S = zwSicht(a), lage = lageVon(a, S.vz), liste = zwillingTeile(a, S.vz).filter(b => b.art !== "beilage" && (!S.zeigen || S.zeigen.has(b.id)));
     for (let i = liste.length - 1; i >= 0; i--) {
       const b = liste[i], L = lage.get(b.id);
       if (!L) continue;
@@ -3838,7 +3890,7 @@ body { font-variant-numeric: tabular-nums; }
     const r = tw.getBoundingClientRect();
     const b = teilBei(x, y);
     if (b) {
-      const L = lageVon(cur(), ansicht(cur())).get(b.id);
+      const L = lageVon(cur(), zwSicht(cur()).vz).get(b.id);
       const xp = (x - r.left) / r.width * 100, yp = (y - r.top) / r.height * 100;
       return { bauteil: b.id, stelle: { x: klemme((xp - L.x) / L.w, 0, 1), y: klemme((yp - L.y) / L.h, 0, 1) } };
     }
@@ -4185,6 +4237,15 @@ body { font-variant-numeric: tabular-nums; }
       if (PJ() === p) render();
     }
   }
+  /* Beilagen: Gegenstände, die der Auftraggeber für eine Werkstatt mitschickt, etwa ein Musterteil oder eine Probe. Ohne 3D-Modell, ein Fach von 60 × 60 mm. */
+  function beilagenAus(p) {
+    const L = [];
+    p.stationen.forEach(s => (s.beilagen || []).map(t => t.trim()).filter(Boolean).forEach(name => {
+      const i = L.length;
+      L.push({ id: "Z" + (i + 1), art: "beilage", form: "beilage", name, fuer: "S" + s.key, entsteht: "AG", ext: [60, 30, 60], x: 4 + i * 16, y: 84, w: 14, h: 12 });
+    }));
+    return L;
+  }
   function projektStarten() {
     const p = ui.projekt;
     ableiten(p);
@@ -4205,7 +4266,7 @@ body { font-variant-numeric: tabular-nums; }
         return { id: "D" + (i + 1), art: u.art, name: u.name, index: u.index || "A", station: u.station ? nrVonKey[u.station] : null,
           modell: u.modell || null, ablage, typ: u.datei ? u.datei.type : "", groesse: u.datei ? u.datei.size : 0 };
       }),
-      stationen, bauteile: bauteileAus(p, stationen, uidVonKey), anmerkungen: [],
+      stationen, bauteile: bauteileAus(p, stationen, uidVonKey).concat(beilagenAus(p)), anmerkungen: [],
       logistik: null, vorbereitung: true, zurueck: false, abgeschlossen: false
     };
     state.auftraege.unshift(a);
@@ -4479,6 +4540,8 @@ body { font-variant-numeric: tabular-nums; }
       case "p-bauteile": ui.projekt.bauteile = klemme(ui.projekt.bauteile + (+el.dataset.d), 1, 4); render(); break;
       case "p-waehlen": ui.projekt.waehlen = !ui.projekt.waehlen; render(); break;
       case "p-werk": ui.projekt.n++; ui.projekt.stationen.push({ key: "k" + ui.projekt.n, w: el.dataset.w, leistung: "" }); ui.projekt.suche = ""; render(); break;
+      case "p-beilage": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.beilagen = (s.beilagen || []).concat(""); render(); const f = document.querySelectorAll(`[data-pbeil="${el.dataset.k}"]`); if (f.length) f[f.length - 1].focus(); break; }
+      case "p-beilage-weg": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.beilagen.splice(+el.dataset.i, 1); render(); break; }
       case "p-notiz": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.notiz = ""; render(); const f = document.querySelector(`[data-pnotiz="${el.dataset.k}"]`); if (f) f.focus(); break; }
       case "p-notiz-weg": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.notiz = null; render(); break; }
       case "p-adresse": { const s = ui.projekt.stationen.find(q => q.key === el.dataset.k); if (s) s.adressen = (s.adressen || []).concat(""); render(); break; }
@@ -4557,6 +4620,7 @@ body { font-variant-numeric: tabular-nums; }
       case "kette-tab": ui.kette.tab = el.dataset.tab; render(); break;
       case "auftragstext": ui.dokVon = ui.blatt === "unterlagen" ? "unterlagen" : null; ui.dokument = "L:" + el.dataset.nr; ui.blatt = "dokument"; ui.blattHoehe = "voll"; render(); break;
       case "kette-auf": oeffneKette(); break;
+      case "zw-ebene": ui.zEbene = el.dataset.e; render(); break;
       case "stufe-zeigen": ui.zielSicht = +el.dataset.z || 0; render(); break;
       case "kette-werk": ui.kette.liste.push({ uid: "S" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), neu: true, werkstatt: el.dataset.w, leistung: "" }); ui.kette.waehlen = false; render(); break;
       case "kette-waehlen": ui.kette.waehlen = !ui.kette.waehlen; render(); break;
@@ -4624,6 +4688,9 @@ body { font-variant-numeric: tabular-nums; }
       PJ().baugruppen[+t.dataset.i][t.dataset.pg] = t.value;
     } else if (t.dataset.kl && ui.kette) {
       ui.kette.liste[+t.dataset.i][t.dataset.kl] = t.value;
+    } else if (t.dataset.pbeil && ui.projekt) {
+      const s = ui.projekt.stationen.find(q => q.key === t.dataset.pbeil);
+      if (s && s.beilagen) s.beilagen[+t.dataset.i] = t.value;
     } else if (t.dataset.pnotiz && ui.projekt) {
       const s = ui.projekt.stationen.find(q => q.key === t.dataset.pnotiz);
       if (s) s.notiz = t.value;
@@ -4647,7 +4714,7 @@ body { font-variant-numeric: tabular-nums; }
       if (d) {
         const k = pIndex(P, d.an);
         if (t.value.startsWith("stufe:")) Object.assign(d, { rel: "stufe", ziel: t.value.slice(6), teile: [] });
-        else if (t.value === "gruppe") Object.assign(d, { rel: "gruppe", ziel: null, teile: teileFuer(P, d, k).filter(e => !inGruppe(P, e, d)).map(e => e.id) });
+        else if (t.value === "gruppe") Object.assign(d, { rel: "gruppe", ziel: null, teile: [] });
         else Object.assign(d, { rel: t.value, ziel: null, teile: [] });
         bereinigen(P);
       }
@@ -5119,7 +5186,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261201000705";
+  const BUILD = "20261201131541";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
