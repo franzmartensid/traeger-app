@@ -2249,12 +2249,16 @@ body { background: var(--surface); }
     const zq = sNr != null ? st(a, sNr) : null, hier = !da && zq && b.entsteht === zq.uid;
     const ziele = zq && (da || hier) ? zielStufen(a, b, sNr).filter(x => x.modell && x.modell !== jetztStufe.modell) : [];
     if (!ziele.length) ui.zielSicht = 0;
+    if (ui.zeigeModell) { const k = ziele.findIndex(x => x.modell === ui.zeigeModell); if (k >= 0) ui.zielSicht = k + 1; }
     const zs = klemme(+ui.zielSicht || 0, 0, ziele.length), ziel = zs ? ziele[zs - 1] : null;
     let nSchritt = 0;
     const nGruppen = ziele.filter(x => x.gruppe).length;
     const namen = ziele.map(x => (x.gruppe ? (nGruppen > 1 ? `Gefügt: ${x.name}` : "Nach dem Fügen") : `Schritt ${++nSchritt}`));
     const erster = da ? (sNr > j ? "Bei Ankunft" : "Jetzt") : "Fertigen";
-    const gezeigt = ziel || jetztStufe;
+    /* Geöffnet über eine Meldung: der Stand, an dem sie gesetzt wurde */
+    const gesucht = ui.zeigeModell && !(ziel && ziel.modell === ui.zeigeModell) && jetztStufe.modell !== ui.zeigeModell
+      ? L.find(x => x.modell === ui.zeigeModell) || ziele.find(x => x.modell === ui.zeigeModell) || null : null;
+    const gezeigt = gesucht || ziel || jetztStufe;
     const gk = L.indexOf(gezeigt);
     const pins3d = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x) && (x.modell ? x.modell === gezeigt.modell : gk === 0)).map(x => pinHtml(a, x, { x: -100, y: -100 })).join("");
     const umschalter = ziele.length ? `<div class="seg stufen-seg" role="group" aria-label="Stand des Bauteils">
@@ -3478,7 +3482,8 @@ body { background: var(--surface); }
     const ziel = hoehePx(ui.blatt === "zu" ? "peek" : ui.blattHoehe);
     if (warVersteckt) { sh.style.height = "0px"; void sh.offsetHeight; }
     sh.style.height = ziel + "px";
-    scrim.classList.toggle("an", ui.blatt !== "zu" && ui.blatt !== "uebergabe");
+    /* Beim halb offenen Meldungsblatt bleibt der Hintergrund hell: Bauteil und Punkt bleiben sichtbar und drehbar */
+    scrim.classList.toggle("an", ui.blatt !== "zu" && ui.blatt !== "uebergabe" && !(ui.blatt === "anmerkung" && ui.blattHoehe !== "voll"));
     letztesBlatt = ui.blatt;
   }
 
@@ -3876,7 +3881,7 @@ body { background: var(--surface); }
     if (!b) return;
     const g = $(`#twin [data-bt="${bid}"]`);
     const von = g ? g.getBoundingClientRect() : null;
-    ui.bauteil = bid; ui.ebene = "bauteil"; ui.zielSicht = 0; schliesseAlles();
+    ui.bauteil = bid; ui.ebene = "bauteil"; ui.zielSicht = 0; ui.zeigeModell = null; schliesseAlles();
     render();
     flip(von, $("#bpart") || $("#slot3d"), b.form === "modell" ? "g-twin" : "g-part" + (b.form === "rund" ? " rund" : ""));
   }
@@ -3885,7 +3890,7 @@ body { background: var(--surface); }
     const von = bp ? bp.getBoundingClientRect() : null;
     const bid = ui.bauteil;
     const b = cur().bauteile.find(q => q.id === bid);
-    ui.ebene = "traeger"; ui.ansicht = null; schliesseAlles();
+    ui.ebene = "traeger"; ui.ansicht = null; ui.zeigeModell = null; schliesseAlles();
     render();
     flip(von, $(`#twin [data-bt="${bid}"]`), "g-part" + (b && b.form === "rund" ? " rund" : ""));
   }
@@ -4481,10 +4486,14 @@ body { background: var(--surface); }
         break;
       }
       case "oeffne-traeger": oeffneTraeger(el.dataset.id); break;
-      case "pin":
+      case "pin": {
         if (el.dataset.auftrag && el.dataset.auftrag !== state.aktuellerAuftrag) { state.aktuellerAuftrag = el.dataset.auftrag; ui.ansicht = null; ui.bauteil = null; }
-        if (ui.ebene === "alle") ui.ebene = "traeger";
+        /* Über die Aufgabe geöffnet: das Bauteil in 3D, im Stand, an dem die Meldung gesetzt wurde, mit ihrem Punkt */
+        const a0 = cur(), x0 = findAnm(a0, el.dataset.id), b0 = x0 && x0.bauteil ? a0.bauteile.find(q => q.id === x0.bauteil) : null;
+        if (b0 && !el.classList.contains("pin") && !el.closest("#sheet") && darfSehen(a0, x0)) { ui.ebene = "bauteil"; ui.bauteil = b0.id; ui.zielSicht = 0; ui.zeigeModell = x0.modell || null; ui.ansicht = null; }
+        else if (ui.ebene === "alle") ui.ebene = "traeger";
         oeffneAnmerkung(el.dataset.id); break;
+      }
       case "mehr": ui.mehr[el.dataset.k] = true; render(); break;
       case "durchlauf-starten": durchlaufStarten(); break;
       case "unterlagen-auf": oeffneUnterlagen(); ui.blattHoehe = "voll"; render(); break;
@@ -4676,7 +4685,7 @@ body { background: var(--surface); }
       case "auftragstext": ui.dokVon = ui.blatt === "unterlagen" ? "unterlagen" : null; ui.dokument = "L:" + el.dataset.nr; ui.blatt = "dokument"; ui.blattHoehe = "voll"; render(); break;
       case "kette-auf": oeffneKette(); break;
       case "zw-ebene": ui.zEbene = el.dataset.e; render(); break;
-      case "stufe-zeigen": ui.zielSicht = +el.dataset.z || 0; render(); break;
+      case "stufe-zeigen": ui.zielSicht = +el.dataset.z || 0; ui.zeigeModell = null; render(); break;
       case "kette-werk": ui.kette.liste.push({ uid: "S" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), neu: true, werkstatt: el.dataset.w, leistung: "" }); ui.kette.waehlen = false; render(); break;
       case "kette-waehlen": ui.kette.waehlen = !ui.kette.waehlen; render(); break;
       case "kette-hoch": case "kette-runter": {
@@ -5241,7 +5250,7 @@ body { background: var(--surface); }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261201142035";
+  const BUILD = "20261201144834";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
