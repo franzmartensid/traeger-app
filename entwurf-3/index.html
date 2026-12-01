@@ -200,7 +200,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fab .lab { font: 700 11px/14px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 4px; padding: 0 3px; }
 
 /* ---------- Zwilling ---------- */
-.twin { position: relative; width: 100%; aspect-ratio: 100 / 80; background: var(--surface); border-radius: var(--r-flaeche);
+.twin { position: relative; width: 100%; aspect-ratio: 4 / 3; background: var(--surface); border-radius: var(--r-flaeche);
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .twin::before { content: ""; position: absolute; inset: 3.5% 2.5%; border: 1px dashed var(--line); border-radius: 6px; pointer-events: none; }
 .twin > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -1327,6 +1327,8 @@ body { font-variant-numeric: tabular-nums; }
   /* Arten aus Fassung 3, für gespeicherte Daten */
   const ALT_ART = { frage: "stopp", anpassung: "entscheidung", bedeutung: "hinweis", gebraucht: "hinweis", vorschlag: "serie" };
   /* Nur der Auftraggeber ordnet nach der Rückkehr eine Ursache zu */
+  /* Der Träger misst 400 × 300 mm. Im Zwilling ist er 100 × 75 Einheiten groß, eine Einheit sind 4 mm. PXU: Bildpunkte je Einheit für Standbilder. */
+  const TH = 75, MM = 4, PXU = 12;
   const URSACHEN = ["Verfahrensangabe des Betriebs", "Vergessene Angabe", "Planungsfehler", "Maßnahme der Arbeitsvorbereitung"];
 
   /* Werkstätten im Netzwerk. Namen und Adressen sind Platzhalter. */
@@ -1489,10 +1491,11 @@ body { font-variant-numeric: tabular-nums; }
   const findAnm = (a, id) => a.anmerkungen.find(x => x.id === id);
   const stUid = (a, uid) => a.stationen.find(q => q.uid === uid);
   /* Ein Bauteil ist vorhanden, wenn es beim Auftraggeber beiliegt oder seine Station abgeschlossen ist (Stand bei Station v) */
+  /* Ist Station q beim Stand v fertig? Liegt v in der Zukunft (Stand bei Ankunft), gilt der Plan: alle Stationen davor sind fertig. */
+  const stationFertig = (a, q, v) => !!q && (v > jetzt(a) ? q.nr < v : q.status === "abgeschlossen" && q.nr <= v);
   function vorhanden(a, b, v) {
     if (!b.entsteht || b.entsteht === "AG") return true;
-    const q = stUid(a, b.entsteht);
-    return !!q && q.status === "abgeschlossen" && q.nr <= v;
+    return stationFertig(a, stUid(a, b.entsteht), v);
   }
   /* Entwicklungsstufen eines Bauteils: Stufe 1 ist das Modell, mit dem es entsteht; jede weitere gilt nach der Bearbeitung bei einer Station */
   function stufenVon(a, b) {
@@ -1502,8 +1505,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   function stufeFertig(a, x, v) {
     if (!x.bei || x.bei === "AG") return true;
-    const q = stUid(a, x.bei);
-    return !!q && q.status === "abgeschlossen" && q.nr <= v;
+    return stationFertig(a, stUid(a, x.bei), v);
   }
   /* Stand bei Station v: die letzte fertige Stufe; vor der ersten Station die erste Stufe (blass) */
   function aktuelleStufe(a, b, v) {
@@ -1512,27 +1514,16 @@ body { font-variant-numeric: tabular-nums; }
     L.forEach((x, i) => { if (i > 0 && x.modell && stufeFertig(a, x, v)) k = i; });
     return L[k];
   }
-  /* Ziel: die Stufe, die die Station, die jetzt dran ist, aus dem Bauteil macht */
-  /* Ziele: alle Stände, die die Station, die jetzt dran ist, aus dem Bauteil macht, in Reihenfolge; zuletzt die Baugruppe, wenn sie hier gefügt wird */
-  function zielStufen(a, b, v) {
-    const j = jetzt(a);
-    if (v !== j) return [];
-    const q = st(a, j);
+  /* Ziele: alle Stände, die Station nr aus dem Bauteil macht, in Reihenfolge; danach die Baugruppen, die sie daraus fügt */
+  function zielStufen(a, b, nr) {
+    const q = st(a, nr);
     if (!q || q.status === "abgeschlossen") return [];
     const eigene = stufenVon(a, b).filter((x, i) => i > 0 && x.bei === q.uid);
-    const g = gruppeVon(a, b);
-    if (g && g.entsteht === q.uid && !vorhanden(a, g, v)) eigene.push({ modell: g.modell, draufsicht: g.draufsicht, kontur: g.kontur, ext: g.ext, bei: g.entsteht, gruppe: g.id, name: g.name });
+    let g = gruppeVon(a, b), n = 0;
+    while (g && g.entsteht === q.uid && n++ < 20) { eigene.push({ modell: g.modell, draufsicht: g.draufsicht, kontur: g.kontur, ext: g.ext, bei: g.entsteht, gruppe: g.id, name: g.name }); g = gruppeVon(a, g); }
     return eigene;
   }
-  function zielStufe(a, b, v) {
-    const j = jetzt(a);
-    if (v !== j) return null;
-    const q = st(a, j);
-    if (!q || q.status === "abgeschlossen") return null;
-    const g = gruppeVon(a, b);
-    if (g && g.entsteht === q.uid && !vorhanden(a, g, v)) return { modell: g.modell, draufsicht: g.draufsicht, kontur: g.kontur, ext: g.ext, bei: g.entsteht, gruppe: g.id, name: g.name };
-    return stufenVon(a, b).find((x, i) => i > 0 && x.bei === q.uid) || null;
-  }
+  const zielStufe = (a, b, v) => (v === jetzt(a) ? zielStufen(a, b, v)[0] || null : null);
   const offeneGruppen = (a, v) => a.bauteile.filter(g => g.art === "baugruppe" && !vorhanden(a, g, v));
   const zeigtZiel = a => state.ich === "AG" || (istWerk() && meinNr(a) === jetzt(a));
   /* Platz im Zwilling: so groß wie die größte Stufe, damit ein Wechsel der Stufe nichts verschiebt */
@@ -1544,7 +1535,7 @@ body { font-variant-numeric: tabular-nums; }
   function stufenRect(b, x, L) {
     if (b.form !== "modell" || !x || !x.ext) return L;
     const E = platzExt(b), m = L.w / Math.max(E[0], 1e-6);
-    const e = Ansicht.bildExt(x.ext), w = e[0] * m, h = e[2] * m * 100 / 80;
+    const e = Ansicht.bildExt(x.ext), w = e[0] * m, h = e[2] * m * 100 / TH;
     return { x: L.x + (L.w - w) / 2, y: L.y + (L.h - h) / 2, w, h };
   }
   const gruppeVon = (a, b) => a.bauteile.find(g => g.art === "baugruppe" && g.teile.includes(b.id));
@@ -1749,7 +1740,7 @@ body { font-variant-numeric: tabular-nums; }
       if (!P) return "";
       const da = vorhanden(a, b, v), stufe = da ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0];
       const L = stufenRect(b, stufe, P);
-      const x = L.x, y = L.y * .8, w = L.w, h = L.h * .8, s = sel === b.id;
+      const x = L.x, y = L.y * TH / 100, w = L.w, h = L.h * TH / 100, s = sel === b.id;
       const auf = fuerWerk ? teilAufgabe(a, b, qMe) : null, kl = !fuerWerk ? "" : auf ? ` mein${aktiv ? " aktiv" : ""}` : " fremd";
       /* Eingefrorene 3D-Ansicht. Orange: bei der Werkstatt ihr Bauteil, wenn sie dran ist; beim Auftraggeber, was die Station, die dran ist, fertigt oder bearbeitet */
       let orange, kls;
@@ -1758,7 +1749,7 @@ body { font-variant-numeric: tabular-nums; }
         const eigen = mitZiel && !da && jq && b.entsteht === jq.uid && jq.status !== "abgeschlossen", bearbeiten = mitZiel && da && b.form === "modell" && !!zielStufe(a, b, v);
         orange = eigen || bearbeiten; kls = eigen ? " entsteht" : bearbeiten ? " bearbeiten" : "";
       }
-      const farbe = orange ? "orange" : "neutral", W = Math.max(8, Math.round(w * 8)), H = Math.max(8, Math.round(h * 8));
+      const farbe = orange ? "orange" : "neutral", W = Math.max(8, Math.round(w * PXU)), H = Math.max(8, Math.round(h * PXU));
       const mid = b.form === "modell" ? stufe.modell : koerperId(b, w, h);
       const bild = standbildVon(mid, W, H, farbe) || (b.form === "modell" ? stufe.draufsicht : "");
       if (bild) return `<g data-bt="${b.id}" class="${da ? "da" : "geplant"}${kls}"><image class="teil-bild" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="${farbe}" data-modell="${mid}"/></g>`;
@@ -1773,9 +1764,9 @@ body { font-variant-numeric: tabular-nums; }
     for (let i = 0; i + 1 < modelle.length; i++) {
       const r = modelle[i].x + modelle[i].w, l = modelle[i + 1].x;
       if (l - r < 0.5) { linien = ""; break; }
-      linien += `<line class="trenner" x1="${(r + l) / 2}" y1="4" x2="${(r + l) / 2}" y2="76"/>`;
+      linien += `<line class="trenner" x1="${(r + l) / 2}" y1="4" x2="${(r + l) / 2}" y2="${TH - 4}"/>`;
     }
-    return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${linien}${teile}</svg>`;
+    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${linien}${teile}</svg>`;
   }
   /* Bauteil ohne Modell: ein schlichter Körper, Quader oder Zylinder, in der Grundfläche des Platzhalters */
   function koerperId(b, w, h) {
@@ -1824,9 +1815,9 @@ body { font-variant-numeric: tabular-nums; }
     const b = a.bauteile.find(q => q.id === x.bauteil);
     const stufe = b && x.modell ? stufenVon(a, b).find(q => q.modell && q.modell === x.modell) : (b ? stufenVon(a, b)[0] : null);
     const L = b ? stufenRect(b, stufe, P) : P;
-    const mid = b && b.form === "modell" ? stufe && stufe.modell : b ? koerperId(b, L.w, L.h * .8) : null;
+    const mid = b && b.form === "modell" ? stufe && stufe.modell : b ? koerperId(b, L.w, L.h * TH / 100) : null;
     if (mid) {
-      const q = Ansicht.standPunkt(mid, Math.max(8, Math.round(L.w * 8)), Math.max(8, Math.round(L.h * .8 * 8)), x);
+      const q = Ansicht.standPunkt(mid, Math.max(8, Math.round(L.w * PXU)), Math.max(8, Math.round(L.h * TH / 100 * PXU)), x);
       if (q) return { x: klemme(L.x + q.x * L.w, 4, 96), y: klemme(L.y + q.y * L.h, 5, 95) };
     }
     return { x: klemme(L.x + x.stelle.x * L.w, 4, 96), y: klemme(L.y + x.stelle.y * L.h, 5, 95) };
@@ -1914,8 +1905,8 @@ body { font-variant-numeric: tabular-nums; }
       const auf = teilAufgabe(a, b, q), P = lage.get(b.id);
       if (!auf || !P) return "";
       const stufe = vorhanden(a, b, v) ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0], L = stufenRect(b, stufe, P);
-      const w = L.w, h = L.h * .8, mid = b.form === "modell" ? stufe && stufe.modell : koerperId(b, w, h);
-      const r = mid ? Ansicht.standRahmen(mid, Math.max(8, Math.round(w * 8)), Math.max(8, Math.round(h * 8))) : null;
+      const w = L.w, h = L.h * TH / 100, mid = b.form === "modell" ? stufe && stufe.modell : koerperId(b, w, h);
+      const r = mid ? Ansicht.standRahmen(mid, Math.max(8, Math.round(w * PXU)), Math.max(8, Math.round(h * PXU))) : null;
       const x = klemme(L.x + L.w / 2, 13, 87), y = Math.max(L.y + (r ? r.y0 : 0) * L.h, 10);
       return `<span class="teil-marke${aktiv ? " aktiv" : ""}" style="left:${x}%;top:${y}%"><i></i>${auf}</span>`;
     }).join("");
@@ -2063,9 +2054,13 @@ body { font-variant-numeric: tabular-nums; }
     } else {
       kopf = kopfTraeger(a) + jetztBereich(a);
     }
-    const pins = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x)).map(x => { const q = pinPos(a, x, v); return q ? pinHtml(a, x, q) : ""; }).join("");
+    /* Eine Werkstatt, bei der der Träger noch nicht war, sieht den Stand, mit dem er bei ihr ankommt */
+    const me0 = istWerk() ? meinNr(a) : null, q0 = me0 != null ? st(a, me0) : null;
+    const vz = !rueck && q0 && me0 > j && q0.status !== "abgeschlossen" ? me0 : v;
+    const pins = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x)).map(x => { const q = pinPos(a, x, vz); return q ? pinHtml(a, x, q) : ""; }).join("");
     const traegerSel = ui.kreismenue && !ui.kreismenue.bauteil ? " traeger-sel" : "";
-    const twin = `<div class="twin${traegerSel}" id="twin"${a.traeger ? ` data-kennung="${esc(a.traeger)}"` : ""} data-twin="traeger" role="group" aria-label="Zwilling des Trägers ${a.traeger}">${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, v, zeigtZiel(a) && v === j)}${teilMarken(a, v)}${pins}</div>`;
+    const kennung = a.traeger ? a.traeger + (vz !== v ? ", Stand bei Ankunft" : "") : "";
+    const twin = `<div class="twin${traegerSel}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}">${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j)}${teilMarken(a, vz)}${pins}</div>`;
     let unten;
     if (ui.kreismenue) {
       unten = "";
@@ -2136,24 +2131,31 @@ body { font-variant-numeric: tabular-nums; }
     const b = a.bauteile.find(q => q.id === ui.bauteil) || a.bauteile[0];
     ui.bauteil = b.id;
     const j = jetzt(a);
-    const verhaeltnis = (b.w / (b.h * .8)).toFixed(3);
-    const groesse = b.w / (b.h * .8) >= 1.1 ? "width:82%" : "height:82%";
+    const verhaeltnis = (b.w / (b.h * TH / 100)).toFixed(3);
+    const groesse = b.w / (b.h * TH / 100) >= 1.1 ? "width:82%" : "height:82%";
     const pins = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x))
       .map(x => pinHtml(a, x, { x: klemme(x.stelle.x * 100, 4, 96), y: klemme(x.stelle.y * 100, 5, 95) })).join("");
     /* Stufen: jetzt oder, während die Station daran arbeitet, nach der Bearbeitung */
-    const L = stufenVon(a, b), da = vorhanden(a, b, j);
-    const jetztStufe = da ? aktuelleStufe(a, b, j) : L[0];
-    const zq = st(a, j), hier = !da && zq && b.entsteht === zq.uid;
-    const ziele = zeigtZiel(a) && ansicht(a) === j && (da || hier) ? zielStufen(a, b, j).filter(x => x.modell && x.modell !== jetztStufe.modell) : [];
+    /* Station, deren Schritte die Ansicht zeigt: beim Auftraggeber die, die jetzt dran ist;
+       bei einer Werkstatt ihre eigene, solange sie nicht abgeschlossen ist, auch schon beim Prüfen der Unterlagen */
+    const me = istWerk() ? meinNr(a) : null, qMe = me != null ? st(a, me) : null;
+    const sNr = ansicht(a) !== j ? null : state.ich === "AG" ? j : qMe && qMe.status !== "abgeschlossen" && me >= j ? me : null;
+    const vS = sNr != null ? sNr : j;
+    const L = stufenVon(a, b), da = vorhanden(a, b, vS);
+    const jetztStufe = da ? aktuelleStufe(a, b, vS) : L[0];
+    const zq = sNr != null ? st(a, sNr) : null, hier = !da && zq && b.entsteht === zq.uid;
+    const ziele = zq && (da || hier) ? zielStufen(a, b, sNr).filter(x => x.modell && x.modell !== jetztStufe.modell) : [];
     if (!ziele.length) ui.zielSicht = 0;
     const zs = klemme(+ui.zielSicht || 0, 0, ziele.length), ziel = zs ? ziele[zs - 1] : null;
     let nSchritt = 0;
-    const namen = ziele.map(x => (x.gruppe ? "Nach dem Fügen" : `Schritt ${++nSchritt}`));
+    const nGruppen = ziele.filter(x => x.gruppe).length;
+    const namen = ziele.map(x => (x.gruppe ? (nGruppen > 1 ? `Gefügt: ${x.name}` : "Nach dem Fügen") : `Schritt ${++nSchritt}`));
+    const erster = da ? (sNr > j ? "Bei Ankunft" : "Jetzt") : "Fertigen";
     const gezeigt = ziel || jetztStufe;
     const gk = L.indexOf(gezeigt);
     const pins3d = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x) && (x.modell ? x.modell === gezeigt.modell : gk === 0)).map(x => pinHtml(a, x, { x: -100, y: -100 })).join("");
     const umschalter = ziele.length ? `<div class="seg stufen-seg" role="group" aria-label="Stand des Bauteils">
-        <button type="button" data-act="stufe-zeigen" data-z="0" aria-pressed="${zs === 0}">${da ? "Jetzt" : "Fertigen"}</button>
+        <button type="button" data-act="stufe-zeigen" data-z="0" aria-pressed="${zs === 0}">${erster}</button>
         ${namen.map((t, i) => `<button type="button" data-act="stufe-zeigen" data-z="${i + 1}" aria-pressed="${zs === i + 1}">${t}</button>`).join("")}</div>` : "";
     const zeilen = verlaufVon(a, b).map(nr => {
       const chips = a.anmerkungen.filter(x => x.bauteil === b.id && x.von === nr && darfSehen(a, x)).map(x => chip(x.art, "s")).join("");
@@ -2566,10 +2568,11 @@ body { font-variant-numeric: tabular-nums; }
     && (pIndex(p, e.an) < k || (pIndex(p, e.an) === k && (auchDanach || p.dateien.indexOf(e) < p.dateien.indexOf(d)))))));
   const teileFuer = (p, d, k) => frueher(p, d, k, false);
   const inGruppe = (p, e, ausser) => p.dateien.some(g => g !== ausser && g.rel === "gruppe" && (g.teile || []).includes(e.id));
-  function relVorschlag(p, d, k) {
+  /* Vorschlag nach dem Verfahren. Beim Fügen und bei der Montage wird nur die letzte Datei eines Uploads als Baugruppe vorgeschlagen, die übrigen als Bauteile. */
+  function relVorschlag(p, d, k, ohneGruppe) {
     const q = p.stationen[k], hg = q ? WERK[q.w].hg : 0, fr = frueher(p, d, k, false);
     const teile = teileFuer(p, d, k).filter(e => !inGruppe(p, e, d));
-    if (hg === 4 && teile.length >= 2) return { rel: "gruppe", teile: teile.map(e => e.id), ziel: null };
+    if (hg === 4 && !ohneGruppe && teile.length >= 2) return { rel: "gruppe", teile: teile.map(e => e.id), ziel: null };
     if (([2, 5, 6].includes(hg) || (q && WERK[q.w].art === "elektro")) && fr.length) {
       const n = d.name.toLowerCase();
       const z = fr.find(e => n.includes(e.name.toLowerCase())) || fr.find(e => !p.dateien.some(f => f !== d && f.an === d.an && f.rel === "stufe" && f.ziel === e.id)) || fr[fr.length - 1];
@@ -2982,23 +2985,38 @@ body { font-variant-numeric: tabular-nums; }
     u.drawImage(bild, 0, 0);
     return umriss.toDataURL("image/png");
   }
-  /* Anordnung im Träger: alle Bauteile in einer Reihe nebeneinander, maßstabsgleich, so groß wie möglich.
-     Zwischen den Bauteilen bleibt Platz für eine Trennlinie. */
-  function packe(liste) {
-    const W = 100, H = 80, M = 7, G = 7, n = liste.length;
-    const ws = liste.map(m => Math.max(m.ext[0], 1e-6)), ds = liste.map(m => Math.max(m.ext[2], 1e-6));
-    const s = Math.min((W - 2 * M - (n - 1) * G) / ws.reduce((a, b) => a + b, 0), (H - 2 * M) / Math.max.apply(null, ds));
-    let x = (W - (ws.reduce((a, b) => a + b * s, 0) + (n - 1) * G)) / 2;
-    return liste.map((m, i) => {
-      const w = ws[i] * s, d = ds[i] * s, l = { x, y: (H - d) / 2 / H * 100, w, h: d / H * 100 };
-      x += w + G;
-      return l;
+  /* Anordnung im Träger in echter Größe (Maße in mm, eine Einheit = 4 mm). Die Bauteile liegen in Reihen nebeneinander;
+     nur wenn sie nicht hineinpassen, wird alles gleichmäßig verkleinert. Ergebnis: x, w in Einheiten; y, h in Prozent der Höhe. */
+  function reihen(ws0, ds0) {
+    const W = 100, H = TH, R = 3, G = 3;
+    const ordne = s => {
+      const Z = []; let z = null;
+      ws0.forEach((w0, i) => {
+        const w = w0 * s;
+        if (!z || z.breite + G + w > W - 2 * R) { z = { teile: [], breite: -G, hoehe: 0 }; Z.push(z); }
+        z.teile.push(i); z.breite += G + w; z.hoehe = Math.max(z.hoehe, ds0[i] * s);
+      });
+      return Z;
+    };
+    let s = 1, Z = ordne(s);
+    for (let n = 0; n < 60; n++) {
+      const hoehe = Z.reduce((x, z) => x + z.hoehe, 0) + G * (Z.length - 1), breit = Math.max.apply(null, Z.map(z => z.breite));
+      if (hoehe <= H - 2 * R && breit <= W - 2 * R) break;
+      s *= 0.94; Z = ordne(s);
+    }
+    const lage = [], gesamt = Z.reduce((x, z) => x + z.hoehe, 0) + G * (Z.length - 1);
+    let y = (H - gesamt) / 2;
+    Z.forEach(z => {
+      let x = (W - z.breite) / 2;
+      z.teile.forEach(i => { const w = ws0[i] * s, d = ds0[i] * s; lage[i] = { x, y: (y + (z.hoehe - d) / 2) / H * 100, w, h: d / H * 100 }; x += w + G; });
+      y += z.hoehe + G;
     });
+    return { s, lage };
   }
+  const packe = liste => reihen(liste.map(m => Math.max(m.ext[0], 1e-6) / MM), liste.map(m => Math.max(m.ext[2], 1e-6) / MM)).lage;
   function reiheMassstab(liste, hoch) {
-    const W = 100, H = 80, M = 7, G = 7, n = liste.length;
-    const E = liste.map(m => Ansicht.bildExt(hoch ? [m.ext[2], m.ext[1], m.ext[0]] : m.ext)), ws = E.map(e => e[0]), ds = E.map(e => e[2]);
-    return Math.min((W - 2 * M - (n - 1) * G) / ws.reduce((a, b) => a + b, 0), (H - 2 * M) / Math.max.apply(null, ds));
+    const E = liste.map(m => Ansicht.bildExt(hoch ? [m.ext[2], m.ext[1], m.ext[0]] : m.ext));
+    return reihen(E.map(e => e[0] / MM), E.map(e => e[2] / MM)).s;
   }
   /* Bauteil um 90° um die Hochachse drehen, damit es in der Reihe mehr Platz bekommt */
   function drehe90(m) {
@@ -3151,7 +3169,8 @@ body { font-variant-numeric: tabular-nums; }
        Senkrecht projiziert und eng in den Platz des Bauteils eingepasst; neutral oder orange. */
     let sgl = null, scv = null, sprog = null, sloc = null, sP = null, sN = null, sKein = false;
     const BILDER = new Map(), HUELLE = new Map();
-    const STAND_R = (() => { const cy = Math.cos(-0.55), sy = Math.sin(-0.55), cp = Math.cos(0.5), sp = Math.sin(0.5); return [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]]; })();
+    /* Blick in den Träger von schräg oben: so bestimmen Breite und Tiefe die Größe im Träger (400 × 300 mm), die Höhe nur wenig */
+    const STAND_R = (() => { const cy = Math.cos(-0.4), sy = Math.sin(-0.4), cp = Math.cos(1.2), sp = Math.sin(1.2); return [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]]; })();
     function sstart() {
       if (sgl || sKein) return !!sgl;
       scv = document.createElement("canvas");
@@ -4070,14 +4089,14 @@ body { font-variant-numeric: tabular-nums; }
     const an = /^an:(.+)$/.exec(String(p.modellZiel)) || (p === ui.projekt && p.stationen.length ? [null, p.stationen[p.stationen.length - 1].key] : null);
     if (an) {
       p.modellZiel = "teil";
-      for (const f of dateien) {
+      for (const [n, f] of dateien.entries()) {
         const d = { id: "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), laedt: true, name: f.name.replace(/\.[^.]+$/, ""), an: an[1], rel: "neu", ziel: null, teile: [] };
         p.dateien.push(d); render();
         await new Promise(r => setTimeout(r, 30));
         try {
           const x = await leseModellDatei(f);
           Object.assign(d, x, { laedt: false, file: f });
-          Object.assign(d, relVorschlag(p, d, pIndex(p, d.an)));
+          Object.assign(d, relVorschlag(p, d, pIndex(p, d.an), n < dateien.length - 1));
         } catch (err) {
           p.dateien.splice(p.dateien.indexOf(d), 1);
           toast(err && err.message ? err.message : `${f.name}: Die Datei ließ sich nicht lesen.`);
@@ -5100,7 +5119,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261130233838";
+  const BUILD = "20261201000705";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
