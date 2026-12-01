@@ -853,8 +853,17 @@ body { font-variant-numeric: tabular-nums; }
 .mpfeil { color: var(--grey); font: 600 14px/1 var(--font); }
 .z-text .mfluss .mk { width: 20px; height: 20px; font-size: 11px; }
 /* Grundfarbe: Auftraggeber kühl, Werkstätten warm, beides gedämpft */
-body[data-sicht="ag"] { --paper: #E4E8EF; }
-body[data-sicht="werk"] { --paper: #F1EBDF; }
+body[data-sicht="ag"] .phone { --paper: #E4E8EF; }
+body[data-sicht="werk"] .phone { --paper: #F1EBDF; }
+/* Auf dem Desktop ist die Seite weiß; die Farbe der Rolle hat nur der Bildschirm */
+body { background: var(--surface); }
+.demo .dbtn { box-shadow: inset 0 0 0 1px var(--line); }
+.demo .dbtn[aria-pressed="true"] { box-shadow: none; }
+@media (max-width: 720px) {
+  body[data-sicht="ag"] { background: #E4E8EF; }
+  body[data-sicht="werk"] { background: #F1EBDF; }
+  body[data-sicht="log"] { background: var(--paper); }
+}
 /* Schilder der Werkstatt: nur Text, unten im Träger, mittig im Fach */
 .teil-marke { display: block; transform: translate(-50%, -50%); padding: 0 2px; background: none; box-shadow: none; border-radius: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: var(--ink); font: 600 12px/16px var(--font); }
@@ -2010,7 +2019,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
         titel: "Entscheidung prüfen", kontext: werkVon(a, x.von).name, inhalt: meldungInhalt(a, x), knopf: "Entscheiden", act: "pin", id: x.id }));
       if (a.vorbereitung) {
         const fehlen = a.stationen.filter(q => !q.bestaetigt);
-        if (!fehlen.length && !offeneStopps(a).length) t(3, { fluss: gehtAn(a, 1), titel: "Durchlauf starten", act: "durchlauf-starten" });
+        if (!fehlen.length && !offeneStopps(a).length) t(3, { titel: "Durchlauf starten", act: "durchlauf-starten" });
         else if (fehlen.length) t(6, { zustand: true, titel: "Start wartet auf Bestätigung der Unterlagen", kontext: "",
           zeilen: a.stationen.map(q => [`Station ${q.nr}, ${WERK[q.werkstatt].name}`, wartet(a, q.nr) ? "Rückfrage offen" : q.bestaetigt ? "bestätigt" : "ausstehend"]) });
       }
@@ -2044,7 +2053,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
     else if (s.status === "lieferung") {
       if (Lg && Lg.nach === me && Lg.status === "zugestellt") t(0, { fluss: vonMit(a, Lg.von), titel: "Träger annehmen", kontext: `Zugestellt um ${fmtUhr(Lg.zugestellt)}`, knopf: "Annehmen", act: "annehmen-auf" });
       else t(6, { zustand: true, titel: "Träger unterwegs zu Ihnen", kontext: Lg && Lg.nach === me ? logistikStand(Lg) : "Wartet auf Abholung durch die Logistik" });
-    } else if (s.status === "in-arbeit") t(6, { fluss: gehtAn(a, me + 1), titel: "Schritt abschließen", kontext: `${w.verfahren}, Station ${me} von ${anzahl(a)}`, knopf: "Abschließen", act: "fertigstellen" });
+    } else if (s.status === "in-arbeit") t(6, { titel: "Schritt abschließen", kontext: `${w.verfahren}, Station ${me} von ${anzahl(a)}`, knopf: "Abschließen", act: "fertigstellen" });
     else if (s.status === "geplant") t(7, { zustand: true, titel: "Arbeitsschritt geplant", kontext: `Träger zurzeit ${traegerOrt(a)}` });
     else t(8, { zustand: true, titel: "Arbeitsschritt abgeschlossen", kontext: Lg && Lg.von === me ? `${logistikStand(Lg)}, Ziel: ${ort(a, Lg.nach).name}` : "" });
     return L.sort((p, q) => p.rang - q.rang);
@@ -2052,7 +2061,6 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
   const datenVon = t => (t.act ? `data-act="${t.act}"${t.id ? ` data-id="${t.id}"` : ""}${t.a ? ` data-auftrag="${t.a.id}"` : ""}` : "");
   const richtung = t => t.fluss || "";
   const vonMit = (a, nr) => (nr === 0 || nr === ende(a) ? "Vom Auftraggeber" : `Von Station ${nr}, ${werkVon(a, nr).name}`);
-  const gehtAn = (a, nr) => (nr === 0 || nr >= ende(a) ? "Träger geht zurück an den Auftraggeber" : `Träger geht an Station ${nr}, ${werkVon(a, nr).name}`);
   /* Fokus: die eine Übergabe, die jetzt ansteht. Eine Zeile, wer beteiligt ist, darunter die Handlung als Hauptknopf. */
   function fokusHtml(t, mitAuftrag) {
     if (t.zustand) {
@@ -2107,8 +2115,8 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
       + (zeilenSerie ? `<section class="karte hintergrund" data-gruppe="serie"><h2 class="ktitel">Serie</h2>${zeilenSerie}</section>` : "");
     const mehrere = liste.length > 1;
     return `<div class="head"><div class="kopf-l"><h1 class="titel">Aufgaben</h1>${tun.length ? "" : '<p class="neben">Keine offenen Aufgaben</p>'}</div></div>
-      ${tun.length ? fokusHtml(tun[0], mehrere) : ""}
-      ${abschnitt("Weitere Aufgaben", tun.slice(1).map(t => aufgabeZeile(t, mehrere)), "weitere")}
+      ${tun.filter(t => t.rang === tun[0].rang).map(t => fokusHtml(t, mehrere)).join("")}
+      ${abschnitt("Weitere Aufgaben", tun.filter(t => t.rang !== tun[0].rang).map(t => aufgabeZeile(t, mehrere)), "weitere")}
       ${offeneMeldungen(meld, mehrere)}
       ${hinter}<div class="platz"></div>`;
   }
@@ -2145,7 +2153,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
         <button type="button" data-act="zw-ebene" data-e="eigen" aria-pressed="${!!zeigen}">Ihre Bauteile</button>
         <button type="button" data-act="zw-ebene" data-e="alle" aria-pressed="${!zeigen}">Ganzer Träger</button></div>` : "";
     const pinL = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x) && (!zeigen || !x.bauteil || zeigen.has(x.bauteil))).map(x => { const q = pinPos(a, x, vz); return q ? { m: x, x: q.x, y: q.y } : null; }).filter(Boolean);
-    nebeneinander(pinL, { x: 6, y: 8 }, 8);
+    nebeneinander(pinL, { x: 9, y: 11 }, 9);
     const pins = pinL.map(e => pinHtml(a, e.m, e)).join("");
     const traegerSel = ui.kreismenue && !ui.kreismenue.bauteil ? " traeger-sel" : "";
     const kennung = a.traeger ? a.traeger + (vz !== v ? ", Stand bei Ankunft" : "") : "";
@@ -2176,7 +2184,8 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
     const L = aufgabenVon(a);
     if (!L.length) return "";
     const tun = L.filter(t => !t.zustand), meld = L.filter(t => t.zustand && t.mk), allg = L.filter(t => t.zustand && !t.mk);
-    return (tun.length ? fokusHtml(tun[0]) : "") + abschnitt("Weitere Aufgaben", tun.slice(1).map(t => aufgabeZeile(t)), "weitere-" + a.id)
+    const vorn = tun.filter(t => t.rang === tun[0].rang);
+    return vorn.map(t => fokusHtml(t)).join("") + abschnitt("Weitere Aufgaben", tun.filter(t => !vorn.includes(t)).map(t => aufgabeZeile(t)), "weitere-" + a.id)
       + offeneMeldungen(meld) + allg.map(t => fokusHtml(t)).join("");
   }
   const offeneMeldungen = (L, mehrere) => (L.length ? `<section class="karte"><h2 class="ktitel">Offene Meldungen</h2>${L.map(t => fokusHtml(t, mehrere)).join("")}</section>` : "");
@@ -2227,7 +2236,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
     const verhaeltnis = (b.w / (b.h * TH / 100)).toFixed(3);
     const groesse = b.w / (b.h * TH / 100) >= 1.1 ? "width:82%" : "height:82%";
     const pinF = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x)).map(x => ({ m: x, x: klemme(x.stelle.x * 100, 4, 96), y: klemme(x.stelle.y * 100, 5, 95) }));
-    nebeneinander(pinF, { x: 7, y: 7 }, 10);
+    nebeneinander(pinF, { x: 9, y: 9 }, 10);
     const pins = pinF.map(e => pinHtml(a, e.m, e)).join("");
     /* Stufen: jetzt oder, während die Station daran arbeitet, nach der Bearbeitung */
     /* Station, deren Schritte die Ansicht zeigt: beim Auftraggeber die, die jetzt dran ist;
@@ -2632,8 +2641,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
     const hinweise = a.anmerkungen.filter(x => x.von === me && x.art === "hinweis").map(x => meldungZeile(a, x, `Hinweis für Station ${x.bezug}`, meldungInhalt(a, x))).join("");
     const body = (wartet(a, me) ? `<p class="hinweiszeile frage">Stop offen</p>` : "")
       + (hinweise ? `<section class="karte"><h2 class="ktitel">Hinweise an Folgestationen</h2>${hinweise}</section>` : "")
-      + `<div class="fusszeile"><p class="neben" style="margin:0 0 8px">An Logistik, ${nach === ende(a) ? "Auftraggeber" : `Station ${nach}, ${esc(werkVon(a, nach).name)}`}</p>
-        <button class="btn pri block" type="button" data-act="uebergeben">Schritt abschließen</button></div>`;
+      + `<div class="fusszeile"><button class="btn pri block" type="button" data-act="uebergeben">Schritt abschließen</button></div>`;
     return { kopf, body };
   }
 
@@ -3251,7 +3259,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
         L.push({ el, x: q.x, y: q.y });
         el.classList.toggle("hinten", !vorn);
       });
-      nebeneinander(L, { x: 26, y: 26 }, 34);
+      nebeneinander(L, { x: 30, y: 30 }, 34);
       L.forEach(p => { p.el.style.left = p.x + "px"; p.el.style.top = p.y + "px"; });
     }
     /* Standbild für den Zwilling: dieselbe Drehung und Schattierung wie beim Antippen eines Bauteils, eingefroren.
@@ -5233,7 +5241,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261201140432";
+  const BUILD = "20261201142035";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
