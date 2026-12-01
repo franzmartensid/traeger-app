@@ -855,6 +855,10 @@ body { font-variant-numeric: tabular-nums; }
 /* Grundfarbe: Auftraggeber kühl, Werkstätten warm, beides gedämpft */
 body[data-sicht="ag"] { --paper: #E4E8EF; }
 body[data-sicht="werk"] { --paper: #F1EBDF; }
+/* Schilder der Werkstatt: nur Text, unten im Träger, mittig im Fach */
+.teil-marke { display: block; transform: translate(-50%, -50%); padding: 0 2px; background: none; box-shadow: none; border-radius: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: var(--ink); font: 600 12px/16px var(--font); }
+.teil-marke i { display: none; }
 </style>
 </head>
 <body>
@@ -1354,7 +1358,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
   const ALT_ART = { frage: "stopp", anpassung: "entscheidung", bedeutung: "hinweis", gebraucht: "hinweis", vorschlag: "serie" };
   /* Nur der Auftraggeber ordnet nach der Rückkehr eine Ursache zu */
   /* Der Träger misst 400 × 300 mm. Im Zwilling ist er 100 × 75 Einheiten groß, eine Einheit sind 4 mm. PXU: Bildpunkte je Einheit für Standbilder. */
-  const TH = 75, MM = 4, PXU = 12;
+  const TH = 75, MM = 4, PXU = 12, BAND = 8;
   const URSACHEN = ["Verfahrensangabe des Betriebs", "Vergessene Angabe", "Planungsfehler", "Maßnahme der Arbeitsvorbereitung"];
 
   /* Werkstätten im Netzwerk. Namen und Adressen sind Platzhalter. */
@@ -1797,10 +1801,12 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
         : `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3.4" ry="3.4"/>`);
       return `<g data-bt="${b.id}" class="${da ? "da" : "geplant"}${kls}">${form(s ? "part sel" : "part")}</g>`;
     }).join("");
-    const modelle = liste.filter(b => (b.form === "modell" || b.art === "beilage") && lage.get(b.id)).map(b => lage.get(b.id)).sort((p, q) => p.x - q.x);
+    /* Trennlinien zwischen den Fächern */
+    const fach = L => (L.fx != null ? [L.fx, L.fw] : [L.x, L.w]);
+    const modelle = liste.filter(b => (b.form === "modell" || b.art === "beilage") && lage.get(b.id)).map(b => fach(lage.get(b.id))).sort((p, q) => p[0] - q[0]);
     let linien = "";
     for (let i = 0; i + 1 < modelle.length; i++) {
-      const r = modelle[i].x + modelle[i].w, l = modelle[i + 1].x;
+      const r = modelle[i][0] + modelle[i][1], l = modelle[i + 1][0];
       if (l - r < 0.5) { linien = ""; break; }
       linien += `<line class="trenner" x1="${(r + l) / 2}" y1="4" x2="${(r + l) / 2}" y2="${TH - 4}"/>`;
     }
@@ -1934,19 +1940,16 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
     if (!w || (w.art !== "pruefen" && w.art !== "verpacken")) return false;
     return !b.entsteht || b.entsteht === "AG" || ((stUid(a, b.entsteht) || {}).nr || 0) < q.nr;
   }
-  /* Schild mit der Tätigkeit an jedem Bauteil der Werkstatt, mittig über dem Bauteil */
+  /* Schild mit der Tätigkeit an jedem Bauteil der Werkstatt: ohne Kasten, alle auf einer Höhe unten im Träger, mittig im Fach und nie breiter als das Fach */
   function teilMarken(a, v) {
     const me = istWerk() ? meinNr(a) : null, q = me != null ? st(a, me) : null;
     if (!q || q.status === "abgeschlossen") return "";
-    const aktiv = q.status === "in-arbeit" && v === jetzt(a), lage = lageVon(a, v);
+    const aktiv = q.status === "in-arbeit" && v === jetzt(a), lage = lageVon(a, v), top = (TH - 3 - BAND / 2) / TH * 100;
     return zwillingTeile(a, v).map(b => {
       const auf = teilAufgabe(a, b, q), P = lage.get(b.id);
       if (!auf || !P) return "";
-      const stufe = vorhanden(a, b, v) ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0], L = stufenRect(b, stufe, P);
-      const w = L.w, h = L.h * TH / 100, mid = b.art === "beilage" ? null : b.form === "modell" ? stufe && stufe.modell : koerperId(b, w, h);
-      const r = mid ? Ansicht.standRahmen(mid, Math.max(8, Math.round(w * PXU)), Math.max(8, Math.round(h * PXU))) : null;
-      const x = klemme(L.x + L.w / 2, 13, 87), y = Math.max(L.y + (r ? r.y0 : 0) * L.h, 10);
-      return `<span class="teil-marke${aktiv ? " aktiv" : ""}" style="left:${x}%;top:${y}%"><i></i>${auf}</span>`;
+      const fx = P.fx != null ? P.fx : P.x, fw = P.fw != null ? P.fw : P.w;
+      return `<span class="teil-marke${aktiv ? " aktiv" : ""}" style="left:${fx + fw / 2}%;top:${top}%;max-width:${fw}%">${auf}</span>`;
     }).join("");
   }
   /* Name jeder Beilage mitten in ihrem Fach */
@@ -3080,37 +3083,22 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
   }
   /* Anordnung im Träger in echter Größe (Maße in mm, eine Einheit = 4 mm): von links nach rechts in einer Reihe, wie die Fächer im Träger.
      Nur wenn sie nicht hineinpassen, wird alles gleichmäßig verkleinert. Ergebnis: x, w in Einheiten; y, h in Prozent der Höhe. */
+  /* Jedes Fach ist mindestens so breit, dass sein Schild hineinpasst; unten bleibt ein Streifen für die Schilder (BAND, in Einheiten).
+     Das Bauteil liegt in echter Größe mittig im Fach (x, w); das Fach selbst ist fx, fw. */
   function reihen(ws0, ds0) {
-    const W0 = 100, H0 = TH, R0 = 3, G0 = 3, n0 = ws0.length, summe = ws0.reduce((x, y) => x + y, 0);
-    const s0 = Math.min(1, (W0 - 2 * R0 - (n0 - 1) * G0) / (summe || 1), (H0 - 2 * R0) / (Math.max.apply(null, ds0) || 1));
-    let x0 = (W0 - (summe * s0 + (n0 - 1) * G0)) / 2;
-    return { s: s0, lage: ws0.map((w0, i) => { const w = w0 * s0, d = ds0[i] * s0, l = { x: x0, y: (H0 - d) / 2 / H0 * 100, w, h: d / H0 * 100 }; x0 += w + G0; return l; }) };
-  }
-  function reihenAlt(ws0, ds0) {
-    const W = 100, H = TH, R = 3, G = 3;
-    const ordne = s => {
-      const Z = []; let z = null;
-      ws0.forEach((w0, i) => {
-        const w = w0 * s;
-        if (!z || z.breite + G + w > W - 2 * R) { z = { teile: [], breite: -G, hoehe: 0 }; Z.push(z); }
-        z.teile.push(i); z.breite += G + w; z.hoehe = Math.max(z.hoehe, ds0[i] * s);
-      });
-      return Z;
-    };
-    let s = 1, Z = ordne(s);
-    for (let n = 0; n < 60; n++) {
-      const hoehe = Z.reduce((x, z) => x + z.hoehe, 0) + G * (Z.length - 1), breit = Math.max.apply(null, Z.map(z => z.breite));
-      if (hoehe <= H - 2 * R && breit <= W - 2 * R) break;
-      s *= 0.94; Z = ordne(s);
-    }
-    const lage = [], gesamt = Z.reduce((x, z) => x + z.hoehe, 0) + G * (Z.length - 1);
-    let y = (H - gesamt) / 2;
-    Z.forEach(z => {
-      let x = (W - z.breite) / 2;
-      z.teile.forEach(i => { const w = ws0[i] * s, d = ds0[i] * s; lage[i] = { x, y: (y + (z.hoehe - d) / 2) / H * 100, w, h: d / H * 100 }; x += w + G; });
-      y += z.hoehe + G;
+    const W0 = 100, R0 = 3, G0 = 3, n0 = ws0.length, frei = W0 - 2 * R0 - (n0 - 1) * G0;
+    const MIN = Math.min(18, frei / Math.max(n0, 1)), hoch = TH - 2 * R0 - BAND;
+    let s0 = Math.min(1, hoch / (Math.max.apply(null, ds0) || 1));
+    const breite = s => ws0.reduce((x, w) => x + Math.max(w * s, MIN), 0);
+    for (let k = 0; k < 80 && breite(s0) > frei; k++) s0 *= 0.95;
+    let x0 = (W0 - breite(s0) - (n0 - 1) * G0) / 2;
+    const lage = ws0.map((w0, i) => {
+      const w = w0 * s0, d = ds0[i] * s0, fw = Math.max(w, MIN);
+      const l = { x: x0 + (fw - w) / 2, y: (R0 + (hoch - d) / 2) / TH * 100, w, h: d / TH * 100, fx: x0, fw };
+      x0 += fw + G0;
+      return l;
     });
-    return { s, lage };
+    return { s: s0, lage };
   }
   const packe = liste => reihen(liste.map(m => Math.max(m.ext[0], 1e-6) / MM), liste.map(m => Math.max(m.ext[2], 1e-6) / MM)).lage;
   function reiheMassstab(liste, hoch) {
@@ -5245,7 +5233,7 @@ body[data-sicht="werk"] { --paper: #F1EBDF; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261201135843";
+  const BUILD = "20261201140432";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
