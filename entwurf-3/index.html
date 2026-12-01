@@ -837,6 +837,24 @@ body { font-variant-numeric: tabular-nums; }
 /* Ebene im Zwilling */
 .zw-ebene { margin: 0 0 10px; }
 .p-suche { margin-top: 12px; }
+/* Stand einer Meldung: offen oder geklärt */
+.pill.m-offen { background: var(--accent-soft); color: var(--ink); }
+.pill.m-zu { background: var(--placeholder); color: var(--grey); }
+.pill.m-zu::before { content: "✓ "; }
+.zeile .pill.m-offen, .zeile .pill.m-zu, .zustand .pill { flex: 0 0 auto; margin-left: 8px; }
+.kopfzeile .pill { margin-left: 4px; }
+.pin.zu { opacity: .45; }
+.pin.zu.offen { opacity: 1; }
+/* Von Schritt an Schritt */
+.mkopf { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
+.mkopf .neben { margin: 0; }
+.mfluss { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; margin-right: 8px; }
+.mk { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 12px/1 var(--font); color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mpfeil { color: var(--grey); font: 600 14px/1 var(--font); }
+.z-text .mfluss .mk { width: 20px; height: 20px; font-size: 11px; }
+/* Grundfarbe: Auftraggeber kühl, Werkstätten warm, beides gedämpft */
+body[data-sicht="ag"] { --paper: #E4E8EF; }
+body[data-sicht="werk"] { --paper: #F1EBDF; }
 </style>
 </head>
 <body>
@@ -1847,7 +1865,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   function pinHtml(a, x, pos) {
     const neu = ungelesen(a, x);
-    return `<button class="pin${neu ? " neu" : ""}${ui.offeneAnmerkung === x.id && ui.blatt !== "zu" ? " offen" : ""}${ui.landet === x.id ? " landet" : ""}" type="button"
+    return `<button class="pin${neu ? " neu" : ""}${meldungStand(a, x) ? " zu" : ""}${ui.offeneAnmerkung === x.id && ui.blatt !== "zu" ? " offen" : ""}${ui.landet === x.id ? " landet" : ""}" type="button"
       style="left:${pos.x}%;top:${pos.y}%" data-act="pin" data-id="${x.id}" aria-label="${esc(pinAria(a, x))}">${punkt(x.art)}</button>`;
   }
 
@@ -1864,7 +1882,7 @@ body { font-variant-numeric: tabular-nums; }
   /* Zeilen für Meldungen und „Mehr“: höchstens drei Einträge je Abschnitt */
   const meldungInhalt = (a, x) => (x.abschrift ? ersterSatz(x.abschrift) : x.bauteil ? bauteilName(a, x.bauteil) : x.foto ? "Foto" : "Sprachnachricht");
   const meldungZeile = (a, x, text, unter) => `<button class="zeile" type="button" data-act="pin" data-id="${x.id}" data-auftrag="${a.id}">${chip(x.art, "s")}
-    <span class="rest"><span class="text">${text}</span>${unter ? `<span class="neben">${esc(unter)}</span>` : ""}</span>${ungelesen(a, x) ? '<i class="dot"></i>' : ""}</button>`;
+    <span class="rest"><span class="text">${text}</span>${unter ? `<span class="neben">${esc(unter)}</span>` : ""}</span>${ungelesen(a, x) ? '<i class="dot"></i>' : ""}${standPill(a, x)}</button>`;
   function mehrListe(zeilen, key) {
     if (zeilen.length <= 3 || ui.mehr[key]) return zeilen.join("");
     return zeilen.slice(0, 3).join("") + `<button class="textbtn klein" type="button" data-act="mehr" data-k="${key}">Mehr (${zeilen.length - 3})</button>`;
@@ -1955,7 +1973,27 @@ body { font-variant-numeric: tabular-nums; }
     if (!q || q.status === "abgeschlossen") return [];
     return zwillingTeile(a, v).filter(b => teilAufgabe(a, b, q)).map(b => b.id);
   }
-  const entscheidungText = x => (x.traegt === "kette" ? "Kette wird geändert" : `Station ${x.traegt} trägt die Anpassung`);
+  const entscheidungText = x => (x.ok ? "OK" : x.traegt === "kette" ? "Kette wird geändert" : `Station ${x.traegt} trägt die Anpassung`);
+  /* Stand einer Meldung: null, solange sie offen ist; sonst, wie sie geklärt wurde */
+  function meldungStand(a, x) {
+    if (x.art === "stopp") return x.offen ? null : "Beantwortet";
+    if (x.art === "entscheidung") return x.offen ? null : "Entschieden";
+    if (x.art === "hinweis") { const r = rolleVon(a, x.bezug); return r && (x.gelesenVon || []).includes(r) ? "Gelesen" : null; }
+    return x.status === "uebernommen" ? "Übernommen" : x.status === "verworfen" ? "Verworfen" : null;
+  }
+  const standPill = (a, x) => { const s = meldungStand(a, x); return s ? `<span class="pill m-zu">${s}</span>` : '<span class="pill m-offen">Offen</span>'; };
+  /* Von welchem Schritt an welchen: Kreis, Pfeil, Kreis */
+  function schrittFluss(a, x) {
+    const ziel = x.art === "stopp" ? "A" : x.art === "serie" ? null : x.bezug;
+    const aria = `Station ${x.von}${ziel == null ? "" : ziel === "A" ? " an den Auftraggeber" : ` an Station ${ziel}`}`;
+    return `<span class="mfluss" aria-label="${aria}"><span class="mk">${x.von}</span>${ziel == null ? "" : `<span class="mpfeil" aria-hidden="true">→</span><span class="mk">${ziel}</span>`}</span>`;
+  }
+  /* Meldungen an derselben Stelle nebeneinander statt übereinander */
+  function nebeneinander(L, nah, abstand) {
+    const gruppen = [];
+    L.forEach(p => { const g = gruppen.find(g => Math.abs(g[0].x - p.x) < nah.x && Math.abs(g[0].y - p.y) < nah.y); if (g) g.push(p); else gruppen.push([p]); });
+    gruppen.forEach(g => { if (g.length < 2) return; const mx = g.reduce((s, p) => s + p.x, 0) / g.length; g.forEach((p, i) => { p.x = mx + (i - (g.length - 1) / 2) * abstand; }); });
+  }
 
   /* Aufgaben der Rolle in einem Auftrag, wichtigste zuerst.
      Eine Aufgabe hat genau eine Handlung (knopf). Ein Zustand gibt nur Auskunft. */
@@ -1966,7 +2004,7 @@ body { font-variant-numeric: tabular-nums; }
       offeneStopps(a).forEach(x => t(1, { art: "stopp", fluss: vonMit(a, x.von),
         titel: x.rueckfrage ? "Rückfrage beantworten" : "Stop beantworten", kontext: werkVon(a, x.von).name, inhalt: meldungInhalt(a, x), knopf: "Antworten", act: "pin", id: x.id }));
       offeneEntscheidungen(a).forEach(x => t(2, { art: "entscheidung", fluss: vonMit(a, x.von),
-        titel: "Anpassung zuordnen", kontext: werkVon(a, x.von).name, inhalt: meldungInhalt(a, x), knopf: "Entscheiden", act: "pin", id: x.id }));
+        titel: "Entscheidung prüfen", kontext: werkVon(a, x.von).name, inhalt: meldungInhalt(a, x), knopf: "Entscheiden", act: "pin", id: x.id }));
       if (a.vorbereitung) {
         const fehlen = a.stationen.filter(q => !q.bestaetigt);
         if (!fehlen.length && !offeneStopps(a).length) t(3, { fluss: gehtAn(a, 1), titel: "Durchlauf starten", act: "durchlauf-starten" });
@@ -1984,12 +2022,12 @@ body { font-variant-numeric: tabular-nums; }
     const s = st(a, me), w = werkVon(a, me), Lg = a.logistik;
     a.anmerkungen.forEach(x => {
       if (x.art === "stopp" && rolleVon(a, x.von) === ich) {
-        if (x.offen) t(2, { zustand: true, art: "stopp", titel: `${artName(x)} gesendet`, kontext: "Wartet auf Antwort des Auftraggebers", act: "pin", id: x.id });
+        if (x.offen) t(2, { zustand: true, art: "stopp", titel: artName(x), kontext: "Wartet auf Antwort des Auftraggebers", mk: x, act: "pin", id: x.id });
         else if (antwortUngelesen(a, x)) t(1, { art: "stopp", fluss: "Vom Auftraggeber", titel: "Antwort lesen", kontext: meldungInhalt(a, x),
           inhalt: (x.antworten[x.antworten.length - 1] || {}).abschrift || "", knopf: "Öffnen", act: "pin", id: x.id });
       }
       if (x.art === "entscheidung" && beteiligt(a, x, ich)) {
-        if (x.offen) t(4, { zustand: true, art: "entscheidung", titel: "Entscheidung ausstehend", kontext: `Anpassung an Station ${x.bezug}`, act: "pin", id: x.id });
+        if (x.offen) t(4, { zustand: true, art: "entscheidung", titel: "Entscheidung", kontext: "Wartet auf den Auftraggeber", mk: x, act: "pin", id: x.id });
         else if (anmUngelesen(a, x) || antwortUngelesen(a, x)) t(1, { art: "entscheidung", fluss: "Vom Auftraggeber", titel: "Entscheidung lesen", kontext: entscheidungText(x), knopf: "Öffnen", act: "pin", id: x.id });
       }
     });
@@ -2016,7 +2054,7 @@ body { font-variant-numeric: tabular-nums; }
   function fokusHtml(t, mitAuftrag) {
     if (t.zustand) {
       const zeilen = t.zeilen ? `<span class="z-zeilen">${t.zeilen.map(([n, w]) => `<span class="z-zeile"><span>${esc(n)}</span><span class="${w === "bestätigt" ? "z-ok" : w === "ausstehend" ? "z-offen" : "z-frage"}">${w}</span></span>`).join("")}</span>` : "";
-      const innen = `${t.art ? chip(t.art, "s") : ""}<span class="z-rest"><span class="z-titel">${esc(t.titel)}</span>${t.kontext ? `<span class="z-text">${esc(t.kontext)}</span>` : ""}${zeilen}</span>`;
+      const innen = `${t.art ? chip(t.art, "s") : ""}<span class="z-rest"><span class="z-titel">${esc(t.titel)}</span>${t.kontext ? `<span class="z-text">${t.mk ? schrittFluss(t.a, t.mk) : ""}${esc(t.kontext)}</span>` : ""}${zeilen}</span>${t.mk ? '<span class="pill m-offen">Offen</span>' : ""}`;
       return t.act ? `<button class="zustand" type="button" ${datenVon(t)}>${innen}</button>` : `<div class="zustand">${innen}</div>`;
     }
     const zeile = [mitAuftrag && t.a ? t.a.id : "", richtung(t)].filter(Boolean).join(", ");
@@ -2037,7 +2075,7 @@ body { font-variant-numeric: tabular-nums; }
     const alle = [].concat(...liste.map(a => aufgabenVon(a)));
     const tun = alle.filter(t => !t.zustand).sort((p, q) => p.rang - q.rang);
     /* Zustände zu Meldungen (Stop offen, Entscheidung ausstehend) stehen ruhig unter den Aufgaben */
-    const ruhe = alle.filter(t => t.zustand && t.act).map(t => aufgabeZeile(t, liste.length > 1));
+    const meld = alle.filter(t => t.zustand && t.mk);
     if (ag && !liste.length) tun.push({ rang: 9, titel: "Auftrag anlegen", kontext: "Träger koppeln, Stationen und Bauteile festlegen", knopf: "Anlegen", act: "projekt-neu" });
     /* Aufträge in zwei Gruppen: Erstdurchlauf, bis der Auftraggeber die Unterlagen nach der Auswertung an die Betriebe gegeben hat; danach Serie */
     const erst = liste.filter(a => !a.abgeschlossen), serie = liste.filter(a => a.abgeschlossen);
@@ -2067,7 +2105,8 @@ body { font-variant-numeric: tabular-nums; }
     const mehrere = liste.length > 1;
     return `<div class="head"><div class="kopf-l"><h1 class="titel">Aufgaben</h1>${tun.length ? "" : '<p class="neben">Keine offenen Aufgaben</p>'}</div></div>
       ${tun.length ? fokusHtml(tun[0], mehrere) : ""}
-      ${abschnitt("Weitere Aufgaben", tun.slice(1).map(t => aufgabeZeile(t, mehrere)).concat(ruhe), "weitere")}
+      ${abschnitt("Weitere Aufgaben", tun.slice(1).map(t => aufgabeZeile(t, mehrere)), "weitere")}
+      ${offeneMeldungen(meld, mehrere)}
       ${hinter}<div class="platz"></div>`;
   }
 
@@ -2102,7 +2141,9 @@ body { font-variant-numeric: tabular-nums; }
     const ebenen = eigene.length ? `<div class="seg stufen-seg zw-ebene" role="group" aria-label="Ebene im Zwilling">
         <button type="button" data-act="zw-ebene" data-e="eigen" aria-pressed="${!!zeigen}">Ihre Bauteile</button>
         <button type="button" data-act="zw-ebene" data-e="alle" aria-pressed="${!zeigen}">Ganzer Träger</button></div>` : "";
-    const pins = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x) && (!zeigen || !x.bauteil || zeigen.has(x.bauteil))).map(x => { const q = pinPos(a, x, vz); return q ? pinHtml(a, x, q) : ""; }).join("");
+    const pinL = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x) && (!zeigen || !x.bauteil || zeigen.has(x.bauteil))).map(x => { const q = pinPos(a, x, vz); return q ? { m: x, x: q.x, y: q.y } : null; }).filter(Boolean);
+    nebeneinander(pinL, { x: 6, y: 8 }, 8);
+    const pins = pinL.map(e => pinHtml(a, e.m, e)).join("");
     const traegerSel = ui.kreismenue && !ui.kreismenue.bauteil ? " traeger-sel" : "";
     const kennung = a.traeger ? a.traeger + (vz !== v ? ", Stand bei Ankunft" : "") : "";
     const twin = ebenen + `<div class="twin${traegerSel}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}">${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j, zeigen)}${teilMarken(a, vz)}${beilageNamen(a, vz, zeigen)}${pins}</div>`;
@@ -2127,11 +2168,15 @@ body { font-variant-numeric: tabular-nums; }
   }
 
   /* Über dem Zwilling: die eine Aufgabe dieses Auftrags als Fokus, weitere als Zeilen */
+  /* Oben die Aufgabe, die jetzt ansteht; darunter weitere Aufgaben; offene Meldungen gesammelt und gleich aussehend; Zustände als Karte */
   function jetztBereich(a) {
     const L = aufgabenVon(a);
     if (!L.length) return "";
-    return fokusHtml(L[0]) + abschnitt("Weitere Aufgaben", L.slice(1).map(t => aufgabeZeile(t)), "weitere-" + a.id);
+    const tun = L.filter(t => !t.zustand), meld = L.filter(t => t.zustand && t.mk), allg = L.filter(t => t.zustand && !t.mk);
+    return (tun.length ? fokusHtml(tun[0]) : "") + abschnitt("Weitere Aufgaben", tun.slice(1).map(t => aufgabeZeile(t)), "weitere-" + a.id)
+      + offeneMeldungen(meld) + allg.map(t => fokusHtml(t)).join("");
   }
+  const offeneMeldungen = (L, mehrere) => (L.length ? `<section class="karte"><h2 class="ktitel">Offene Meldungen</h2>${L.map(t => fokusHtml(t, mehrere)).join("")}</section>` : "");
 
   function knotenKlasse(a, nr, j) {
     const E = ende(a);
@@ -2178,8 +2223,9 @@ body { font-variant-numeric: tabular-nums; }
     const j = jetzt(a);
     const verhaeltnis = (b.w / (b.h * TH / 100)).toFixed(3);
     const groesse = b.w / (b.h * TH / 100) >= 1.1 ? "width:82%" : "height:82%";
-    const pins = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x))
-      .map(x => pinHtml(a, x, { x: klemme(x.stelle.x * 100, 4, 96), y: klemme(x.stelle.y * 100, 5, 95) })).join("");
+    const pinF = a.anmerkungen.filter(x => x.bauteil === b.id && imZwilling(a, x)).map(x => ({ m: x, x: klemme(x.stelle.x * 100, 4, 96), y: klemme(x.stelle.y * 100, 5, 95) }));
+    nebeneinander(pinF, { x: 7, y: 7 }, 10);
+    const pins = pinF.map(e => pinHtml(a, e.m, e)).join("");
     /* Stufen: jetzt oder, während die Station daran arbeitet, nach der Bearbeitung */
     /* Station, deren Schritte die Ansicht zeigt: beim Auftraggeber die, die jetzt dran ist;
        bei einer Werkstatt ihre eigene, solange sie nicht abgeschlossen ist, auch schon beim Prüfen der Unterlagen */
@@ -2509,8 +2555,8 @@ body { font-variant-numeric: tabular-nums; }
     const stufe = ag && !x.rueckfrage
       ? `<button class="artpill gross a-${x.art}" type="button" data-act="stufe-aendern" aria-expanded="${!!ui.stufeAendern}" aria-label="Stufe ändern, jetzt ${artName(x)}">${chip(x.art, "s")}${artName(x)}</button>`
       : `<span class="artpill gross a-${x.art}">${chip(x.art, "s")}${artName(x)}</span>`;
-    const kopf = `<div class="blatt-kopf"><div class="kopfzeile"><button class="rundknopf" type="button" data-act="blatt-zu" aria-label="Zurück zur Fläche">${ICO.zurueck}</button>${stufe}</div>
-      <p class="neben">${[`Station ${x.von}`, x.art === "serie" ? "" : wohin, x.bauteil ? esc(bauteilName(a, x.bauteil)) : "", fmt(x.zeit)].filter(Boolean).join(", ")}</p></div>`;
+    const kopf = `<div class="blatt-kopf"><div class="kopfzeile"><button class="rundknopf" type="button" data-act="blatt-zu" aria-label="Zurück zur Fläche">${ICO.zurueck}</button>${stufe}${standPill(a, x)}</div>
+      <p class="mkopf">${schrittFluss(a, x)}<span class="neben">${fmt(x.zeit)}</span></p></div>`;
     if (!ok) {
       return { kopf, body: `<p class="hinweiszeile">Nur für die Beteiligten sichtbar.</p><div class="fusszeile"><button class="btn umriss block" type="button" data-act="blatt-zu">Schließen</button></div>` };
     }
@@ -2519,7 +2565,7 @@ body { font-variant-numeric: tabular-nums; }
     const memo = x.dauer ? memoZeile(x.dauer, "anm:" + x.id) : "";
     const abschrift = x.abschrift ? `<p class="beschr" style="margin:6px 0 4px">Abschrift</p><p class="text" style="margin:0 0 12px">${esc(x.abschrift)}</p>` : "";
     const antworten = x.antworten.map((t, i) => `<section class="karte klein"><p class="beschr">${t.traegt != null ? "Entscheidung" : "Antwort"} ${vonTxt(a, t.von)}${t.von === 0 ? "" : ", " + esc(werkVon(a, t.von).name)}, ${fmt(t.zeit)}</p>
-        ${t.traegt != null ? `<p class="text" style="margin:0">${t.traegt === "kette" ? "Die Kette wird geändert." : `Station ${t.traegt}, ${esc(werkVon(a, t.traegt).name)}, trägt die Anpassung.`}</p>` : ""}
+        ${t.ok ? `<p class="text" style="margin:0">OK</p>` : t.traegt != null ? `<p class="text" style="margin:0">${t.traegt === "kette" ? "Die Kette wird geändert." : `Station ${t.traegt}, ${esc(werkVon(a, t.traegt).name)}, trägt die Anpassung.`}</p>` : ""}
         ${t.dauer ? memoZeile(t.dauer, `antw:${x.id}:${i}`) : ""}${t.abschrift ? `<p class="text" style="margin:0">${esc(t.abschrift)}</p>` : ""}</section>`).join("");
     let ursache = "";
     const auswerten = ag && a.zurueck;
@@ -2536,7 +2582,8 @@ body { font-variant-numeric: tabular-nums; }
     let tasten;
     if (auswerten) tasten = x.status ? `<button class="btn pri block" type="button" data-act="zur-auswertung">Zur Auswertung</button>`
       : `<div class="tasten"><button class="btn umriss" type="button" data-act="meldung-verwerfen">Verwerfen</button><button class="btn pri" type="button" data-act="meldung-uebernehmen" id="uebernehmenBtn" ${ui.uebernahme.text.trim() ? "" : "disabled"}>Übernehmen</button></div>`;
-    else if (ag && x.offen) tasten = zwei(2, x.art === "entscheidung" ? "Entscheiden" : "Antworten");
+    else if (ag && x.offen && x.art === "entscheidung") tasten = `<div class="tasten"><button class="btn pri" type="button" data-act="entscheidung-ok">OK</button><button class="btn umriss" type="button" data-act="antworten">Anpassung zuordnen</button></div>`;
+    else if (ag && x.offen) tasten = zwei(2, "Antworten");
     else if (!ag && x.art === "entscheidung" && x.offen && rolleVon(a, x.bezug) === state.ich) tasten = zwei(2, "Ergänzen");
     else tasten = `<button class="btn pri block" type="button" data-act="gesehen">Gesehen</button>`;
     return { kopf, body: stufen + foto + memo + abschrift + antworten + ursache + `<div class="fusszeile">${tasten}</div>` };
@@ -3204,7 +3251,7 @@ body { font-variant-numeric: tabular-nums; }
       return x;
     }
     function setzePins(k) {
-      const a = cur();
+      const a = cur(), L = [];
       $$(".pin[data-id]", slot).forEach(el => {
         const x = a && findAnm(a, el.dataset.id);
         if (!x) return;
@@ -3213,9 +3260,11 @@ body { font-variant-numeric: tabular-nums; }
         const R = k.R, n = x.normal;
         const nv = [R[0][0] * n[0] + R[0][1] * n[1] + R[0][2] * n[2], R[1][0] * n[0] + R[1][1] * n[1] + R[1][2] * n[2], R[2][0] * n[0] + R[2][1] * n[1] + R[2][2] * n[2]];
         const vorn = nv[0] * -q.v[0] + nv[1] * -q.v[1] + nv[2] * -q.v[2] > 0;
-        el.style.left = q.x + "px"; el.style.top = q.y + "px";
+        L.push({ el, x: q.x, y: q.y });
         el.classList.toggle("hinten", !vorn);
       });
+      nebeneinander(L, { x: 26, y: 26 }, 34);
+      L.forEach(p => { p.el.style.left = p.x + "px"; p.el.style.top = p.y + "px"; });
     }
     /* Standbild für den Zwilling: dieselbe Drehung und Schattierung wie beim Antippen eines Bauteils, eingefroren.
        Senkrecht projiziert und eng in den Platz des Bauteils eingepasst; neutral oder orange. */
@@ -3363,6 +3412,7 @@ body { font-variant-numeric: tabular-nums; }
     const a = cur();
     if (!a && ui.ebene !== "alle") ui.ebene = "alle";
     if (a && ui.ansicht != null && ui.ansicht >= jetzt(a)) ui.ansicht = null;
+    document.body.dataset.sicht = state.ich === "AG" ? "ag" : state.ich === "LOG" ? "log" : "werk";
     renderScreen(a);
     renderSheet(a);
     renderFab(a);
@@ -4471,6 +4521,15 @@ body { font-variant-numeric: tabular-nums; }
       case "bezug": ui.neu.bezug = +el.dataset.nr; render(); break;
       case "foto": $("#fotoInput").click(); break;
       case "senden": if (ui.neu && ui.neu.bezug != null) senden(); break;
+      case "entscheidung-ok": {
+        /* Abgesegnet, wie gemeldet: geht an die meldende und die betroffene Station, die weiterarbeiten */
+        const x = findAnm(a, ui.offeneAnmerkung);
+        if (!x || !x.offen) break;
+        x.antworten.push({ von: 0, dauer: 0, abschrift: "", zeit: jetztIso(), gelesenVon: ["AG"], traegt: x.bezug, ok: true });
+        x.traegt = x.bezug; x.ok = true; x.offen = false;
+        Array.from(new Set([x.von, x.bezug])).forEach(nr => post(rolleVon(a, nr), a, { anm: x.id, titel: "Entscheidung: OK", text: `Auftrag ${a.id}, ${kurzName(a, x.von)}` }, true));
+        alsGelesen(a, x); schliesseBlatt(); toast("Entscheidung abgesegnet"); break;
+      }
       case "gesehen": { const x = findAnm(a, ui.offeneAnmerkung); if (x) alsGelesen(a, x); schliesseBlatt(); break; }
       case "antworten": ui.antwort = { text: "", memo: false, dauer: 0, audio: null, traegt: null }; ui.blatt = "antwort"; ui.blattHoehe = "voll"; render(); break;
       case "traegt": ui.antwort.traegt = el.dataset.nr === "kette" ? "kette" : +el.dataset.nr; render(); break;
@@ -5186,7 +5245,7 @@ body { font-variant-numeric: tabular-nums; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261201131541";
+  const BUILD = "20261201135843";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
