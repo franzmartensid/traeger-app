@@ -1033,7 +1033,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 /* Startseite: Video über die ganze Breite */
 .web-held { position: relative; min-height: calc(100vh - 77px); min-height: calc(100dvh - 77px); display: flex; align-items: flex-end; overflow: hidden; background: #111; color: #fff; }
 .web-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.web-held-schleier { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 12, 12, .84) 0%, rgba(12, 12, 12, .56) 48%, rgba(12, 12, 12, .16) 100%), linear-gradient(0deg, rgba(12, 12, 12, .55), transparent 45%); }
+.web-held-schleier { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 12, 12, .62) 0%, rgba(12, 12, 12, .34) 50%, rgba(12, 12, 12, 0) 85%), linear-gradient(0deg, rgba(12, 12, 12, .45), transparent 40%); }
+.web-held h1, .web-held .web-lead, .web-held-zahlen { text-shadow: 0 1px 18px rgba(0, 0, 0, .35); }
 .web-held-inhalt { position: relative; width: 100%; padding-top: 96px; padding-bottom: 48px; }
 .web-kicker { font: 600 14px var(--font); letter-spacing: .16em; text-transform: uppercase; margin: 0; color: rgba(255, 255, 255, .85); }
 .web-kicker::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 1px; }
@@ -5549,7 +5550,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261206173340";
+  const BUILD = "20261206174512";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
@@ -6460,7 +6461,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <div><h4>Plattform</h4>${zuSeite("ablauf", "So funktioniert es")}${zuSeite("beispiele", "Beispielprojekte")}${zuSeite("netz-web", "Netzwerk")}</div>
         <div><h4>Konto</h4>${zuSeite("anmelden", "Anmelden")}${zuSeite("registrieren", "Registrieren")}${zuSeite("fuerbetriebe", "Für Betriebe")}</div>
       </div>
-      <p class="web-klein">Network Production, Prototyp. Videos: Mixkit (Mixkit-Lizenz) und NASA Scientific Visualization Studio (gemeinfrei).</p>
+      <p class="web-klein">Network Production, Prototyp. Videos: Mixkit (Mixkit-Lizenz).</p>
     </div></footer>`;
   }
   const netzZahlen = () => ({ betriebe: Object.keys(WERK).length, verfahren: new Set(Object.keys(WERK).reduce((x, w) => x.concat(WERK[w].kompetenzen || []), [])).size, stoffe: WERKSTOFFE.length });
