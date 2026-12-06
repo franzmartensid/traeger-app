@@ -1004,6 +1004,141 @@ html.ansicht-handy .pf-toast { display: none; }
 .pf-chip.mit-x button { width: 22px; height: 22px; border: 0; border-radius: 5px; background: none; font: 600 14px/1 var(--font); color: var(--grey); cursor: pointer; }
 .pf-stoff { display: block; font: 400 13px/1.3 var(--font); color: var(--grey); }
 .pf-stoffe { margin: 8px 0 0; }
+/* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
+html.ansicht-website .pf-inhalt.web { padding: 0; }
+.pf-inhalt.web { background: var(--surface); }
+.web-innen { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+.web-kopf { flex: 0 0 auto; background: var(--surface); border-bottom: 1px solid var(--line); }
+.web-kopf-innen { display: flex; align-items: center; gap: 28px; height: 76px; }
+.web-logo, .pf-logo-knopf { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
+.web-logo img { height: 44px; width: auto; }
+.web-nav { display: flex; gap: 4px; }
+.web-link { white-space: nowrap; border: 0; background: none; padding: 8px 12px; border-radius: 8px; font: 600 15px var(--font); color: var(--grey); cursor: pointer; text-align: left; }
+.web-link:hover, .web-link[aria-current="page"] { color: var(--ink); }
+.web-nav .web-link[aria-current="page"] { background: var(--row); }
+.web-link.pfeil { color: var(--ink); padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+
+.web-link.mitte { justify-self: center; margin-top: 6px; }
+.web-konto { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.pf-abmelden { border: 0; background: none; padding: 6px 4px; font: 600 14px var(--font); color: var(--grey); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.web-btn { height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font: 600 15px var(--font); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.web-btn.pri { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.web-btn.akzent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.web-btn.hell { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
+.web-btn.gross { height: 52px; padding: 0 26px; font-size: 16px; }
+.web-btn.block { width: 100%; margin-top: 8px; }
+.web-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* Startseite: Video über die ganze Breite */
+.web-held { position: relative; min-height: calc(100vh - 77px); min-height: calc(100dvh - 77px); display: flex; align-items: flex-end; overflow: hidden; background: #111; color: #fff; }
+.web-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.web-held-schleier { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 12, 12, .84) 0%, rgba(12, 12, 12, .56) 48%, rgba(12, 12, 12, .16) 100%), linear-gradient(0deg, rgba(12, 12, 12, .55), transparent 45%); }
+.web-held-inhalt { position: relative; width: 100%; padding-top: 96px; padding-bottom: 48px; }
+.web-kicker { font: 600 14px var(--font); letter-spacing: .16em; text-transform: uppercase; margin: 0; color: rgba(255, 255, 255, .85); }
+.web-kicker::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 1px; }
+.web-held h1 { font: 700 clamp(44px, 5.4vw, 80px)/1.02 "Barlow Semi Condensed", var(--font); margin: 14px 0 22px; max-width: 20ch; }
+.web-lead { font: 400 19px/1.55 var(--font); max-width: 60ch; margin: 0; color: var(--grey); }
+.web-held .web-lead { color: rgba(255, 255, 255, .9); }
+.web-held-zahlen { display: flex; gap: 56px; margin: 56px 0 0; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.web-held-zahlen div { display: flex; flex-direction: column-reverse; }
+.web-held-zahlen dt { font: 500 13px var(--font); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+.web-held-zahlen dd { font: 700 42px/1 "Barlow Semi Condensed", var(--font); margin: 0 0 6px; }
+
+/* Abschnitte */
+.web-abschnitt { padding: 96px 0; }
+.web-abschnitt.kurz { padding: 40px 0 80px; }
+.web-abschnitt.grau { background: #F4F5F6; }
+.web-abschnitt.dunkel { background: var(--ink); color: #fff; }
+.web h2 { font: 700 40px/1.1 "Barlow Semi Condensed", var(--font); margin: 0 0 16px; }
+.web h3 { font: 600 20px/1.3 var(--font); margin: 0 0 10px; }
+.web h4 { font: 600 13px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); margin: 0 0 12px; }
+.web-text p, p.web-text { font: 400 18px/1.6 var(--font); color: #2a2a2a; margin: 0 0 16px; max-width: 62ch; }
+.web-spalten2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
+.web-spalten2.oben { align-items: start; }
+.web-spalten2.mitte { align-items: center; grid-template-columns: 1fr 1fr; }
+.web-nutzen { grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
+.web-karte { border: 1px solid var(--line); border-radius: 16px; padding: 28px; background: var(--surface); color: var(--ink); }
+.web-haken { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.web-haken li { position: relative; padding-left: 30px; font: 400 16px/1.5 var(--font); }
+.web-haken li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 12px; height: 7px; border-left: 2.4px solid var(--accent); border-bottom: 2.4px solid var(--accent); transform: rotate(-45deg); }
+.web-titel { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.web-titel h2 { margin: 0; }
+
+.web-k { width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 14px/1 var(--font); box-shadow: inset 0 0 0 1.6px var(--ink); flex: 0 0 auto; background: var(--surface); color: var(--ink); position: relative; }
+.web-k.gross { width: 44px; height: 44px; font-size: 17px; background: var(--ink); color: #fff; box-shadow: none; }
+.web-schritte { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 28px; }
+.web-schritte h3 { font-size: 18px; margin: 16px 0 8px; }
+.web-schritte p { font: 400 15px/1.55 var(--font); color: #3a3a3a; margin: 0; }
+.web-schritte.lang { grid-template-columns: 1fr; gap: 0; max-width: 880px; }
+.web-schritte.lang li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 28px 0; border-top: 1px solid var(--line); }
+.web-schritte.lang li:first-child { border-top: 0; }
+.web-schritte.lang h3 { margin: 6px 0 8px; font-size: 22px; }
+.web-schritte.lang p { font-size: 17px; max-width: 64ch; }
+.web-stufen { list-style: none; padding: 0; margin: 0; }
+.web-stufen li { display: grid; gap: 2px; padding: 16px 0; border-top: 1px solid var(--line); }
+.web-stufen li:first-child { border-top: 0; }
+.web-stufen b { font: 600 18px var(--font); }
+.web-stufen span { font: 400 15px var(--font); color: var(--grey); }
+
+/* Träger-Zeichnung */
+.web-bildfeld { color: var(--ink); background: #F4F5F6; border-radius: 20px; padding: 40px 32px; display: grid; place-items: center; }
+.web-traeger { width: 100%; max-width: 440px; height: auto; font-family: var(--font); }
+
+/* Beispielprojekte */
+.web-raster3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.web-beispiel p { font: 400 15px/1.5 var(--font); color: var(--grey); margin: 0 0 12px; }
+.web-kette { display: flex; align-items: center; margin: 18px 0 6px; }
+.web-kette .web-k { width: 24px; height: 24px; font-size: 11px; }
+.web-kette i { flex: 1 1 4px; min-width: 3px; height: 1.5px; background: var(--ink); }
+.web-zahlen { font: 400 14px var(--font); color: var(--grey); margin: 8px 0 0; }
+.web-zahlen b { color: var(--ink); }
+.web-beispiele { display: grid; gap: 24px; }
+.web-beispiel.gross { padding: 32px; }
+.web-beispiel-kopf h2 { font-size: 32px; margin-bottom: 6px; }
+.web-beispiel.gross .web-spalten2 { grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 28px; }
+.web-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font: 400 15px/1.45 var(--font); }
+.web-stationen { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.web-stationen li { display: flex; align-items: center; gap: 12px; }
+.web-stationen li span { display: grid; font: 400 15px/1.3 var(--font); }
+.web-stationen small { font-size: 13px; color: var(--grey); }
+
+/* Aufruf am Ende */
+.web-cta { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+.web-cta p { font: 400 18px/1.55 var(--font); color: rgba(255, 255, 255, .78); max-width: 60ch; margin: 0; }
+
+/* Unterseiten */
+.web-seitenkopf { padding: 72px 0 44px; border-bottom: 1px solid var(--line); }
+.web-seitenkopf h1 { font: 700 56px/1.05 "Barlow Semi Condensed", var(--font); margin: 0 0 14px; }
+
+/* Anmelden, Registrieren */
+.web-formular { padding: 64px 24px 96px; display: grid; justify-items: center; background: #F4F5F6; }
+.web-form-karte { width: 100%; max-width: 440px; display: grid; gap: 2px; }
+.web-form-karte.breit { max-width: 640px; }
+.web-form-karte h1 { font: 700 36px/1.1 "Barlow Semi Condensed", var(--font); margin: 0 0 18px; }
+.web-form-karte .pf-feld input, .web-form-karte .pf-feld select { width: 100%; }
+.web-seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--row); margin: 0 0 18px; }
+.web-seg button { flex: 1; height: 38px; border: 0; border-radius: 8px; background: none; font: 600 14px var(--font); color: var(--grey); cursor: pointer; }
+.web-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+
+/* Fuß */
+.web-fuss { background: #F4F5F6; border-top: 1px solid var(--line); padding: 56px 0 32px; }
+.web-abschnitt.grau + .web-fuss, .web-formular + .web-fuss { background: var(--surface); }
+.web-fuss-raster { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+.web-fuss-raster > div { display: grid; align-content: start; justify-items: start; }
+.web-fuss-raster .web-link { padding: 5px 0; }
+.web-fuss-logo { height: 40px; width: auto; mix-blend-mode: multiply; }
+.web-fuss p { font: 400 15px/1.5 var(--font); color: var(--grey); max-width: 36ch; }
+.web-fuss .web-klein { margin: 40px 0 0; font: 400 13px var(--font); color: var(--grey); max-width: none; }
+.web-seitenkopf + .web-abschnitt { padding-top: 56px; }
+
+@media (max-width: 960px) {
+  .web-nav { display: none; }
+  .web-spalten2, .web-spalten2.mitte, .web-nutzen, .web-raster3, .web-beispiel.gross .web-spalten2, .web-fuss-raster { grid-template-columns: 1fr; gap: 24px; }
+  .web-cta { flex-direction: column; align-items: flex-start; }
+  .web-held-zahlen { gap: 28px; }
+  .web-innen { padding: 0 20px; }
+}
 </style>
 </head>
 <body>
@@ -5414,7 +5549,7 @@ html.ansicht-handy .pf-toast { display: none; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261206164750";
+  const BUILD = "20261206173340";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
@@ -5673,7 +5808,7 @@ html.ansicht-handy .pf-toast { display: none; }
   }
   const pfProjekt = () => state.plattform.projekte.find(p => p.id === pf.projekt) || null;
   const pfAuftrag = P => (P && P.auftrag ? state.auftraege.find(x => x.id === P.auftrag) : null);
-  function pfZeige(konto, seite, projekt) { pf.konto = konto; pf.seite = seite; if (projekt !== undefined) pf.projekt = projekt; render(); }
+  function pfZeige(konto, seite, projekt) { pf.konto = konto; pf.seite = seite; pf.angemeldet = pf.angemeldet || !istOeffentlich(seite); if (projekt !== undefined) pf.projekt = projekt; render(); }
 
   /* ---------- Zeichnen ---------- */
   const bild = (m, W, H) => (m ? standbildVon(m.id, W, H, "neutral") || m.draufsicht || "" : "");
@@ -5686,20 +5821,29 @@ html.ansicht-handy .pf-toast { display: none; }
     const ag = pf.konto === "AG";
     const reiter = (ag ? [["projekte", "Projekte"], ["netz", "Netzwerk"]] : [["anfragen", "Anfragen"], ["profil", "Profil"], ["netz", "Netzwerk"]])
       .map(([s, t]) => `<button type="button" data-act="pf-seite" data-s="${s}" aria-pressed="${pf.seite === s || (s === "projekte" && pf.seite === "projekt")}">${t}</button>`).join("");
-    const konto = ag ? AUFTRAGGEBER.name : WERK[pf.konto].name;
+    const konto = ag ? AUFTRAGGEBER.name : (WERK[pf.konto] || { name: "" }).name;
     let seite;
-    if (pf.seite === "vorbereiten") seite = seiteVorbereiten();
+    if (istOeffentlich(pf.seite) || !pf.angemeldet) seite = null;
+    else if (pf.seite === "vorbereiten") seite = seiteVorbereiten();
     else if (pf.seite === "netz") seite = seiteNetz();
     else if (pf.seite === "projekt" && ag && pfProjekt()) seite = seiteProjekt(pfProjekt());
     else if (ag) seite = seiteProjekte();
     else if (pf.seite === "profil") seite = seiteProfil(pf.konto);
     else seite = seiteAnfragen(pf.konto);
-    el.innerHTML = `<header class="pf-kopf"><img class="pf-logo" src="${LOGO}" alt="Prototype Carrier, Network production">
+    const html = seite === null ? webSeite() : `<header class="pf-kopf"><button class="pf-logo-knopf" type="button" data-act="web-seite" data-s="start" aria-label="Startseite"><img class="pf-logo" src="${LOGO}" alt="Prototype Carrier, Network production"></button>
         <nav class="pf-reiter" aria-label="Bereiche">${reiter}</nav>
-        <span class="pf-konto"><span class="pf-avatar" aria-hidden="true">${esc(konto.charAt(0))}</span>${esc(konto)}</span></header>
+        <span class="pf-konto"><span class="pf-avatar" aria-hidden="true">${esc(konto.charAt(0))}</span>${esc(konto)}</span>
+        <button class="pf-abmelden" type="button" data-act="web-abmelden">Abmelden</button></header>
       <main class="pf-inhalt">${seite}</main>`;
-    const neu = el.querySelector(".pf-inhalt");
-    if (neu) neu.scrollTop = y;
+    /* Nur neu zeichnen, wenn sich etwas geändert hat; das Video wird umgehängt statt neu geladen */
+    if (html !== el._html) {
+      const vid = el.querySelector("video.web-video"), gleich = el._seite === pf.seite;
+      el.innerHTML = html; el._html = html; el._seite = pf.seite;
+      const platz = el.querySelector(".web-video-platz");
+      if (platz) { platz.replaceWith(vid || webVideo()); const v = el.querySelector("video.web-video"); if (v && v.paused && v.autoplay) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+      const neu = el.querySelector(".pf-inhalt");
+      if (neu) neu.scrollTop = gleich ? y : 0;
+    }
     const P = pfProjekt();
     clearTimeout(pfUhr);
     if (P && P.status === "suche" && pf.seite === "projekt" && Date.now() - (P.sucheStart || 0) < SUCHE_MS + 200) pfUhr = setTimeout(renderPlattform, 160);
@@ -5871,6 +6015,7 @@ html.ansicht-handy .pf-toast { display: none; }
     const el = e.target.closest("[data-act]");
     if (!el || el.disabled) return;
     const act = el.dataset.act, P = pfProjekt();
+    if (act.indexOf("web-") === 0 && webKlick(act, el)) return;
     switch (act) {
       case "pf-seite": pf.seite = el.dataset.s; render(); break;
       case "pf-projekt": pf.seite = "projekt"; pf.projekt = el.dataset.id; render(); break;
@@ -5927,7 +6072,7 @@ html.ansicht-handy .pf-toast { display: none; }
     if (t.id === "pfDatei" && t.files && t.files.length) { const f = Array.from(t.files); t.value = ""; pfDateienLesen(f); return; }
     if (!t.closest || !t.closest("#plattform, #demo")) return;
     const P = pfProjekt();
-    if (t.dataset.pfk === "konto") { pf.konto = t.value; pf.seite = t.value === "AG" ? "projekte" : "anfragen"; render(); return; }
+    if (t.dataset.pfk === "konto") { pf.konto = t.value; pf.angemeldet = true; pf.seite = t.value === "AG" ? "projekte" : "anfragen"; sitzungSpeichern(); render(); return; }
     if (t.dataset.pfp && P && t.type === "checkbox") { P[t.dataset.pfp] = t.checked; return; }
     if (t.dataset.pft && t.dataset.pft !== "name" && P) {
       const x = P.teile.find(q => q.id === t.dataset.id);
@@ -5995,7 +6140,7 @@ html.ansicht-handy .pf-toast { display: none; }
   function neuAnfang() {
     state = seed();
     Object.keys(ui).forEach(k => delete ui[k]); Object.assign(ui, JSON.parse(UI0));
-    Object.assign(pf, { konto: "AG", seite: "netz", projekt: null, netzSuche: "" });
+    Object.assign(pf, { konto: "AG", seite: "start", angemeldet: false, projekt: null, netzSuche: "" });
   }
   function vorfuehrungStarten() {
     vorf = vorfLaden();
@@ -6049,6 +6194,7 @@ html.ansicht-handy .pf-toast { display: none; }
         zuletzt = m.json;
         state = JSON.parse(m.json);
         HOLT.clear();
+        netzErgaenzen();
         if (m.folie) {
           vf.aktiv = m.aktiv;
           document.body.classList.toggle("vorfuehrung", vf.aktiv);
@@ -6095,7 +6241,7 @@ html.ansicht-handy .pf-toast { display: none; }
     Object.assign(ui, { ebene, bauteil: o.bauteil || null, ansicht: null, zielSicht: o.z || 0, zeigeModell: o.modell || null, blatt: o.blatt || "zu", blattHoehe: o.hoehe || "peek",
       offeneAnmerkung: o.anm || null, kreismenue: null, modus: null, unterlagenVon: null, zEbene: "eigen" });
   }
-  function platt(konto, seite) { pf.konto = konto; pf.seite = seite; if (fP()) pf.projekt = fP().id; }
+  function platt(konto, seite) { if (konto) pf.konto = konto; pf.seite = seite; pf.angemeldet = !istOeffentlich(seite); if (fP()) pf.projekt = fP().id; }
   function projektAnlegen() {
     if (fP()) return fP();
     const P = { id: "P1", titel: vorf.titel || vorf.ende.name, stueckzahl: vorf.stueckzahl || 1, status: "entwurf", ende: vorf.ende, teile: [], gruppen: [], pruefen: true, verpacken: true, adresse: "", varianten: [], wahl: null, auftrag: null };
@@ -6167,6 +6313,7 @@ html.ansicht-handy .pf-toast { display: none; }
 
   /* Die Folien, in der Reihenfolge des Ablaufs */
   const FOLIEN = [
+    /* 0 Startseite der Website */ () => { platt("AG", "start"); handy("AG"); },
     /* 1 Netzwerk */ () => { platt("AG", "netz"); handy("AG"); },
     /* 2 Neues Projekt mit dem Endmodell */ () => { projektAnlegen(); if (fP().status !== "gesendet") fP().status = "entwurf"; platt("AG", "projekt"); handy("AG"); },
     /* 3 Bestandteile */ () => { projektAnlegen(); if (fP().status !== "gesendet") fP().status = "bestandteile"; platt("AG", "projekt"); handy("AG"); },
@@ -6231,6 +6378,309 @@ html.ansicht-handy .pf-toast { display: none; }
       platt("AG", "projekt"); handy("AG");
     }
   ];
+
+  /* =====================================================================
+     Öffentliche Website von Network Production: Start mit Video, Ablauf, Für Betriebe,
+     Beispielprojekte, Netzwerk, Anmelden und Registrieren. Nach der Anmeldung die Plattform.
+     ===================================================================== */
+  const OEFFENTLICH = ["start", "ablauf", "fuerbetriebe", "beispiele", "netz-web", "anmelden", "registrieren"];
+  const SKEY = "traeger-entwurf-4-sitzung";
+  const istOeffentlich = s => OEFFENTLICH.includes(s);
+
+  /* Anmeldung je Browser merken */
+  (function sitzungLaden() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SKEY));
+      if (s && s.angemeldet && (s.konto === "AG" || WERK[s.konto] || (state.plattform.betriebe || {})[s.konto])) {
+        Object.assign(pf, { konto: s.konto, angemeldet: true, seite: s.konto === "AG" ? "projekte" : "anfragen" });
+        return;
+      }
+    } catch (e) { /* ohne Speicher */ }
+    Object.assign(pf, { angemeldet: false, seite: "start" });
+  })();
+  function sitzungSpeichern() { try { localStorage.setItem(SKEY, JSON.stringify({ konto: pf.konto, angemeldet: !!pf.angemeldet })); } catch (e) { /* ohne Speicher */ } }
+  if (!pf.anm) pf.anm = { art: "AG", betrieb: "W1" };
+  if (!pf.reg) pf.reg = { art: "W", name: "", adresse: "", verfahren: [], stoffe: [] };
+
+  /* Registrierte Betriebe und der Name des Auftraggebers liegen im Zustand und kommen so in beide Tabs */
+  function netzErgaenzen() {
+    const B = (state.plattform && state.plattform.betriebe) || {};
+    Object.keys(B).forEach(id => {
+      if (WERK[id]) return;
+      WERK[id] = Object.assign({ hg: 0, preis: 1 }, B[id]);
+      ROLLEN.splice(ROLLEN.length - 1, 0, { id, label: B[id].name, sub: B[id].verfahren });
+    });
+    if (state.plattform && state.plattform.agName) { AUFTRAGGEBER.name = state.plattform.agName; ROLLEN[0].sub = AUFTRAGGEBER.name; }
+  }
+  netzErgaenzen();
+
+  const ALLE_VERFAHREN = [...new Set(Object.keys(ARBEIT).reduce((x, k) => x.concat(ARBEIT[k].wege.map(w => w.v)), []))];
+  const artVon = v => Object.keys(ARBEIT).find(k => ARBEIT[k].wege.some(w => w.v === v));
+
+  /* ---------- Beispielprojekte: Die Ketten rechnet derselbe Algorithmus wie bei einem echten Projekt ---------- */
+  const BEISPIELE = [
+    { titel: "Tischleuchte", text: "Schirm aus Stahlblech, Fuß aus Eiche, Fassung als Zukaufteil.", fuegen: "montage", teile: [
+      { id: "a", name: "Schirm", werkstoff: "Stahl", art: "trennen", zust: ["umformen", "beschichten"] },
+      { id: "b", name: "Fuß", werkstoff: "Holz", art: "holz", zust: ["beschichten"] },
+      { id: "c", name: "Fassung", werkstoff: "Kunststoff", art: "kaufteil", zust: ["elektro"] }] },
+    { titel: "Gehäuse für ein Messgerät", text: "Gefräste Schale aus Aluminium, Deckel aus Kunststoff, Platine als Zukaufteil.", fuegen: "montage", teile: [
+      { id: "a", name: "Schale", werkstoff: "Aluminium", art: "spanen", zust: ["entgraten", "beschichten"] },
+      { id: "b", name: "Deckel", werkstoff: "Kunststoff", art: "spanen", zust: [] },
+      { id: "c", name: "Platine", werkstoff: "Kunststoff", art: "kaufteil", zust: ["elektro"] }] },
+    { titel: "Wandhalter für Fahrräder", text: "Arm und Platte aus Stahlblech, verschweißt und pulverbeschichtet.", teile: [
+      { id: "a", name: "Arm", werkstoff: "Stahl", art: "trennen", zust: ["umformen"] },
+      { id: "b", name: "Platte", werkstoff: "Stahl", art: "trennen", zust: [] }],
+      gruppen: [{ id: "g", name: "Halter", art: "schweissen", teile: ["a", "b"], zust: ["beschichten"] }] },
+    { titel: "Hocker", text: "Sitz aus Eiche auf einem gebogenen Gestell aus Stahl.", fuegen: "montage", teile: [
+      { id: "a", name: "Sitz", werkstoff: "Holz", art: "holz", zust: ["beschichten"] },
+      { id: "b", name: "Gestell", werkstoff: "Stahl", art: "trennen", zust: ["umformen", "beschichten"] }] }
+  ];
+  const beispielKette = B => {
+    const P = { titel: B.titel, stueckzahl: 1, pruefen: true, verpacken: true, fuegen: B.fuegen, ende: null,
+      teile: B.teile.map(t => Object.assign({}, t, { m: null, zust: t.zust.map(art => ({ art, m: null })) })),
+      gruppen: (B.gruppen || []).map(g => Object.assign({}, g, { m: null, zust: g.zust.map(art => ({ art, m: null })) })) };
+    return ketteBauen(P, VARIANTEN[0]);
+  };
+  const gangText = t => [ENTSTEHT[t.art]].concat(t.zust.map(a => ZUSTAND[a])).join(" → ");
+
+  /* ---------- Bausteine ---------- */
+  const wBtn = (act, text, cls = "", extra = "") => `<button class="web-btn ${cls}" type="button" data-act="${act}" ${extra}>${text}</button>`;
+  const zuSeite = (s, text, cls = "") => `<button class="web-link ${cls}" type="button" data-act="web-seite" data-s="${s}" ${pf.seite === s ? 'aria-current="page"' : ""}>${text}</button>`;
+  function webKopf() {
+    return `<header class="web-kopf"><div class="web-innen web-kopf-innen">
+      <button class="web-logo" type="button" data-act="web-seite" data-s="start" aria-label="Startseite"><img src="${LOGO}" alt="Prototype Carrier, Network production"></button>
+      <nav class="web-nav" aria-label="Website">${zuSeite("ablauf", "So funktioniert es")}${zuSeite("fuerbetriebe", "Für Betriebe")}${zuSeite("beispiele", "Beispielprojekte")}${zuSeite("netz-web", "Netzwerk")}</nav>
+      <div class="web-konto">${pf.angemeldet ? wBtn("web-plattform", "Zur Plattform", "pri") : zuSeite("anmelden", "Anmelden") + `<button class="web-btn pri" type="button" data-act="web-seite" data-s="registrieren">Registrieren</button>`}</div>
+    </div></header>`;
+  }
+  function webFuss() {
+    return `<footer class="web-fuss"><div class="web-innen">
+      <div class="web-fuss-raster">
+        <div><img class="web-fuss-logo" src="${LOGO}" alt="Prototype Carrier, Network production"><p>Netzwerkfertigung für Prototypen und kleine Serien.</p></div>
+        <div><h4>Plattform</h4>${zuSeite("ablauf", "So funktioniert es")}${zuSeite("beispiele", "Beispielprojekte")}${zuSeite("netz-web", "Netzwerk")}</div>
+        <div><h4>Konto</h4>${zuSeite("anmelden", "Anmelden")}${zuSeite("registrieren", "Registrieren")}${zuSeite("fuerbetriebe", "Für Betriebe")}</div>
+      </div>
+      <p class="web-klein">Network Production, Prototyp. Videos: Mixkit (Mixkit-Lizenz) und NASA Scientific Visualization Studio (gemeinfrei).</p>
+    </div></footer>`;
+  }
+  const netzZahlen = () => ({ betriebe: Object.keys(WERK).length, verfahren: new Set(Object.keys(WERK).reduce((x, w) => x.concat(WERK[w].kompetenzen || []), [])).size, stoffe: WERKSTOFFE.length });
+  const SCHRITTE_WEB = [
+    ["Endmodell hochladen", "Das fertige Produkt als STL oder OBJ, dazu Bezeichnung und Stückzahl."],
+    ["Werkstoffe angeben", "Für jeden Werkstoff, wie das Teil entsteht und welche Bearbeitungen folgen. Zur Auswahl steht nur, was ein Betrieb im Netzwerk für diesen Werkstoff anbietet."],
+    ["Kette wählen", "Die Plattform schlägt Ketten vor, zum Beispiel mit kurzen Wegen oder mit möglichst wenigen Stationen. Jede zeigt Arbeitstage, Preis je Stück und Transporte."],
+    ["Betriebe sagen zu", "Jeder Betrieb prüft seine Schritte am 3D-Modell, stellt Rückfragen oder sagt ab. Bei einer Absage fragt die Plattform den nächsten passenden Betrieb an."],
+    ["Der Träger läuft durch die Kette", "Ein Träger wird an den Auftrag gekoppelt und geht von Station zu Station. In der App sieht jede Station, was im Träger liegt und was die Station davor gemeldet hat."]
+  ];
+  const kreis = (n, cls = "") => `<span class="web-k ${cls}">${n}</span>`;
+  /* Zeichnung des Trägers: Fächer mit Bauteilen, Code an der Seite, eine Anmerkung */
+  const TRAEGER_SVG = `<svg class="web-traeger" viewBox="0 0 440 330" role="img" aria-label="Träger von oben mit drei Fächern">
+    <rect x="10" y="10" width="400" height="300" rx="18" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <rect x="22" y="22" width="376" height="276" rx="10" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+    <line x1="168" y1="30" x2="168" y2="290" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" opacity=".6"/>
+    <line x1="292" y1="30" x2="292" y2="290" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" opacity=".6"/>
+    <path d="M50 70h86v150h-30V100H50z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="196" y="80" width="70" height="140" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="345" cy="150" r="32" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="345" cy="150" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="121" cy="160" r="9" fill="var(--accent)"/><circle cx="121" cy="160" r="14" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="93" y="270" font-size="13" text-anchor="middle" fill="currentColor">Arm</text><text x="231" y="270" font-size="13" text-anchor="middle" fill="currentColor">Platte</text><text x="345" y="270" font-size="13" text-anchor="middle" fill="currentColor">Deckel</text>
+    <g transform="translate(414 128)"><rect width="24" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M5 6h6v6H5zM13 6h6v6h-6zM5 16h6v6H5zM15 18h4v4h-4zM5 28h6v6H5zM13 26h6v10h-6z" fill="currentColor"/></g>
+  </svg>`;
+  function beispielKarte(B, gross) {
+    const K = beispielKette(B), stoffe = [...new Set(B.teile.filter(t => t.art !== "kaufteil").map(t => t.werkstoff))];
+    const kette = `<div class="web-kette" aria-hidden="true">${["A"].concat(K.stationen.map((s, i) => i + 1), ["A"]).map(n => kreis(n)).join("<i></i>")}</div>`;
+    const zahl = `<p class="web-zahlen"><b>${K.tage}</b> Arbeitstage · <b>${K.stationen.length}</b> Stationen · <b>${K.km}</b> km</p>`;
+    if (!gross) return `<article class="web-karte web-beispiel"><h3>${esc(B.titel)}</h3><p>${esc(B.text)}</p>
+      <div class="pf-chips">${stoffe.map(s => `<span class="pf-chip">${s}</span>`).join("")}</div>${kette}${zahl}</article>`;
+    return `<article class="web-karte web-beispiel gross"><div class="web-beispiel-kopf"><h2>${esc(B.titel)}</h2><p>${esc(B.text)}</p>${zahl}</div>
+      <div class="web-spalten2"><div><h4>Werkstoffe und Bearbeitung</h4><ul class="web-liste">${B.teile.map(t => `<li><b>${esc(t.name)}</b>, ${t.werkstoff}: ${gangText(t)}</li>`).join("")}
+          ${(B.gruppen || []).map(g => `<li><b>${esc(g.name)}</b>: ${FUEGEN[g.art]}${g.zust.length ? " → " + g.zust.map(a => ZUSTAND[a]).join(" → ") : ""}</li>`).join("")}
+          ${B.fuegen ? `<li><b>Zusammenbau</b>: ${FUEGEN[B.fuegen]}</li>` : ""}</ul></div>
+        <div><h4>Berechnete Kette</h4><ol class="web-stationen">${K.stationen.map((s, i) => `<li>${kreis(i + 1)}<span><b>${esc(s.verfahren)}</b><small>${esc(WERK[s.w].name)}</small></span></li>`).join("")}</ol></div></div></article>`;
+  }
+
+  /* ---------- Seiten ---------- */
+  function seiteStart() {
+    const z = netzZahlen();
+    return `<section class="web-held"><div class="web-video-platz"></div><div class="web-held-schleier"></div>
+      <div class="web-innen web-held-inhalt"><p class="web-kicker">Network Production</p>
+        <h1>Ihr Prototyp entsteht in Betrieben in Ihrer Nähe</h1>
+        <p class="web-lead">Sie laden das Endmodell hoch und geben an, aus welchen Werkstoffen es besteht und was mit ihnen passieren soll. Die Plattform stellt daraus eine Kette aus Betrieben zusammen, die genau diese Arbeitsschritte anbieten. Ein Träger bringt die Teile von Station zu Station.</p>
+        <div class="web-knoepfe">${wBtn("web-projekt", "Projekt anlegen", "akzent gross")}<button class="web-btn hell gross" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button></div>
+        <dl class="web-held-zahlen"><div><dt>Betriebe</dt><dd>${z.betriebe}</dd></div><div><dt>Verfahren</dt><dd>${z.verfahren}</dd></div><div><dt>Werkstoffe</dt><dd>${z.stoffe}</dd></div></dl>
+      </div></section>
+      <section class="web-abschnitt"><div class="web-innen web-spalten2 oben">
+        <div><h2>Warum es diese Plattform gibt</h2></div>
+        <div class="web-text"><p>Ein Prototyp besteht selten aus einem einzigen Werkstoff. Der Schirm einer Leuchte wird aus Stahlblech gelasert, gekantet und beschichtet, der Fuß aus Holz gefräst, die Fassung verdrahtet. Kaum ein Betrieb kann das alles. Wer ein solches Teil bauen lassen will, telefoniert heute mehrere Betriebe ab, verschickt Zeichnungen per Mail und hört von Problemen oft erst, wenn das Teil schon beim nächsten Betrieb liegt.</p>
+          <p>Zugleich haben viele kleine Betriebe freie Kapazität und Fähigkeiten, von denen außerhalb ihres Kundenkreises niemand weiß. Die Plattform kennt die Verfahren und Werkstoffe jedes Betriebs im Netzwerk und rechnet aus, welche Betriebe ein Projekt gemeinsam fertigen können.</p></div>
+      </div>
+      <div class="web-innen web-spalten2 web-nutzen">
+        <div class="web-karte"><h3>Für Auftraggeber</h3><ul class="web-haken">
+          <li>Ein Projekt für das ganze Produkt statt vieler Einzelaufträge</li>
+          <li>Mehrere Ketten zur Wahl, mit Arbeitstagen, Preis je Stück und Transportwegen</li>
+          <li>Rückfragen kommen am 3D-Modell an, an der Stelle, um die es geht</li>
+          <li>Was im ersten Durchlauf auffällt, fließt in die Unterlagen für die Serie</li></ul></div>
+        <div class="web-karte"><h3>Für Betriebe</h3><ul class="web-haken">
+          <li>Anfragen für Arbeitsschritte, die zu Ihren Verfahren und Werkstoffen passen</li>
+          <li>Unterlagen und 3D-Stände schon vor der Zusage</li>
+          <li>Sie können absagen; die Plattform fragt dann den nächsten passenden Betrieb an</li>
+          <li>Der Träger kommt mit allen Teilen und den Hinweisen der Station davor</li></ul></div>
+      </div></section>
+      <section class="web-abschnitt grau"><div class="web-innen">
+        <div class="web-titel"><h2>So funktioniert es</h2>${zuSeite("ablauf", "Ablauf im Detail&nbsp;→", "pfeil")}</div>
+        <ol class="web-schritte">${SCHRITTE_WEB.map(([t, x], i) => `<li>${kreis(i + 1, "gross")}<h3>${t}</h3><p>${x}</p></li>`).join("")}</ol>
+      </div></section>
+      <section class="web-abschnitt"><div class="web-innen web-spalten2 mitte">
+        <div class="web-bildfeld">${TRAEGER_SVG}</div>
+        <div class="web-text"><h2>Der Träger</h2><p>Der Träger ist eine Kiste von 400 × 300 mm mit einem Code an der Seite. Wer ihn scannt, öffnet den Auftrag in der App. Dort liegt der digitale Zwilling des Trägers: jedes Bauteil in seinem Fach, im echten Maßstab und in dem Stand, in dem es gerade ist.</p>
+          <p>Anmerkungen haften an der Stelle des Bauteils, um die es geht, und reisen mit zur nächsten Station.</p>
+          <div class="web-knoepfe">${wBtn("web-handy", "App ansehen")}</div></div>
+      </div></section>
+      <section class="web-abschnitt grau"><div class="web-innen">
+        <div class="web-titel"><h2>Beispielprojekte</h2>${zuSeite("beispiele", "Alle Beispielprojekte&nbsp;→", "pfeil")}</div>
+        <div class="web-raster3">${BEISPIELE.slice(0, 3).map(B => beispielKarte(B, false)).join("")}</div>
+      </div></section>
+      <section class="web-abschnitt dunkel"><div class="web-innen web-cta">
+        <div><h2>Ihr Betrieb im Netzwerk</h2><p>Tragen Sie ein, welche Verfahren Sie anbieten und welche Werkstoffe Sie verarbeiten. Anfragen bekommen Sie dann für die Arbeitsschritte, die dazu passen.</p></div>
+        <button class="web-btn akzent gross" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button>
+      </div></section>`;
+  }
+  const seitenKopf = (titel, lead) => `<section class="web-seitenkopf"><div class="web-innen"><h1>${titel}</h1>${lead ? `<p class="web-lead">${lead}</p>` : ""}</div></section>`;
+  function seiteAblauf() {
+    const lang = [
+      ["Endmodell hochladen", "Sie legen ein Projekt an, laden das fertige Produkt als STL oder OBJ hoch und tragen Bezeichnung und Stückzahl ein."],
+      ["Werkstoffe angeben", "Für jeden Werkstoff wählen Sie, wie das Teil entsteht, etwa durch Trennen, Fräsen oder Gießen, und welche Bearbeitungen folgen. Die Auswahl zeigt nur, was ein Betrieb im Netzwerk für diesen Werkstoff kann. Bei mehreren Werkstoffen legen Sie fest, wie sie zusammengebaut werden. Qualitätskontrolle und Versand an Ihre Lieferadresse nehmen Sie bei Bedarf dazu."],
+      ["Kette wählen", "Aus Werkstoffen und Bearbeitungen rechnet die Plattform aus, welche Betriebe infrage kommen. Sie schlägt bis zu drei Ketten vor: eine mit kurzen Wegen, eine mit günstigen Betrieben und eine mit möglichst wenigen Stationen. Jede zeigt Arbeitstage, Preis je Stück und Transporte. Sie wählen eine aus und können jedem Betrieb eine Notiz mitgeben."],
+      ["Betriebe sagen zu", "Jeder Betrieb bekommt seine Schritte mit den 3D-Ständen, an denen er arbeitet. Er kann am Modell eine Rückfrage stellen, zusagen oder absagen. Sagt ein Betrieb ab, fragt die Plattform für denselben Schritt den nächsten Betrieb an, der Verfahren und Werkstoff kann."],
+      ["Der Träger läuft durch die Kette", "Wenn alle zugesagt haben, koppeln Sie einen Träger an den Auftrag und schicken ihn los. Jede Station nimmt ihn an, sieht im Zwilling, was angekommen ist, arbeitet ihren Schritt ab und gibt ihn weiter. Auf der Plattform sehen Sie jederzeit, wo der Träger gerade ist."]
+    ];
+    return seitenKopf("So funktioniert es", "Vom Endmodell bis zur Serie.") + `
+      <section class="web-abschnitt"><div class="web-innen"><ol class="web-schritte lang">${lang.map(([t, x], i) => `<li>${kreis(i + 1, "gross")}<div><h3>${t}</h3><p>${x}</p></div></li>`).join("")}</ol></div></section>
+      <section class="web-abschnitt grau"><div class="web-innen web-spalten2 oben">
+        <div><h2>Meldungen in vier Stufen</h2><p class="web-text">Was einer Station auffällt, meldet sie direkt am Bauteil. Jede Meldung bekommt eine Stufe, damit klar ist, wie dringend sie ist.</p></div>
+        <ul class="web-stufen">${ART_LISTE.map(k => `<li><b>${ARTEN[k].name}</b><span>${ARTEN[k].kurz}</span></li>`).join("")}</ul>
+      </div></section>
+      <section class="web-abschnitt"><div class="web-innen web-spalten2 oben">
+        <div><h2>Erstdurchlauf und Serie</h2></div>
+        <div class="web-text"><p>Der erste Durchlauf ist der Prototyp. Kommt der Träger zurück, gehen Sie alle Meldungen durch und entscheiden, was in die Unterlagen übernommen wird. Die geänderten Unterlagen gehen an die Betriebe, und der Auftrag läuft von da an als Serie.</p>
+          <div class="web-knoepfe">${wBtn("web-projekt", "Projekt anlegen", "pri")}</div></div>
+      </div></section>`;
+  }
+  function seiteFuerBetriebe() {
+    const ablauf = [
+      ["Anfrage prüfen", "Sie sehen Ihre Schritte, die 3D-Stände bei Ankunft und nach Ihrer Arbeit und die Notiz des Auftraggebers."],
+      ["Zusagen, nachfragen oder absagen", "Eine Rückfrage setzen Sie direkt an die Stelle am Modell. Wenn Sie absagen, übernimmt ein anderer Betrieb den Schritt."],
+      ["Träger annehmen", "Beim Scannen sehen Sie, was im Träger liegt und welche Hinweise die Station davor mitgeschickt hat."],
+      ["Schritt abschließen", "Sie melden Ihren Schritt fertig, und der Transport zur nächsten Station wird angefragt."]
+    ];
+    return seitenKopf("Für Betriebe", "Network Production bringt Ihnen Aufträge für die Arbeitsschritte, die Sie anbieten. Die Abstimmung mit den anderen Stationen läuft über den Träger und die App.") + `
+      <section class="web-abschnitt"><div class="web-innen web-spalten2 oben">
+        <div><h2>Was Sie angeben</h2></div>
+        <div class="web-text"><p>Name und Adresse Ihres Betriebs, die Verfahren, die Sie anbieten, und die Werkstoffe, die Sie verarbeiten. Danach richtet sich, für welche Schritte die Plattform Sie anfragt. Die Entfernung zu den anderen Stationen fließt in die Kettenvorschläge ein.</p>
+          <div class="web-knoepfe"><button class="web-btn pri" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button></div></div>
+      </div></section>
+      <section class="web-abschnitt grau"><div class="web-innen"><h2>So läuft ein Auftrag für Sie</h2>
+        <ol class="web-schritte">${ablauf.map(([t, x], i) => `<li>${kreis(i + 1, "gross")}<h3>${t}</h3><p>${x}</p></li>`).join("")}</ol></div></section>`;
+  }
+  function seiteBeispiele() {
+    return seitenKopf("Beispielprojekte", "Vier Produkte und die Ketten, die die Plattform dafür aus dem aktuellen Netzwerk berechnet.") +
+      `<section class="web-abschnitt"><div class="web-innen web-beispiele">${BEISPIELE.map(B => beispielKarte(B, true)).join("")}</div></section>`;
+  }
+  function seiteNetzWeb() {
+    return `<section class="web-abschnitt kurz"><div class="web-innen">${seiteNetz()}</div></section>`;
+  }
+  const seg = (act, wert, liste) => `<div class="web-seg" role="group">${liste.map(([k, t]) => `<button type="button" data-act="${act}" data-k="${k}" aria-pressed="${wert === k}">${t}</button>`).join("")}</div>`;
+  const wFeld = (label, inner) => `<label class="pf-feld"><span>${label}</span>${inner}</label>`;
+  function seiteAnmelden() {
+    const a = pf.anm;
+    const betriebe = Object.keys(WERK).map(w => `<option value="${w}" ${a.betrieb === w ? "selected" : ""}>${esc(WERK[w].name)}</option>`).join("");
+    return `<section class="web-formular"><div class="web-karte web-form-karte"><h1>Anmelden</h1>
+      ${seg("web-anm-art", a.art, [["AG", "Auftraggeber"], ["W", "Betrieb"]])}
+      ${a.art === "W" ? wFeld("Betrieb", `<select data-pfa="betrieb">${betriebe}</select>`) : ""}
+      ${wFeld("E-Mail", `<input type="email" autocomplete="off">`)}${wFeld("Passwort", `<input type="password" autocomplete="off">`)}
+      ${wBtn("web-anmelden", "Anmelden", "pri block")}
+      ${zuSeite("registrieren", "Registrieren", "mitte")}</div></section>`;
+  }
+  function seiteRegistrieren() {
+    const r = pf.reg;
+    const chips = (act, liste, gewaehlt) => `<div class="pf-chips">${liste.map(x => `<button class="pf-chip waehlbar" type="button" data-act="${act}" data-k="${esc(x)}" aria-pressed="${gewaehlt.includes(x)}">${esc(x)}</button>`).join("")}</div>`;
+    const betrieb = r.art === "W";
+    return `<section class="web-formular"><div class="web-karte web-form-karte breit"><h1>Registrieren</h1>
+      ${seg("web-reg-art", r.art, [["AG", "Auftraggeber"], ["W", "Betrieb"]])}
+      ${wFeld(betrieb ? "Name des Betriebs" : "Unternehmen oder Abteilung", `<input data-pfr="name" value="${esc(r.name)}" autocomplete="off">`)}
+      ${betrieb ? wFeld("Adresse", `<input data-pfr="adresse" value="${esc(r.adresse)}" autocomplete="off">`) : ""}
+      ${betrieb ? `<div class="pf-feld"><span>Verfahren</span>${chips("web-reg-v", ALLE_VERFAHREN, r.verfahren)}</div><div class="pf-feld"><span>Werkstoffe</span>${chips("web-reg-s", WERKSTOFFE, r.stoffe)}</div>` : ""}
+      ${wFeld("E-Mail", `<input type="email" autocomplete="off">`)}${wFeld("Passwort", `<input type="password" autocomplete="off">`)}
+      ${wBtn("web-registrieren", "Registrieren", "pri block")}
+      ${zuSeite("anmelden", "Anmelden", "mitte")}</div></section>`;
+  }
+  function webSeite() {
+    const S = { start: seiteStart, ablauf: seiteAblauf, fuerbetriebe: seiteFuerBetriebe, beispiele: seiteBeispiele, "netz-web": seiteNetzWeb, anmelden: seiteAnmelden, registrieren: seiteRegistrieren };
+    return webKopf() + `<main class="pf-inhalt web">${(S[pf.seite] || seiteStart)()}${webFuss()}</main>`;
+  }
+  /* Das Video bleibt dasselbe Element, auch wenn die Seite neu gezeichnet wird; so läuft es ohne Sprung weiter */
+  function webVideo() {
+    const v = document.createElement("video");
+    v.className = "web-video"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+    v.poster = "medien/poster.jpg"; v.src = "medien/loop.mp4";
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    return v;
+  }
+
+  /* ---------- Klicks der Website ---------- */
+  function anmeldenAls(konto) {
+    pf.konto = konto; pf.angemeldet = true; pf.seite = konto === "AG" ? "projekte" : "anfragen";
+    sitzungSpeichern(); render();
+  }
+  function webKlick(act, el) {
+    switch (act) {
+      case "web-seite": pf.seite = el.dataset.s; render(); return true;
+      case "web-plattform": pf.seite = pf.konto === "AG" ? "projekte" : "anfragen"; render(); return true;
+      case "web-projekt":
+        if (pf.angemeldet && pf.konto === "AG") { pf.seite = "projekte"; render(); $("#plattform [data-act='pf-neu']") && $("#plattform [data-act='pf-neu']").click(); }
+        else { pf.anm.art = "AG"; pf.seite = "anmelden"; render(); }
+        return true;
+      case "web-registrieren-betrieb": pf.reg.art = "W"; pf.seite = "registrieren"; render(); return true;
+      case "web-handy": window.open("handy.html", "np-handy"); return true;
+      case "web-anm-art": pf.anm.art = el.dataset.k; render(); return true;
+      case "web-anmelden": anmeldenAls(pf.anm.art === "AG" ? "AG" : (WERK[pf.anm.betrieb] ? pf.anm.betrieb : "W1")); return true;
+      case "web-abmelden": pf.angemeldet = false; pf.seite = "start"; sitzungSpeichern(); render(); return true;
+      case "web-reg-art": pf.reg.art = el.dataset.k; render(); return true;
+      case "web-reg-v": case "web-reg-s": {
+        const L = act === "web-reg-v" ? pf.reg.verfahren : pf.reg.stoffe, k = el.dataset.k, i = L.indexOf(k);
+        if (i >= 0) L.splice(i, 1); else L.push(k);
+        render(); return true;
+      }
+      case "web-registrieren": {
+        const r = pf.reg, name = r.name.trim();
+        if (!name) { toast("Name fehlt"); const f = $('#plattform [data-pfr="name"]'); if (f) f.focus(); return true; }
+        if (r.art === "AG") { state.plattform.agName = name; netzErgaenzen(); anmeldenAls("AG"); return true; }
+        if (!r.verfahren.length) { toast("Mindestens ein Verfahren wählen"); return true; }
+        let n = 1; while (WERK["WN" + n]) n++;
+        const id = "WN" + n, km = 5 + Array.from(r.adresse || name).reduce((x, c) => x + c.charCodeAt(0), 0) % 36;
+        const art = artVon(r.verfahren[0]);
+        const B = { name, verfahren: art ? ARBEIT[art].name : r.verfahren[0], kompetenzen: r.verfahren.slice(), km, adresse: r.adresse.trim() || "Ohne Adresse" };
+        if (r.stoffe.length) B.werkstoffe = r.stoffe.slice();
+        state.plattform.betriebe = state.plattform.betriebe || {};
+        state.plattform.betriebe[id] = B;
+        netzErgaenzen();
+        pf.reg = { art: "W", name: "", adresse: "", verfahren: [], stoffe: [] };
+        pf.konto = id; pf.angemeldet = true; pf.seite = "profil"; sitzungSpeichern(); render();
+        toast(`${name} ist im Netzwerk`);
+        return true;
+      }
+    }
+    return false;
+  }
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.pfr && t.closest("#plattform")) pf.reg[t.dataset.pfr] = t.value;
+  });
+  document.addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.pfa === "betrieb" && t.closest("#plattform")) pf.anm.betrieb = t.value;
+  });
 
   orangeFilterAnlegen();
   render();
