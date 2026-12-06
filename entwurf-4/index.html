@@ -880,8 +880,13 @@ body { background: var(--surface); }
   .stage { padding: 20px 32px 64px; }
   .phone, .plattform { height: min(844px, calc(100vh - 84px)); }
 }
-@media (max-width: 720px) { .steuerung-knopf, .plattform, .folien { display: none !important; } }
-@media (max-width: 1100px) and (min-width: 721px) { .plattform { display: none; } }
+/* Zwei Tabs: Website zeigt nur die Plattform, Handy nur die App */
+html.ansicht-website .phone, html.ansicht-handy .plattform { display: none !important; }
+@media (max-width: 720px) { html.ansicht-handy .steuerung-knopf, html.ansicht-handy .folien { display: none !important; } }
+html.ansicht-website .stage { display: block; padding: 0; min-height: 0; }
+html.ansicht-website .plattform { width: 100%; max-width: none; min-width: 0; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+html.ansicht-website .pf-kopf { padding: 14px max(24px, calc((100% - 1180px) / 2)); }
+html.ansicht-website .pf-inhalt { padding: 28px max(24px, calc((100% - 1180px) / 2)) 96px; }
 .plattform { flex: 1 1 auto; max-width: 1180px; min-width: 620px; height: min(844px, calc(100vh - 84px)); min-height: 660px; display: flex; flex-direction: column;
   border: 1.6px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--surface); color: var(--ink); }
 .pf-kopf { display: flex; align-items: center; gap: 24px; padding: 14px 24px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
@@ -889,8 +894,14 @@ body { background: var(--surface); }
 .pf-reiter { display: flex; gap: 4px; margin-left: 8px; }
 .pf-reiter button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; font: 600 15px/1 var(--font); color: var(--grey); }
 .pf-reiter button[aria-pressed="true"] { background: var(--row); color: var(--ink); }
-.pf-konto { margin-left: auto; }
-.pf-konto select { height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 500 14px var(--font); background: var(--surface); color: var(--ink); max-width: 230px; }
+.pf-konto { margin-left: auto; display: flex; align-items: center; gap: 10px; font: 500 15px var(--font); color: var(--ink); }
+.pf-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--row); display: grid; place-items: center; font: 700 14px/1 var(--font); }
+.dsel { width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); font: 600 15px var(--font); color: var(--ink); }
+a.dbtn { text-decoration: none; }
+.pf-toast { position: fixed; left: 50%; bottom: 64px; transform: translate(-50%, 12px); z-index: 270; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--surface);
+  font: 500 15px var(--font); opacity: 0; pointer-events: none; transition: opacity 200ms, transform 200ms; }
+.pf-toast.zeigen { opacity: 1; transform: translate(-50%, 0); }
+html.ansicht-handy .pf-toast { display: none; }
 .pf-inhalt { flex: 1 1 auto; overflow-y: auto; padding: 24px 28px 64px; }
 .pf-titelzeile { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
 .pf-titelzeile h1 { font: 700 30px/1.1 "Barlow Semi Condensed", var(--font); margin: 0; }
@@ -1019,6 +1030,7 @@ body { background: var(--surface); }
 <input id="scanFoto" type="file" accept="image/*" hidden>
 <input id="pfDatei" type="file" accept=".stl,.obj" multiple hidden>
 <nav class="folien" id="folien" hidden aria-label="Folien"></nav>
+<div class="pf-toast" id="pfToast" role="status" aria-live="polite"></div>
 <script>
 /* QR-Code lesen, ohne Bibliothek. Ablauf nach ISO/IEC 18004:
    Schwellwert, Suchmuster, Ausrichtungsmuster, Perspektive, Format, Maske, Blöcke, Reed-Solomon, Daten.
@@ -1475,6 +1487,9 @@ body { background: var(--surface); }
      ===================================================================== */
   const KEY = "traeger-entwurf-4";
   const VERSION = 4;
+  /* Zwei Tabs: Website (Plattform) und Handy (Träger-App), über den Browser gekoppelt */
+  const ANSICHT = /handy(\.html)?$/.test(location.pathname) || /[?&]handy\b/.test(location.search) ? "handy" : "website";
+  document.documentElement.classList.add("ansicht-" + ANSICHT);
 
   /* Vier Stufen einer Meldung, in der Reihenfolge ihrer Dringlichkeit */
   const ARTEN = {
@@ -1599,6 +1614,7 @@ body { background: var(--surface); }
         return v;
       }));
     } catch (e) { /* ohne Speicher weiter */ }
+    syncSenden();
   }
   let state = laden();
   const ui = {
@@ -3541,15 +3557,12 @@ body { background: var(--surface); }
     if (!a && ui.ebene !== "alle") ui.ebene = "alle";
     if (a && ui.ansicht != null && ui.ansicht >= jetzt(a)) ui.ansicht = null;
     document.body.dataset.sicht = state.ich === "AG" ? "ag" : state.ich === "LOG" ? "log" : "werk";
-    renderScreen(a);
-    renderSheet(a);
-    renderFab(a);
-    renderKreis(a);
+    if (ANSICHT === "handy") { renderScreen(a); renderSheet(a); renderFab(a); renderKreis(a); }
     renderDemo();
-    renderPlattform();
+    if (ANSICHT === "website") renderPlattform();
     renderFolien();
     speichern();
-    nachRender(a);
+    if (ANSICHT === "handy") nachRender(a);
   }
 
   function renderScreen(a) {
@@ -3668,10 +3681,23 @@ body { background: var(--surface); }
       return `<button class="dbtn" type="button" data-rolle="${r.id}" aria-pressed="${state.ich === r.id}">${esc(r.label)}<small>${nrn.length ? `Station ${nrn.join(" und ")}, ` : ""}${esc(r.sub)}</small></button>`;
     }).join("");
     const traeger = a ? a.traeger : state.freieTraeger[0];
-    $("#demo").innerHTML = `<div><p class="beschr">Network Production, Entwurf 4</p><h1>Steuerung</h1></div>
+    const kopf = `<div><p class="beschr">Network Production, Entwurf 4</p><h1>Steuerung</h1></div>`;
+    if (ANSICHT === "website") {
+      const konten = `<option value="AG" ${pf.konto === "AG" ? "selected" : ""}>${esc(AUFTRAGGEBER.name)}</option>` + Object.keys(WERK).map(w => `<option value="${w}" ${pf.konto === w ? "selected" : ""}>${esc(WERK[w].name)}</option>`).join("");
+      $("#demo").innerHTML = `${kopf}
+        <div class="gruppe"><p class="beschr">Vorführung</p>
+          <button class="dbtn" type="button" data-demo="vorbereiten">Vorführung vorbereiten<small>Endmodell, Bestandteile, Zwischenstände</small></button>
+          <button class="dbtn" type="button" data-demo="vorfuehrung">Vorführung starten<small>Folien mit Pfeiltasten</small></button></div>
+        <div class="gruppe"><p class="beschr">Plattform ansehen als</p><label><span class="sr">Plattform ansehen als</span><select class="dsel" data-pfk="konto">${konten}</select></label></div>
+        <div class="gruppe"><p class="beschr">Zweiter Tab</p><a class="dbtn" href="handy.html" target="np-handy">Handy öffnen<small>Träger-App im Handyformat</small></a></div>
+        <div class="gruppe"><button class="dbtn" type="button" data-demo="reset">Demo zurücksetzen</button></div>
+        <button class="btn umriss block demo-zu" type="button" data-demo="zu">Schließen</button>`;
+      return;
+    }
+    $("#demo").innerHTML = `${kopf}
       <div class="gruppe"><p class="beschr">Vorführung</p>
-        <button class="dbtn" type="button" data-demo="vorbereiten">Vorführung vorbereiten<small>Endmodell, Bestandteile, Zwischenstände</small></button>
-        <button class="dbtn" type="button" data-demo="vorfuehrung">Vorführung starten<small>Folien mit Pfeiltasten</small></button></div>
+        <button class="dbtn" type="button" data-demo="vorfuehrung">Vorführung starten<small>Folien mit Pfeiltasten</small></button>
+        <a class="dbtn" href="./" target="np-website">Website öffnen<small>Plattform im zweiten Tab</small></a></div>
       <div class="gruppe"><p class="beschr">Sicht</p>${rollen}</div>
       <div class="gruppe"><p class="beschr">Vorführen</p>
         <button class="dbtn" type="button" data-demo="scan" ${traeger ? "" : "disabled"}>Scan simulieren<small>${traeger ? "Träger " + traeger : "Kein Träger"}</small></button>
@@ -3716,9 +3742,9 @@ body { background: var(--surface); }
      ===================================================================== */
   let toastT, notifT, grossT;
   function toast(text) {
-    const t = $("#toast");
+    const t = ANSICHT === "website" ? $("#pfToast") : $("#toast");
     t.textContent = text;
-    t.style.bottom = (ui.blatt === "zu" ? 120 : 24) + "px";
+    if (ANSICHT === "handy") t.style.bottom = (ui.blatt === "zu" ? 120 : 24) + "px";
     t.classList.add("zeigen");
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.remove("zeigen"), 3000);
@@ -5380,7 +5406,7 @@ body { background: var(--surface); }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261206161703";
+  const BUILD = "20261206163231";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
@@ -5606,7 +5632,7 @@ body { background: var(--surface); }
     const ag = pf.konto === "AG";
     const reiter = (ag ? [["projekte", "Projekte"], ["netz", "Netzwerk"]] : [["anfragen", "Anfragen"], ["profil", "Profil"], ["netz", "Netzwerk"]])
       .map(([s, t]) => `<button type="button" data-act="pf-seite" data-s="${s}" aria-pressed="${pf.seite === s || (s === "projekte" && pf.seite === "projekt")}">${t}</button>`).join("");
-    const konten = `<option value="AG" ${ag ? "selected" : ""}>${esc(AUFTRAGGEBER.name)}</option>` + Object.keys(WERK).map(w => `<option value="${w}" ${pf.konto === w ? "selected" : ""}>${esc(WERK[w].name)}</option>`).join("");
+    const konto = ag ? AUFTRAGGEBER.name : WERK[pf.konto].name;
     let seite;
     if (pf.seite === "vorbereiten") seite = seiteVorbereiten();
     else if (pf.seite === "netz") seite = seiteNetz();
@@ -5616,7 +5642,7 @@ body { background: var(--surface); }
     else seite = seiteAnfragen(pf.konto);
     el.innerHTML = `<header class="pf-kopf"><img class="pf-logo" src="${LOGO}" alt="Prototype Carrier, Network production">
         <nav class="pf-reiter" aria-label="Bereiche">${reiter}</nav>
-        <label class="pf-konto"><span class="sr">Angemeldet als</span><select data-pfk="konto">${konten}</select></label></header>
+        <span class="pf-konto"><span class="pf-avatar" aria-hidden="true">${esc(konto.charAt(0))}</span>${esc(konto)}</span></header>
       <main class="pf-inhalt">${seite}</main>`;
     const neu = el.querySelector(".pf-inhalt");
     if (neu) neu.scrollTop = y;
@@ -5824,7 +5850,7 @@ body { background: var(--surface); }
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.id === "pfDatei" && t.files && t.files.length) { const f = Array.from(t.files); t.value = ""; pfDateienLesen(f); return; }
-    if (!t.closest || !t.closest("#plattform")) return;
+    if (!t.closest || !t.closest("#plattform, #demo")) return;
     const P = pfProjekt();
     if (t.dataset.pfk === "konto") { pf.konto = t.value; pf.seite = t.value === "AG" ? "projekte" : "anfragen"; render(); return; }
     if (t.dataset.pfp && P && t.type === "checkbox") { P[t.dataset.pfp] = t.checked; return; }
@@ -5884,13 +5910,14 @@ body { background: var(--surface); }
     Object.assign(pf, { konto: "AG", seite: "netz", projekt: null, netzSuche: "" });
   }
   function vorfuehrungStarten() {
+    vorf = vorfLaden();
     if (!vorfBereit()) { pfZeige("AG", "vorbereiten"); toast("Erst Endmodell und Bestandteile hochladen"); return; }
     vf.aktiv = true; vf.schnapp = [];
     document.body.classList.add("vorfuehrung"); document.body.classList.remove("demo-offen");
     neuAnfang();
     folieZeigen(0, true);
   }
-  function vorfuehrungBeenden() { vf.aktiv = false; document.body.classList.remove("vorfuehrung"); render(); }
+  function vorfuehrungBeenden() { vf.aktiv = false; document.body.classList.remove("vorfuehrung"); folieWechsel = true; render(); }
   function folieZeigen(n, neu) {
     n = Math.max(0, Math.min(FOLIEN.length - 1, n));
     if (n <= vf.nr && !neu) {
@@ -5905,10 +5932,52 @@ body { background: var(--surface); }
     vf.nr = n;
     $("#gross").hidden = true; $("#notif").hidden = true; $("#toast").classList.remove("zeigen");
     state.posteingang = []; state.warteschlange = [];
-    render();
     const P = state.plattform.projekte[0];
-    if (FOLIEN[n].suche && P) { P.sucheStart = Date.now(); renderPlattform(); }
+    if (FOLIEN[n].suche && P) P.sucheStart = Date.now();
+    folieWechsel = true;
+    render();
   }
+  /* ---------- Kopplung der beiden Tabs ----------
+     Jeder Tab schickt nach dem Zeichnen seinen Stand, wenn er sich geändert hat. Beim Folienwechsel
+     gehen auch Folie, Schnappschüsse und die Sicht von Handy und Website mit. */
+  const KANAL = "BroadcastChannel" in window ? new BroadcastChannel("network-production-entwurf-4") : null;
+  let zuletzt = "", empfang = false, folieWechsel = false;
+  function syncSenden() {
+    if (!KANAL || empfang) return;
+    const json = JSON.stringify(state);
+    if (json === zuletzt && !folieWechsel) return;
+    zuletzt = json;
+    const m = { json, aktiv: vf.aktiv, nr: vf.nr };
+    if (folieWechsel) Object.assign(m, { folie: true, schnapp: vf.schnapp, ui: JSON.stringify(ui), pf: JSON.stringify(pf) });
+    folieWechsel = false;
+    KANAL.postMessage(m);
+  }
+  if (KANAL) {
+    KANAL.onmessage = e => {
+      const m = e.data;
+      if (m.hallo) { folieWechsel = true; zuletzt = ""; syncSenden(); return; }
+      empfang = true;
+      try {
+        zuletzt = m.json;
+        state = JSON.parse(m.json);
+        HOLT.clear();
+        if (m.folie) {
+          vf.aktiv = m.aktiv;
+          document.body.classList.toggle("vorfuehrung", vf.aktiv);
+          if (vf.aktiv) {
+            vf.nr = m.nr; vf.schnapp = m.schnapp;
+            Object.keys(ui).forEach(k => delete ui[k]); Object.assign(ui, JSON.parse(UI0), JSON.parse(m.ui));
+            Object.assign(pf, JSON.parse(m.pf));
+            document.body.classList.remove("demo-offen");
+            $("#gross").hidden = true; $("#notif").hidden = true; $("#toast").classList.remove("zeigen");
+          }
+        }
+        render();
+      } finally { empfang = false; }
+    };
+    KANAL.postMessage({ hallo: true });
+  }
+
   function renderFolien() {
     const el = $("#folien");
     if (!el) return;
