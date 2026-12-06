@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Production, Entwurf Almanac</title>
+<meta name="description" content="Entwurf der Startseite von Network Production im Stil Almanac: die berechnete Kette als gedrucktes Blatt, der Träger von Station zu Station.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav__pille">
+    <a class="wortmarke" href="#top"><img src="../bilder/logo.png" alt="Network Production" width="182" height="35"></a>
+    <nav class="nav__links" aria-label="Website"><a href="../../#ablauf">So funktioniert es</a><a href="../../#betriebe">Für Betriebe</a><a href="../../#beispiele">Beispielprojekte</a><a href="../../">Anmelden</a></nav>
+    <a class="btn" href="../../">Projekt anlegen</a>
+  </div>
+</header>
+<main id="top">
+  <section class="held">
+    <div class="container held__in">
+      <div class="held__text">
+        <h1>Hauptaussage der Plattform für Kunden</h1>
+        <p class="lead">Ein Satz, wie Kunden hier zu ihrem Prototyp kommen.</p>
+        <div class="aktionen"><a class="btn btn--primaer" href="../../">Projekt anlegen</a><a class="btn" href="../../">Betrieb registrieren</a></div>
+      </div>
+      <figure class="held__bild">
+        <div class="bogen bogen--video"><video class="video" autoplay muted loop playsinline preload="auto" poster="../../medien/poster.jpg" aria-label="Hände formen eine Vase, Holz wird gebohrt, Stoff genäht, eine Schale bemalt"><source src="../../medien/loop.mp4" type="video/mp4"></video></div>
+        <figcaption>Ton an der Scheibe, Holz unter dem Bohrer, Stoff unter der Nadel</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="kette">
+    <div class="container zwei">
+      <div class="kopf">
+        <h2>Die Kette</h2>
+        <p class="lead">Wie aus Werkstoffen und Bearbeitung die Kette entsteht. <span class="platz">Dies ist ein Blindtext. An ihm kann.</span></p>
+      </div>
+      <figure class="bogen">
+        <div class="bogen__kopf"><span>Tischleuchte</span><span>Kette mit kurzen Wegen</span></div>
+        <table>
+          <thead><tr><th scope="col">Station</th><th scope="col">Verfahren</th><th scope="col">Betrieb</th><th scope="col">Werkstoff</th><th scope="col" class="num">km</th></tr></thead>
+          <tbody><tr><td class="num">1</td><th scope="row">Laserschneiden</th><td>Schneidtechnik Nord</td><td>Stahl</td><td class="num">12</td></tr><tr class="markiert"><td class="num">2</td><th scope="row">CNC-Fräsen Holz</th><td>Tischlerei Nord</td><td>Holz</td><td class="num">8</td></tr><tr><td class="num">3</td><th scope="row">Verdrahten</th><td>Elektrotechnik Mitte</td><td>Kunststoff</td><td class="num">13</td></tr><tr><td class="num">4</td><th scope="row">Abkanten</th><td>Formteil West</td><td>Stahl</td><td class="num">15</td></tr><tr><td class="num">5</td><th scope="row">Nasslackieren, Pulverbeschichten</th><td>Lackiererei Nord</td><td>Holz, Stahl</td><td class="num">10</td></tr><tr><td class="num">6</td><th scope="row">Montage</th><td>Montagetechnik Nord</td><td>alle</td><td class="num">9</td></tr><tr><td class="num">7</td><th scope="row">Prüfen</th><td>Prüflabor Mitte</td><td>alle</td><td class="num">14</td></tr><tr><td class="num">8</td><th scope="row">Verpacken</th><td>Verpackung Nordwest</td><td>alle</td><td class="num">11</td></tr></tbody>
+          <tfoot><tr><td></td><th scope="row">8 Stationen</th><td class="num-text"><span class="num">19</span> Arbeitstage</td><td></td><td class="num">96</td></tr></tfoot>
+        </table>
+        <figcaption>Berechnet vom Kettengenerator des Prototyps; markiert ist der Holzfuß, der zur Tischlerei geht</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--well" id="unterwegs">
+    <div class="container zwei zwei--pin">
+      <div class="tafeln">
+        <div class="kopf"><h2>Unterwegs im Träger</h2><p class="lead">Wie der Träger mit den Teilen von Station zu Station geht. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob alle.</span></p></div>
+        <article class="tafel" data-src="../bilder/app-rueckfrage.png" data-alt="Die Rückfrage einer Station zum Biegeradius, als Punkt am 3D-Modell" data-aktiv><span class="tafel__nr num">1</span><div><h3>Rückfrage am Modell</h3><p>Wie ein Betrieb vor der Zusage eine Rückfrage direkt am 3D-Modell stellt. <span class="platz">Dies ist ein Blindtext. An ihm kann man.</span></p></div></article><article class="tafel" data-src="../bilder/app-station.png" data-alt="Station 1 sieht ihre Bauteile im Träger und schließt den Schritt ab"><span class="tafel__nr num">2</span><div><h3>Station 1 ist dran</h3><p>Was eine Station sieht, wenn der Träger bei ihr ist. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob.</span></p></div></article><article class="tafel" data-src="../bilder/app-annehmen.png" data-alt="Station 2 nimmt den Träger an und liest den Hinweis von Station 1"><span class="tafel__nr num">3</span><div><h3>Träger annehmen</h3><p>Wie die nächste Station den Träger annimmt und Hinweise liest. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen.</span></p></div></article><article class="tafel" data-src="../bilder/app-verlauf.png" data-alt="Ein Bauteil mit seinem Verlauf durch die Kette"><span class="tafel__nr num">4</span><div><h3>Verlauf am Bauteil</h3><p>Wie jedes Bauteil seinen Weg durch die Kette zeigt. <span class="platz">Dies ist ein Blindtext. An ihm kann man.</span></p></div></article>
+      </div>
+      <div class="pin"><figure class="foto"><img data-pin-bild src="../bilder/app-rueckfrage.png" alt="Die Rückfrage einer Station zum Biegeradius, als Punkt am 3D-Modell" width="780" height="1632"></figure></div>
+    </div>
+  </section>
+
+  <section class="band" id="betriebe">
+    <div class="container zwei zwei--band">
+      <div class="kopf">
+        <h2>Die Anfrage an die Betriebe</h2>
+        <p>Was ein Betrieb in der Anfrage sieht. <span class="platz">Dies ist ein.</span></p>
+        <div class="aktionen"><a class="btn btn--hell" href="../../">Betrieb registrieren</a></div>
+      </div>
+      <figure class="datei">
+        <table>
+          <thead><tr><th scope="col" class="num">station</th><th scope="col">verfahren</th><th scope="col">betrieb</th><th scope="col">zusage</th></tr></thead>
+          <tbody><tr><td class="num">1</td><td>Laserschneiden</td><td>Schneidtechnik Nord</td><td>zugesagt</td></tr><tr><td class="num">2</td><td>Abkanten</td><td>Formteil West</td><td>angefragt</td></tr><tr><td class="num">3</td><td>MAG-Schweißen</td><td>Metallbau West</td><td>angefragt</td></tr><tr class="sammel"><td class="num">4-6</td><td>3 Verfahren</td><td>3 Betriebe</td><td>angefragt</td></tr><tr><td class="num">7</td><td>Verpacken</td><td>Packbetrieb Süd</td><td>ersatz angefragt</td></tr></tbody>
+        </table>
+        <figcaption>Auftrag A-0001 aus der Vorführung</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--weit" id="fragen">
+    <div class="container zwei">
+      <div class="kopf"><h2>Fragen</h2></div>
+      <div class="fragen"><div class="frage"><h3>Was kostet ein Projekt?</h3><p>Antwort: wie sich der Preis aus der Kette ergibt. <span class="platz">Dies ist ein.</span></p></div><div class="frage"><h3>Wie lange dauert der erste Durchlauf?</h3><p>Antwort: wovon die Dauer abhängt und wo man sie sieht.</p></div><div class="frage"><h3>Wer ist für die Teile im Träger verantwortlich?</h3><p>Antwort: wer haftet, solange der Träger unterwegs ist.</p></div><div class="frage"><h3>Wie kommt ein Betrieb ins Netzwerk?</h3><p>Antwort: Registrierung mit Verfahren und Werkstoffen.</p></div></div>
+    </div>
+  </section>
+</main>
+<footer class="fuss">
+  <div class="container">
+    <p class="fuss__satz">Abschlusssatz mit der Einladung zum ersten Projekt</p>
+    <div class="aktionen"><a class="btn btn--primaer" href="../../">Projekt anlegen</a><a class="btn" href="../../">Betrieb registrieren</a></div>
+    <div class="fuss__zeile"><p>Ein Satz, wofür die Plattform steht. <span class="platz">Dies ist ein Blindtext. An ihm.</span></p><nav aria-label="Fuß"><a href="../../#ablauf">So funktioniert es</a><a href="../../#betriebe">Für Betriebe</a><a href="../../#beispiele">Beispielprojekte</a></nav></div>
+    <p class="fuss__klein">Videos: Mixkit (Mixkit-Lizenz). Bildschirmfotos: Prototyp Network Production, Entwurf 4.</p>
+  </div>
+</footer>
+<script>
+(() => {
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  const v = document.querySelector('video.video');
+  const halte = () => { if (!v) return; if (ruhig.matches) { v.removeAttribute('autoplay'); v.pause(); } else { v.play().catch(() => {}); } };
+  halte(); ruhig.addEventListener('change', halte);
+  const bild = document.querySelector('[data-pin-bild]');
+  if (bild && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const p = e.target; bild.src = p.dataset.src; bild.alt = p.dataset.alt;
+      document.querySelectorAll('[data-src]').forEach(x => x.toggleAttribute('data-aktiv', x === p));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('[data-src]').forEach(p => io.observe(p));
+  }
+})();
+</script>
+</body>
+</html>

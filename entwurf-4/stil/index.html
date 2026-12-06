@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Production, Stilentwürfe</title>
+<meta name="description" content="Drei Entwürfe für eine andere visuelle Sprache der Startseite von Network Production.">
+<style>
+:root { --papier: #f7f7f5; --tinte: #161616; --grau: #5c5c5c; --linie: #d9d9d6; }
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--papier); color: var(--tinte); font: 400 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 48px 24px 80px; }
+h1 { font: 600 32px/1.15 system-ui, sans-serif; margin: 0 0 8px; }
+p { margin: 0; color: var(--grau); max-width: 60ch; }
+ul { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+a { color: inherit; text-decoration: none; display: grid; gap: 12px; }
+a:focus-visible { outline: 2px solid var(--tinte); outline-offset: 4px; }
+img { width: 100%; height: auto; display: block; border: 1px solid var(--linie); }
+b { font-weight: 600; }
+a:hover b { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stilentwürfe der Startseite</h1>
+  <p>Drei visuelle Sprachen mit denselben Inhalten, gebaut mit dem Design-Skill hallmark. Platzhaltertext, ohne Orange.</p>
+  <ul>
+    <li><a href="loom/"><img src="bilder/vorschau-loom.jpg" alt="Entwurf Loom: Ecru, Serifenschrift, Indigo" width="960" height="600"><b>Loom</b><p>Ecru-Papier, Caslon-Serifen, Linien wie im Musterbuch, Indigo als einzige Farbe</p></a></li>
+    <li><a href="almanac/"><img src="bilder/vorschau-almanac.jpg" alt="Entwurf Almanac: Schiefergrau, Tabellen, Magenta" width="960" height="600"><b>Almanac</b><p>Schiefergrau mit hellem Druckbogen, Zahlen in Monospace, sparsames Magenta</p></a></li>
+    <li><a href="ink/"><img src="bilder/vorschau-ink.jpg" alt="Entwurf Ink: Weiß, Schwarz, Petrol" width="960" height="600"><b>Ink</b><p>Weißes Papier, reines Schwarz, Petrol nur für zugesagt</p></a></li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Production, Entwurf Ink</title>
+<meta name="description" content="Entwurf der Startseite von Network Production im Stil Ink: Betriebe sagen zu, der Träger geht von Station zu Station.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav__in">
+    <a class="wortmarke" href="#top"><img src="../bilder/logo.png" alt="Network Production" width="182" height="35"></a>
+    <form class="suche" action="../../" role="search"><label class="visually-hidden" for="suche">Betrieb, Verfahren oder Werkstoff suchen</label><input id="suche" name="q" type="search" placeholder="Betrieb, Verfahren oder Werkstoff"></form>
+    <nav class="nav__links" aria-label="Website"><a href="../../#ablauf">So funktioniert es</a><a href="../../#betriebe">Für Betriebe</a><a href="../../">Anmelden</a></nav>
+    <a class="btn btn--primaer" href="../../">Projekt anlegen</a>
+  </div>
+</header>
+<main id="top">
+  <section class="held">
+    <div class="container held__in">
+      <div class="held__text">
+        <h1>Hauptaussage der Plattform für Kunden</h1>
+        <p class="lead">Ein Satz, wie Kunden hier zu ihrem Prototyp kommen.</p>
+        <div class="aktionen"><a class="btn btn--primaer" href="../../">Projekt anlegen</a><a class="btn" href="../../">Betrieb registrieren</a></div>
+      </div>
+      <figure class="held__bild"><video class="video" autoplay muted loop playsinline preload="auto" poster="../../medien/poster.jpg" aria-label="Hände formen eine Vase, Holz wird gebohrt, Stoff genäht, eine Schale bemalt"><source src="../../medien/loop.mp4" type="video/mp4"></video></figure>
+    </div>
+  </section>
+
+  <section class="stapel" id="kette">
+    <div class="container stapel__in">
+      <div class="stapel__links">
+        <h2>Wer schon zugesagt hat</h2>
+        <p class="lead">Wie Betriebe eine Anfrage bekommen und zusagen oder absagen. <span class="platz">Dies ist ein Blindtext. An ihm.</span></p>
+        <label class="filter"><span class="visually-hidden">Betriebe filtern</span><input type="search" placeholder="Betrieb oder Verfahren" data-filter></label>
+      </div>
+      <div class="stapel__rechts">
+        <div class="regal__kopf"><span>Tischleuchte, Auftrag A-0001</span><span><span class="num">1</span> von <span class="num">7</span> zugesagt</span></div>
+        <ul class="regal"><li class="zeile" data-such="schneidtechnik nord laserschneiden"><span class="zeile__nr num">1</span><span class="zeile__text"><span class="zeile__name">Schneidtechnik Nord</span><span class="zeile__was">Laserschneiden</span></span><span class="tag tag--in">Zugesagt</span></li><li class="zeile" data-such="formteil west abkanten"><span class="zeile__nr num">2</span><span class="zeile__text"><span class="zeile__name">Formteil West</span><span class="zeile__was">Abkanten</span></span><span class="tag tag--out">Angefragt</span></li><li class="zeile" data-such="metallbau west mag-schweißen"><span class="zeile__nr num">3</span><span class="zeile__text"><span class="zeile__name">Metallbau West</span><span class="zeile__was">MAG-Schweißen</span></span><span class="tag tag--out">Angefragt</span></li><li class="zeile" data-such="lackiererei nord pulverbeschichten"><span class="zeile__nr num">4</span><span class="zeile__text"><span class="zeile__name">Lackiererei Nord</span><span class="zeile__was">Pulverbeschichten</span></span><span class="tag tag--out">Angefragt</span></li><li class="zeile" data-such="montagetechnik nord montage"><span class="zeile__nr num">5</span><span class="zeile__text"><span class="zeile__name">Montagetechnik Nord</span><span class="zeile__was">Montage</span></span><span class="tag tag--out">Angefragt</span></li><li class="zeile" data-such="prüflabor mitte prüfen"><span class="zeile__nr num">6</span><span class="zeile__text"><span class="zeile__name">Prüflabor Mitte</span><span class="zeile__was">Prüfen</span></span><span class="tag tag--out">Angefragt</span></li><li class="zeile" data-such="packbetrieb süd verpacken"><span class="zeile__nr num">7</span><span class="zeile__text"><span class="zeile__name">Packbetrieb Süd</span><span class="zeile__was">Verpacken<span class='zeile__notiz'>Verpackung Nordwest hat abgesagt</span></span></span><span class="tag tag--out">Ersatz angefragt</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="stapel stapel--well" id="unterwegs">
+    <div class="container stapel__in">
+      <div class="stapel__links">
+        <h2>Unterwegs im Träger</h2>
+        <p class="lead">Wie der Träger mit den Teilen von Station zu Station geht. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob alle.</span></p>
+        <a class="btn" href="../../handy.html" data-ende>App ansehen</a>
+      </div>
+      <div class="stapel__rechts aufnahmen"><figure class="aufnahme"><img src="../bilder/app-rueckfrage.png" alt="Die Rückfrage einer Station zum Biegeradius, als Punkt am 3D-Modell" width="780" height="1632" loading="lazy"><figcaption><span class="aufnahme__titel">Rückfrage am Modell</span>Wie ein Betrieb vor der Zusage eine Rückfrage direkt am 3D-Modell stellt. <span class="platz">Dies ist ein Blindtext. An ihm kann man.</span></figcaption></figure><figure class="aufnahme"><img src="../bilder/app-station.png" alt="Station 1 sieht ihre Bauteile im Träger und schließt den Schritt ab" width="780" height="1632" loading="lazy"><figcaption><span class="aufnahme__titel">Station 1 ist dran</span>Was eine Station sieht, wenn der Träger bei ihr ist. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob.</span></figcaption></figure><figure class="aufnahme"><img src="../bilder/app-annehmen.png" alt="Station 2 nimmt den Träger an und liest den Hinweis von Station 1" width="780" height="1632" loading="lazy"><figcaption><span class="aufnahme__titel">Träger annehmen</span>Wie die nächste Station den Träger annimmt und Hinweise liest. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen.</span></figcaption></figure><figure class="aufnahme"><img src="../bilder/app-verlauf.png" alt="Ein Bauteil mit seinem Verlauf durch die Kette" width="780" height="1632" loading="lazy"><figcaption><span class="aufnahme__titel">Verlauf am Bauteil</span>Wie jedes Bauteil seinen Weg durch die Kette zeigt. <span class="platz">Dies ist ein Blindtext. An ihm kann man.</span></figcaption></figure></div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="fragen">
+    <div class="container zwei">
+      <h2>Fragen</h2>
+      <div class="fragen"><div class="frage"><h3>Was kostet ein Projekt?</h3><p>Antwort: wie sich der Preis aus der Kette ergibt. <span class="platz">Dies ist ein.</span></p></div><div class="frage"><h3>Wie lange dauert der erste Durchlauf?</h3><p>Antwort: wovon die Dauer abhängt und wo man sie sieht.</p></div><div class="frage"><h3>Wer ist für die Teile im Träger verantwortlich?</h3><p>Antwort: wer haftet, solange der Träger unterwegs ist.</p></div><div class="frage"><h3>Wie kommt ein Betrieb ins Netzwerk?</h3><p>Antwort: Registrierung mit Verfahren und Werkstoffen.</p></div></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container band__in">
+      <p class="band__satz">Abschlusssatz mit der Einladung zum ersten Projekt</p>
+      <div class="aktionen"><a class="btn btn--hell" href="../../">Projekt anlegen</a><a class="link link--hell" href="../../">Betrieb registrieren</a></div>
+    </div>
+  </section>
+</main>
+<footer class="fuss">
+  <div class="container fuss__in">
+    <p>Ein Satz, wofür die Plattform steht. <span class="platz">Dies ist ein Blindtext. An ihm.</span></p>
+    <nav aria-label="Fuß"><a href="../../#ablauf">So funktioniert es</a><a href="../../#betriebe">Für Betriebe</a><a href="../../#beispiele">Beispielprojekte</a></nav>
+    <p class="fuss__klein">Videos: Mixkit (Mixkit-Lizenz). Bildschirmfotos: Prototyp Network Production, Entwurf 4.</p>
+  </div>
+</footer>
+<script>
+(() => {
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  const v = document.querySelector('video.video');
+  const halte = () => { if (!v) return; if (ruhig.matches) { v.removeAttribute('autoplay'); v.pause(); } else { v.play().catch(() => {}); } };
+  halte(); ruhig.addEventListener('change', halte);
+  const bild = document.querySelector('[data-pin-bild]');
+  if (bild && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const p = e.target; bild.src = p.dataset.src; bild.alt = p.dataset.alt;
+      document.querySelectorAll('[data-src]').forEach(x => x.toggleAttribute('data-aktiv', x === p));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('[data-src]').forEach(p => io.observe(p));
+  }
+})();
+</script>
+<script>
+(() => {
+  const f = document.querySelector('[data-filter]');
+  if (!f) return;
+  f.addEventListener('input', () => { const q = f.value.trim().toLowerCase(); document.querySelectorAll('.regal .zeile').forEach(z => { z.hidden = !!q && !z.dataset.such.includes(q); }); });
+})();
+</script>
+</body>
+</html>

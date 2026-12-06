@@ -1024,7 +1024,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 
 .web-btn { height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font: 600 15px var(--font); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .web-btn.pri { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.web-btn.akzent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.web-btn.hellvoll { background: #fff; border-color: #fff; color: var(--ink); }
 .web-btn.hell { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
 .web-btn.gross { height: 52px; padding: 0 26px; font-size: 16px; }
 .web-btn.block { width: 100%; margin-top: 8px; }
@@ -1036,14 +1036,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-held-schleier { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 12, 12, .62) 0%, rgba(12, 12, 12, .34) 50%, rgba(12, 12, 12, 0) 85%), linear-gradient(0deg, rgba(12, 12, 12, .45), transparent 40%); }
 .web-held h1, .web-held .web-lead, .web-held-zahlen { text-shadow: 0 1px 18px rgba(0, 0, 0, .35); }
 .web-held-inhalt { position: relative; width: 100%; padding-top: 96px; padding-bottom: 48px; }
-.web-kicker { font: 600 14px var(--font); letter-spacing: .16em; text-transform: uppercase; margin: 0; color: rgba(255, 255, 255, .85); }
-.web-kicker::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 1px; }
 .web-held h1 { font: 700 clamp(44px, 5.4vw, 80px)/1.02 "Barlow Semi Condensed", var(--font); margin: 14px 0 22px; max-width: 20ch; }
 .web-lead { font: 400 19px/1.55 var(--font); max-width: 60ch; margin: 0; color: var(--grey); }
 .web-held .web-lead { color: rgba(255, 255, 255, .9); }
 .web-held-zahlen { display: flex; gap: 56px; margin: 56px 0 0; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .25); }
 .web-held-zahlen div { display: flex; flex-direction: column-reverse; }
-.web-held-zahlen dt { font: 500 13px var(--font); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+.web-held-zahlen dt { font: 500 15px var(--font); color: rgba(255, 255, 255, .78); }
 .web-held-zahlen dd { font: 700 42px/1 "Barlow Semi Condensed", var(--font); margin: 0 0 6px; }
 
 /* Abschnitte */
@@ -1053,7 +1051,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-abschnitt.dunkel { background: var(--ink); color: #fff; }
 .web h2 { font: 700 40px/1.1 "Barlow Semi Condensed", var(--font); margin: 0 0 16px; }
 .web h3 { font: 600 20px/1.3 var(--font); margin: 0 0 10px; }
-.web h4 { font: 600 13px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); margin: 0 0 12px; }
+.web h4 { font: 600 14px var(--font); color: var(--grey); margin: 0 0 12px; }
 .web-text p, p.web-text { font: 400 18px/1.6 var(--font); color: #2a2a2a; margin: 0 0 16px; max-width: 62ch; }
 .web-spalten2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
 .web-spalten2.oben { align-items: start; }
@@ -1062,7 +1060,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-karte { border: 1px solid var(--line); border-radius: 16px; padding: 28px; background: var(--surface); color: var(--ink); }
 .web-haken { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .web-haken li { position: relative; padding-left: 30px; font: 400 16px/1.5 var(--font); }
-.web-haken li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 12px; height: 7px; border-left: 2.4px solid var(--accent); border-bottom: 2.4px solid var(--accent); transform: rotate(-45deg); }
+.web-haken li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 12px; height: 7px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); }
 .web-titel { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
 .web-titel h2 { margin: 0; }
 
@@ -1092,7 +1090,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-kette { display: flex; align-items: center; margin: 18px 0 6px; }
 .web-kette .web-k { width: 24px; height: 24px; font-size: 11px; }
 .web-kette i { flex: 1 1 4px; min-width: 3px; height: 1.5px; background: var(--ink); }
-.web-zahlen { font: 400 14px var(--font); color: var(--grey); margin: 8px 0 0; }
+.web-zahlen { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 400 14px var(--font); color: var(--grey); margin: 8px 0 0; }
 .web-zahlen b { color: var(--ink); }
 .web-beispiele { display: grid; gap: 24px; }
 .web-beispiel.gross { padding: 32px; }
@@ -1140,6 +1138,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   .web-held-zahlen { gap: 28px; }
   .web-innen { padding: 0 20px; }
 }
+.web-lorem { opacity: .55; }
+.web-held .web-lorem { opacity: .7; }
+.web-btn:focus-visible, .web-link:focus-visible, .web-logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.web-held .web-btn:focus-visible { outline-color: #fff; }
 </style>
 </head>
 <body>
@@ -5550,7 +5552,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261206174512";
+  const BUILD = "20261206182340";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
@@ -6385,6 +6387,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      Beispielprojekte, Netzwerk, Anmelden und Registrieren. Nach der Anmeldung die Plattform.
      ===================================================================== */
   const OEFFENTLICH = ["start", "ablauf", "fuerbetriebe", "beispiele", "netz-web", "anmelden", "registrieren"];
+  /* Platzhalter: ein Satz, was hier inhaltlich hinkommt, dann Blindtext bis zur ungefähren Länge des späteren Textes */
+  const LOREM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. ";
+  const pt = (satz, n) => {
+    const rest = n - satz.length - 1;
+    if (rest < 12) return satz;
+    let f = LOREM; while (f.length < rest) f += LOREM;
+    return `${satz} <span class="web-lorem">${f.slice(0, rest).replace(/[\s,]+\S*$/, "")}.</span>`;
+  };
   const SKEY = "traeger-entwurf-4-sitzung";
   const istOeffentlich = s => OEFFENTLICH.includes(s);
 
@@ -6420,19 +6430,19 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 
   /* ---------- Beispielprojekte: Die Ketten rechnet derselbe Algorithmus wie bei einem echten Projekt ---------- */
   const BEISPIELE = [
-    { titel: "Tischleuchte", text: "Schirm aus Stahlblech, Fuß aus Eiche, Fassung als Zukaufteil.", fuegen: "montage", teile: [
+    { titel: "Tischleuchte", text: pt("Kurz, woraus das Produkt besteht.", 64), fuegen: "montage", teile: [
       { id: "a", name: "Schirm", werkstoff: "Stahl", art: "trennen", zust: ["umformen", "beschichten"] },
       { id: "b", name: "Fuß", werkstoff: "Holz", art: "holz", zust: ["beschichten"] },
       { id: "c", name: "Fassung", werkstoff: "Kunststoff", art: "kaufteil", zust: ["elektro"] }] },
-    { titel: "Gehäuse für ein Messgerät", text: "Gefräste Schale aus Aluminium, Deckel aus Kunststoff, Platine als Zukaufteil.", fuegen: "montage", teile: [
+    { titel: "Gehäuse für ein Messgerät", text: pt("Kurz, woraus das Produkt besteht.", 78), fuegen: "montage", teile: [
       { id: "a", name: "Schale", werkstoff: "Aluminium", art: "spanen", zust: ["entgraten", "beschichten"] },
       { id: "b", name: "Deckel", werkstoff: "Kunststoff", art: "spanen", zust: [] },
       { id: "c", name: "Platine", werkstoff: "Kunststoff", art: "kaufteil", zust: ["elektro"] }] },
-    { titel: "Wandhalter für Fahrräder", text: "Arm und Platte aus Stahlblech, verschweißt und pulverbeschichtet.", teile: [
+    { titel: "Wandhalter für Fahrräder", text: pt("Kurz, woraus das Produkt besteht.", 66), teile: [
       { id: "a", name: "Arm", werkstoff: "Stahl", art: "trennen", zust: ["umformen"] },
       { id: "b", name: "Platte", werkstoff: "Stahl", art: "trennen", zust: [] }],
       gruppen: [{ id: "g", name: "Halter", art: "schweissen", teile: ["a", "b"], zust: ["beschichten"] }] },
-    { titel: "Hocker", text: "Sitz aus Eiche auf einem gebogenen Gestell aus Stahl.", fuegen: "montage", teile: [
+    { titel: "Hocker", text: pt("Kurz, woraus das Produkt besteht.", 54), fuegen: "montage", teile: [
       { id: "a", name: "Sitz", werkstoff: "Holz", art: "holz", zust: ["beschichten"] },
       { id: "b", name: "Gestell", werkstoff: "Stahl", art: "trennen", zust: ["umformen", "beschichten"] }] }
   ];
@@ -6457,7 +6467,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function webFuss() {
     return `<footer class="web-fuss"><div class="web-innen">
       <div class="web-fuss-raster">
-        <div><img class="web-fuss-logo" src="${LOGO}" alt="Prototype Carrier, Network production"><p>Netzwerkfertigung für Prototypen und kleine Serien.</p></div>
+        <div><img class="web-fuss-logo" src="${LOGO}" alt="Prototype Carrier, Network production"><p>${pt("Ein Satz, wofür die Plattform steht.", 56)}</p></div>
         <div><h4>Plattform</h4>${zuSeite("ablauf", "So funktioniert es")}${zuSeite("beispiele", "Beispielprojekte")}${zuSeite("netz-web", "Netzwerk")}</div>
         <div><h4>Konto</h4>${zuSeite("anmelden", "Anmelden")}${zuSeite("registrieren", "Registrieren")}${zuSeite("fuerbetriebe", "Für Betriebe")}</div>
       </div>
@@ -6466,11 +6476,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   const netzZahlen = () => ({ betriebe: Object.keys(WERK).length, verfahren: new Set(Object.keys(WERK).reduce((x, w) => x.concat(WERK[w].kompetenzen || []), [])).size, stoffe: WERKSTOFFE.length });
   const SCHRITTE_WEB = [
-    ["Endmodell hochladen", "Das fertige Produkt als STL oder OBJ, dazu Bezeichnung und Stückzahl."],
-    ["Werkstoffe angeben", "Für jeden Werkstoff, wie das Teil entsteht und welche Bearbeitungen folgen. Zur Auswahl steht nur, was ein Betrieb im Netzwerk für diesen Werkstoff anbietet."],
-    ["Kette wählen", "Die Plattform schlägt Ketten vor, zum Beispiel mit kurzen Wegen oder mit möglichst wenigen Stationen. Jede zeigt Arbeitstage, Preis je Stück und Transporte."],
-    ["Betriebe sagen zu", "Jeder Betrieb prüft seine Schritte am 3D-Modell, stellt Rückfragen oder sagt ab. Bei einer Absage fragt die Plattform den nächsten passenden Betrieb an."],
-    ["Der Träger läuft durch die Kette", "Ein Träger wird an den Auftrag gekoppelt und geht von Station zu Station. In der App sieht jede Station, was im Träger liegt und was die Station davor gemeldet hat."]
+    ["Endmodell hochladen", pt("Was hochgeladen wird und in welchem Format.", 72)],
+    ["Werkstoffe angeben", pt("Wie Werkstoffe und Bearbeitung angegeben werden.", 150)],
+    ["Kette wählen", pt("Wie die Plattform Ketten vorschlägt und wie man sie vergleicht.", 150)],
+    ["Betriebe sagen zu", pt("Wie Betriebe prüfen, nachfragen, zusagen oder absagen.", 150)],
+    ["Der Träger läuft durch die Kette", pt("Wie der Träger mit den Teilen von Station zu Station geht.", 160)]
   ];
   const kreis = (n, cls = "") => `<span class="web-k ${cls}">${n}</span>`;
   /* Zeichnung des Trägers: Fächer mit Bauteilen, Code an der Seite, eine Anmerkung */
@@ -6482,7 +6492,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     <path d="M50 70h86v150h-30V100H50z" fill="none" stroke="currentColor" stroke-width="2"/>
     <rect x="196" y="80" width="70" height="140" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
     <circle cx="345" cy="150" r="32" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="345" cy="150" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <circle cx="121" cy="160" r="9" fill="var(--accent)"/><circle cx="121" cy="160" r="14" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+    <circle cx="121" cy="160" r="9" fill="currentColor"/><circle cx="121" cy="160" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
     <text x="93" y="270" font-size="13" text-anchor="middle" fill="currentColor">Arm</text><text x="231" y="270" font-size="13" text-anchor="middle" fill="currentColor">Platte</text><text x="345" y="270" font-size="13" text-anchor="middle" fill="currentColor">Deckel</text>
     <g transform="translate(414 128)"><rect width="24" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
       <path d="M5 6h6v6H5zM13 6h6v6h-6zM5 16h6v6H5zM15 18h4v4h-4zM5 28h6v6H5zM13 26h6v10h-6z" fill="currentColor"/></g>
@@ -6490,10 +6500,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function beispielKarte(B, gross) {
     const K = beispielKette(B), stoffe = [...new Set(B.teile.filter(t => t.art !== "kaufteil").map(t => t.werkstoff))];
     const kette = `<div class="web-kette" aria-hidden="true">${["A"].concat(K.stationen.map((s, i) => i + 1), ["A"]).map(n => kreis(n)).join("<i></i>")}</div>`;
-    const zahl = `<p class="web-zahlen"><b>${K.tage}</b> Arbeitstage · <b>${K.stationen.length}</b> Stationen · <b>${K.km}</b> km</p>`;
-    if (!gross) return `<article class="web-karte web-beispiel"><h3>${esc(B.titel)}</h3><p>${esc(B.text)}</p>
+    const zahl = `<p class="web-zahlen"><span><b>${K.tage}</b> Arbeitstage</span><span><b>${K.stationen.length}</b> Stationen</span><span><b>${K.km}</b> km</span></p>`;
+    if (!gross) return `<article class="web-karte web-beispiel"><h3>${esc(B.titel)}</h3><p>${B.text}</p>
       <div class="pf-chips">${stoffe.map(s => `<span class="pf-chip">${s}</span>`).join("")}</div>${kette}${zahl}</article>`;
-    return `<article class="web-karte web-beispiel gross"><div class="web-beispiel-kopf"><h2>${esc(B.titel)}</h2><p>${esc(B.text)}</p>${zahl}</div>
+    return `<article class="web-karte web-beispiel gross"><div class="web-beispiel-kopf"><h2>${esc(B.titel)}</h2><p>${B.text}</p>${zahl}</div>
       <div class="web-spalten2"><div><h4>Werkstoffe und Bearbeitung</h4><ul class="web-liste">${B.teile.map(t => `<li><b>${esc(t.name)}</b>, ${t.werkstoff}: ${gangText(t)}</li>`).join("")}
           ${(B.gruppen || []).map(g => `<li><b>${esc(g.name)}</b>: ${FUEGEN[g.art]}${g.zust.length ? " → " + g.zust.map(a => ZUSTAND[a]).join(" → ") : ""}</li>`).join("")}
           ${B.fuegen ? `<li><b>Zusammenbau</b>: ${FUEGEN[B.fuegen]}</li>` : ""}</ul></div>
@@ -6504,87 +6514,87 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function seiteStart() {
     const z = netzZahlen();
     return `<section class="web-held"><div class="web-video-platz"></div><div class="web-held-schleier"></div>
-      <div class="web-innen web-held-inhalt"><p class="web-kicker">Network Production</p>
-        <h1>Ihr Prototyp entsteht in Betrieben in Ihrer Nähe</h1>
-        <p class="web-lead">Sie laden das Endmodell hoch und geben an, aus welchen Werkstoffen es besteht und was mit ihnen passieren soll. Die Plattform stellt daraus eine Kette aus Betrieben zusammen, die genau diese Arbeitsschritte anbieten. Ein Träger bringt die Teile von Station zu Station.</p>
-        <div class="web-knoepfe">${wBtn("web-projekt", "Projekt anlegen", "akzent gross")}<button class="web-btn hell gross" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button></div>
+      <div class="web-innen web-held-inhalt">
+        <h1>Hauptaussage der Plattform für Kunden</h1>
+        <p class="web-lead">${pt("Ein bis zwei Sätze, wie es für den Kunden abläuft und was er davon hat.", 280)}</p>
+        <div class="web-knoepfe">${wBtn("web-projekt", "Projekt anlegen", "hellvoll gross")}<button class="web-btn hell gross" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button></div>
         <dl class="web-held-zahlen"><div><dt>Betriebe</dt><dd>${z.betriebe}</dd></div><div><dt>Verfahren</dt><dd>${z.verfahren}</dd></div><div><dt>Werkstoffe</dt><dd>${z.stoffe}</dd></div></dl>
       </div></section>
       <section class="web-abschnitt"><div class="web-innen web-spalten2 oben">
         <div><h2>Warum es diese Plattform gibt</h2></div>
-        <div class="web-text"><p>Ein Prototyp besteht selten aus einem einzigen Werkstoff. Der Schirm einer Leuchte wird aus Stahlblech gelasert, gekantet und beschichtet, der Fuß aus Holz gefräst, die Fassung verdrahtet. Kaum ein Betrieb kann das alles. Wer ein solches Teil bauen lassen will, telefoniert heute mehrere Betriebe ab, verschickt Zeichnungen per Mail und hört von Problemen oft erst, wenn das Teil schon beim nächsten Betrieb liegt.</p>
-          <p>Zugleich haben viele kleine Betriebe freie Kapazität und Fähigkeiten, von denen außerhalb ihres Kundenkreises niemand weiß. Die Plattform kennt die Verfahren und Werkstoffe jedes Betriebs im Netzwerk und rechnet aus, welche Betriebe ein Projekt gemeinsam fertigen können.</p></div>
+        <div class="web-text"><p>${pt("Hier steht das Problem: Ein Produkt aus mehreren Werkstoffen braucht viele Betriebe, und die Abstimmung zwischen ihnen ist mühsam.", 420)}</p>
+          <p>${pt("Hier steht die Antwort der Plattform: Sie kennt Verfahren und Werkstoffe der Betriebe und stellt daraus die Kette zusammen.", 330)}</p></div>
       </div>
       <div class="web-innen web-spalten2 web-nutzen">
         <div class="web-karte"><h3>Für Auftraggeber</h3><ul class="web-haken">
-          <li>Ein Projekt für das ganze Produkt statt vieler Einzelaufträge</li>
-          <li>Mehrere Ketten zur Wahl, mit Arbeitstagen, Preis je Stück und Transportwegen</li>
-          <li>Rückfragen kommen am 3D-Modell an, an der Stelle, um die es geht</li>
-          <li>Was im ersten Durchlauf auffällt, fließt in die Unterlagen für die Serie</li></ul></div>
+          <li>${pt("Vorteil: ein Projekt für das ganze Produkt.", 64)}</li>
+          <li>${pt("Vorteil: mehrere Ketten zum Vergleich.", 76)}</li>
+          <li>${pt("Vorteil: Rückfragen direkt am 3D-Modell.", 68)}</li>
+          <li>${pt("Vorteil: der erste Durchlauf verbessert die Serie.", 74)}</li></ul></div>
         <div class="web-karte"><h3>Für Betriebe</h3><ul class="web-haken">
-          <li>Anfragen für Arbeitsschritte, die zu Ihren Verfahren und Werkstoffen passen</li>
-          <li>Unterlagen und 3D-Stände schon vor der Zusage</li>
-          <li>Sie können absagen; die Plattform fragt dann den nächsten passenden Betrieb an</li>
-          <li>Der Träger kommt mit allen Teilen und den Hinweisen der Station davor</li></ul></div>
+          <li>${pt("Vorteil: nur passende Anfragen.", 76)}</li>
+          <li>${pt("Vorteil: Unterlagen vor der Zusage.", 48)}</li>
+          <li>${pt("Vorteil: Absagen ist möglich.", 80)}</li>
+          <li>${pt("Vorteil: Teile kommen mit allen Hinweisen.", 72)}</li></ul></div>
       </div></section>
       <section class="web-abschnitt grau"><div class="web-innen">
-        <div class="web-titel"><h2>So funktioniert es</h2>${zuSeite("ablauf", "Ablauf im Detail&nbsp;→", "pfeil")}</div>
+        <div class="web-titel"><h2>So funktioniert es</h2>${zuSeite("ablauf", "Ablauf im Detail", "pfeil")}</div>
         <ol class="web-schritte">${SCHRITTE_WEB.map(([t, x], i) => `<li>${kreis(i + 1, "gross")}<h3>${t}</h3><p>${x}</p></li>`).join("")}</ol>
       </div></section>
       <section class="web-abschnitt"><div class="web-innen web-spalten2 mitte">
         <div class="web-bildfeld">${TRAEGER_SVG}</div>
-        <div class="web-text"><h2>Der Träger</h2><p>Der Träger ist eine Kiste von 400 × 300 mm mit einem Code an der Seite. Wer ihn scannt, öffnet den Auftrag in der App. Dort liegt der digitale Zwilling des Trägers: jedes Bauteil in seinem Fach, im echten Maßstab und in dem Stand, in dem es gerade ist.</p>
-          <p>Anmerkungen haften an der Stelle des Bauteils, um die es geht, und reisen mit zur nächsten Station.</p>
+        <div class="web-text"><h2>Der Träger</h2><p>${pt("Was der Träger ist und was sein digitaler Zwilling in der App zeigt.", 300)}</p>
+          <p>${pt("Wie Anmerkungen am Bauteil mit zur nächsten Station reisen.", 104)}</p>
           <div class="web-knoepfe">${wBtn("web-handy", "App ansehen")}</div></div>
       </div></section>
       <section class="web-abschnitt grau"><div class="web-innen">
-        <div class="web-titel"><h2>Beispielprojekte</h2>${zuSeite("beispiele", "Alle Beispielprojekte&nbsp;→", "pfeil")}</div>
+        <div class="web-titel"><h2>Beispielprojekte</h2>${zuSeite("beispiele", "Alle Beispielprojekte", "pfeil")}</div>
         <div class="web-raster3">${BEISPIELE.slice(0, 3).map(B => beispielKarte(B, false)).join("")}</div>
       </div></section>
       <section class="web-abschnitt dunkel"><div class="web-innen web-cta">
-        <div><h2>Ihr Betrieb im Netzwerk</h2><p>Tragen Sie ein, welche Verfahren Sie anbieten und welche Werkstoffe Sie verarbeiten. Anfragen bekommen Sie dann für die Arbeitsschritte, die dazu passen.</p></div>
-        <button class="web-btn akzent gross" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button>
+        <div><h2>Aufruf an Betriebe, mitzumachen</h2><p>${pt("Was Betriebe bei der Registrierung angeben und was sie davon haben.", 170)}</p></div>
+        <button class="web-btn hellvoll gross" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button>
       </div></section>`;
   }
   const seitenKopf = (titel, lead) => `<section class="web-seitenkopf"><div class="web-innen"><h1>${titel}</h1>${lead ? `<p class="web-lead">${lead}</p>` : ""}</div></section>`;
   function seiteAblauf() {
     const lang = [
-      ["Endmodell hochladen", "Sie legen ein Projekt an, laden das fertige Produkt als STL oder OBJ hoch und tragen Bezeichnung und Stückzahl ein."],
-      ["Werkstoffe angeben", "Für jeden Werkstoff wählen Sie, wie das Teil entsteht, etwa durch Trennen, Fräsen oder Gießen, und welche Bearbeitungen folgen. Die Auswahl zeigt nur, was ein Betrieb im Netzwerk für diesen Werkstoff kann. Bei mehreren Werkstoffen legen Sie fest, wie sie zusammengebaut werden. Qualitätskontrolle und Versand an Ihre Lieferadresse nehmen Sie bei Bedarf dazu."],
-      ["Kette wählen", "Aus Werkstoffen und Bearbeitungen rechnet die Plattform aus, welche Betriebe infrage kommen. Sie schlägt bis zu drei Ketten vor: eine mit kurzen Wegen, eine mit günstigen Betrieben und eine mit möglichst wenigen Stationen. Jede zeigt Arbeitstage, Preis je Stück und Transporte. Sie wählen eine aus und können jedem Betrieb eine Notiz mitgeben."],
-      ["Betriebe sagen zu", "Jeder Betrieb bekommt seine Schritte mit den 3D-Ständen, an denen er arbeitet. Er kann am Modell eine Rückfrage stellen, zusagen oder absagen. Sagt ein Betrieb ab, fragt die Plattform für denselben Schritt den nächsten Betrieb an, der Verfahren und Werkstoff kann."],
-      ["Der Träger läuft durch die Kette", "Wenn alle zugesagt haben, koppeln Sie einen Träger an den Auftrag und schicken ihn los. Jede Station nimmt ihn an, sieht im Zwilling, was angekommen ist, arbeitet ihren Schritt ab und gibt ihn weiter. Auf der Plattform sehen Sie jederzeit, wo der Träger gerade ist."]
+      ["Endmodell hochladen", pt("Projekt anlegen, Datei hochladen, Bezeichnung und Stückzahl eintragen.", 120)],
+      ["Werkstoffe angeben", pt("Je Werkstoff, wie das Teil entsteht und welche Bearbeitungen folgen; dazu Zusammenbau, Qualitätskontrolle und Versand.", 360)],
+      ["Kette wählen", pt("Wie die Plattform die Betriebe berechnet, welche Ketten sie vorschlägt und was jede Kette zeigt.", 340)],
+      ["Betriebe sagen zu", pt("Was ein Betrieb vorab sieht, wie er nachfragt, zusagt oder absagt, und was bei einer Absage passiert.", 270)],
+      ["Der Träger läuft durch die Kette", pt("Träger koppeln, losschicken, annehmen, Schritt abschließen, weitergeben; der Stand ist jederzeit sichtbar.", 280)]
     ];
-    return seitenKopf("So funktioniert es", "Vom Endmodell bis zur Serie.") + `
+    return seitenKopf("So funktioniert es", pt("Untertitel der Seite in einem Satz.", 36)) + `
       <section class="web-abschnitt"><div class="web-innen"><ol class="web-schritte lang">${lang.map(([t, x], i) => `<li>${kreis(i + 1, "gross")}<div><h3>${t}</h3><p>${x}</p></div></li>`).join("")}</ol></div></section>
       <section class="web-abschnitt grau"><div class="web-innen web-spalten2 oben">
-        <div><h2>Meldungen in vier Stufen</h2><p class="web-text">Was einer Station auffällt, meldet sie direkt am Bauteil. Jede Meldung bekommt eine Stufe, damit klar ist, wie dringend sie ist.</p></div>
+        <div><h2>Meldungen in vier Stufen</h2><p class="web-text">${pt("Wie Stationen Auffälligkeiten am Bauteil melden und wozu die Stufen dienen.", 130)}</p></div>
         <ul class="web-stufen">${ART_LISTE.map(k => `<li><b>${ARTEN[k].name}</b><span>${ARTEN[k].kurz}</span></li>`).join("")}</ul>
       </div></section>
       <section class="web-abschnitt"><div class="web-innen web-spalten2 oben">
         <div><h2>Erstdurchlauf und Serie</h2></div>
-        <div class="web-text"><p>Der erste Durchlauf ist der Prototyp. Kommt der Träger zurück, gehen Sie alle Meldungen durch und entscheiden, was in die Unterlagen übernommen wird. Die geänderten Unterlagen gehen an die Betriebe, und der Auftrag läuft von da an als Serie.</p>
+        <div class="web-text"><p>${pt("Was nach dem ersten Durchlauf passiert und wie aus dem Prototyp eine Serie wird.", 270)}</p>
           <div class="web-knoepfe">${wBtn("web-projekt", "Projekt anlegen", "pri")}</div></div>
       </div></section>`;
   }
   function seiteFuerBetriebe() {
     const ablauf = [
-      ["Anfrage prüfen", "Sie sehen Ihre Schritte, die 3D-Stände bei Ankunft und nach Ihrer Arbeit und die Notiz des Auftraggebers."],
-      ["Zusagen, nachfragen oder absagen", "Eine Rückfrage setzen Sie direkt an die Stelle am Modell. Wenn Sie absagen, übernimmt ein anderer Betrieb den Schritt."],
-      ["Träger annehmen", "Beim Scannen sehen Sie, was im Träger liegt und welche Hinweise die Station davor mitgeschickt hat."],
-      ["Schritt abschließen", "Sie melden Ihren Schritt fertig, und der Transport zur nächsten Station wird angefragt."]
+      ["Anfrage prüfen", pt("Was ein Betrieb in der Anfrage sieht.", 104)],
+      ["Zusagen, nachfragen oder absagen", pt("Wie Rückfragen am Modell gestellt werden und was eine Absage bedeutet.", 118)],
+      ["Träger annehmen", pt("Was beim Scannen des Trägers zu sehen ist.", 100)],
+      ["Schritt abschließen", pt("Wie ein Schritt fertig gemeldet wird und wie es weitergeht.", 88)]
     ];
-    return seitenKopf("Für Betriebe", "Network Production bringt Ihnen Aufträge für die Arbeitsschritte, die Sie anbieten. Die Abstimmung mit den anderen Stationen läuft über den Träger und die App.") + `
+    return seitenKopf("Für Betriebe", pt("Was die Plattform Betrieben bringt, in zwei Sätzen.", 170)) + `
       <section class="web-abschnitt"><div class="web-innen web-spalten2 oben">
         <div><h2>Was Sie angeben</h2></div>
-        <div class="web-text"><p>Name und Adresse Ihres Betriebs, die Verfahren, die Sie anbieten, und die Werkstoffe, die Sie verarbeiten. Danach richtet sich, für welche Schritte die Plattform Sie anfragt. Die Entfernung zu den anderen Stationen fließt in die Kettenvorschläge ein.</p>
+        <div class="web-text"><p>${pt("Welche Angaben ein Betrieb macht und wie die Plattform danach Anfragen verteilt.", 250)}</p>
           <div class="web-knoepfe"><button class="web-btn pri" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button></div></div>
       </div></section>
       <section class="web-abschnitt grau"><div class="web-innen"><h2>So läuft ein Auftrag für Sie</h2>
         <ol class="web-schritte">${ablauf.map(([t, x], i) => `<li>${kreis(i + 1, "gross")}<h3>${t}</h3><p>${x}</p></li>`).join("")}</ol></div></section>`;
   }
   function seiteBeispiele() {
-    return seitenKopf("Beispielprojekte", "Vier Produkte und die Ketten, die die Plattform dafür aus dem aktuellen Netzwerk berechnet.") +
+    return seitenKopf("Beispielprojekte", pt("Ein Satz, was die Beispiele zeigen.", 90)) +
       `<section class="web-abschnitt"><div class="web-innen web-beispiele">${BEISPIELE.map(B => beispielKarte(B, true)).join("")}</div></section>`;
   }
   function seiteNetzWeb() {

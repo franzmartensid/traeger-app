@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Production, Entwurf Loom</title>
+<meta name="description" content="Entwurf der Startseite von Network Production im Stil Loom: Prototypen aus einer Kette von Betrieben, mit einem Träger von Station zu Station.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="seite.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav__in">
+    <a class="wortmarke" href="#top"><img src="../bilder/logo.png" alt="Network Production" width="208" height="40"></a>
+    <nav class="nav__links" aria-label="Website"><a href="../../#ablauf">So funktioniert es</a><a href="../../#betriebe">Für Betriebe</a><a href="../../#beispiele">Beispielprojekte</a><a href="../../">Anmelden</a></nav>
+    <a class="btn btn--still" href="../../">Projekt anlegen</a>
+  </div>
+</header>
+<main id="top">
+  <section class="held">
+    <div class="container held__in">
+      <figure class="held__feld"><video class="video" autoplay muted loop playsinline preload="auto" poster="../../medien/poster.jpg" aria-label="Hände formen eine Vase, Holz wird gebohrt, Stoff genäht, eine Schale bemalt"><source src="../../medien/loop.mp4" type="video/mp4"></video></figure>
+      <div class="held__text">
+        <h1>Hauptaussage der Plattform für Kunden</h1>
+        <div class="held__rechts">
+          <p class="lead">Ein Satz, wie Kunden hier zu ihrem Prototyp kommen.</p>
+          <div class="aktionen"><a class="btn" href="../../">Projekt anlegen</a><a class="link" href="../../">Betrieb registrieren</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="kette">
+    <div class="container zwei zwei--leit">
+      <div class="kopf">
+        <h2>Die Kette</h2>
+        <p class="lead">Wie aus Werkstoffen und Bearbeitung die Kette entsteht. <span class="platz">Dies ist ein Blindtext. An ihm kann.</span></p>
+        <div class="figur"><span class="figur__zahl">19</span><span class="figur__text">Arbeitstage für die Tischleuchte</span></div>
+      </div>
+      <figure class="blatt">
+        <table>
+          <caption>Tischleuchte, Kette mit kurzen Wegen</caption>
+          <thead><tr><th scope="col">Station</th><th scope="col">Verfahren</th><th scope="col">Betrieb</th><th scope="col">Werkstoff</th><th scope="col" class="num">Entfernung</th></tr></thead>
+          <tbody><tr><td class="num">1</td><th scope="row">Laserschneiden</th><td>Schneidtechnik Nord</td><td>Stahl</td><td class="num">12 km</td></tr><tr><td class="num">2</td><th scope="row">CNC-Fräsen Holz</th><td>Tischlerei Nord</td><td>Holz</td><td class="num">8 km</td></tr><tr><td class="num">3</td><th scope="row">Verdrahten</th><td>Elektrotechnik Mitte</td><td>Kunststoff</td><td class="num">13 km</td></tr><tr><td class="num">4</td><th scope="row">Abkanten</th><td>Formteil West</td><td>Stahl</td><td class="num">15 km</td></tr><tr><td class="num">5</td><th scope="row">Nasslackieren, Pulverbeschichten</th><td>Lackiererei Nord</td><td>Holz, Stahl</td><td class="num">10 km</td></tr><tr><td class="num">6</td><th scope="row">Montage</th><td>Montagetechnik Nord</td><td><span class='leer'>alle</span></td><td class="num">9 km</td></tr><tr><td class="num">7</td><th scope="row">Prüfen</th><td>Prüflabor Mitte</td><td><span class='leer'>alle</span></td><td class="num">14 km</td></tr><tr><td class="num">8</td><th scope="row">Verpacken</th><td>Verpackung Nordwest</td><td><span class='leer'>alle</span></td><td class="num">11 km</td></tr></tbody>
+          <tfoot><tr><td></td><th scope="row">Zusammen</th><td>8 Stationen</td><td></td><td class="num">96 km</td></tr></tfoot>
+        </table>
+        <figcaption>Berechnet vom Kettengenerator des Prototyps</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--sand" id="unterwegs">
+    <div class="container zwei zwei--pin">
+      <div class="tafeln">
+        <div class="kopf"><h2>Unterwegs im Träger</h2><p class="lead">Wie der Träger mit den Teilen von Station zu Station geht. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob alle.</span></p></div>
+        <article class="tafel" data-src="../bilder/app-rueckfrage.png" data-alt="Die Rückfrage einer Station zum Biegeradius, als Punkt am 3D-Modell" data-aktiv><h3>Rückfrage am Modell</h3><p>Wie ein Betrieb vor der Zusage eine Rückfrage direkt am 3D-Modell stellt. <span class="platz">Dies ist ein Blindtext. An ihm kann man.</span></p></article><article class="tafel" data-src="../bilder/app-station.png" data-alt="Station 1 sieht ihre Bauteile im Träger und schließt den Schritt ab"><h3>Station 1 ist dran</h3><p>Was eine Station sieht, wenn der Träger bei ihr ist. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob.</span></p></article><article class="tafel" data-src="../bilder/app-annehmen.png" data-alt="Station 2 nimmt den Träger an und liest den Hinweis von Station 1"><h3>Träger annehmen</h3><p>Wie die nächste Station den Träger annimmt und Hinweise liest. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen.</span></p></article><article class="tafel" data-src="../bilder/app-verlauf.png" data-alt="Ein Bauteil mit seinem Verlauf durch die Kette"><h3>Verlauf am Bauteil</h3><p>Wie jedes Bauteil seinen Weg durch die Kette zeigt. <span class="platz">Dies ist ein Blindtext. An ihm kann man.</span></p></article>
+      </div>
+      <div class="pin">
+        <figure class="foto foto--app"><img data-pin-bild src="../bilder/app-rueckfrage.png" alt="Die Rückfrage einer Station zum Biegeradius, als Punkt am 3D-Modell" width="780" height="1632"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="betriebe">
+    <div class="container zwei zwei--gleich">
+      <div class="kopf">
+        <h2>Für Betriebe</h2>
+        <p>Was Betriebe bei der Registrierung angeben und welche Anfragen sie dann bekommen. <span class="platz">Dies ist ein Blindtext. An ihm kann man sehen, ob alle Buchstaben da sind und wie sie aussehen. Manchmal.</span></p>
+        <div class="aktionen"><a class="btn btn--still" href="../../">Betrieb registrieren</a></div>
+      </div>
+      <figure class="foto foto--breit"><img src="../bilder/plattform-ketten.png" alt="Drei berechnete Ketten im Vergleich, mit Arbeitstagen, Preis je Stück und Transporten" width="2880" height="1500" loading="lazy">
+        <figcaption>Drei Ketten zur Wahl, jede mit Arbeitstagen, Preis je Stück und Transporten</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="abschnitt abschnitt--eng" id="fragen">
+    <div class="container zwei zwei--fragen">
+      <div class="kopf"><h2>Fragen</h2></div>
+      <div class="fragen"><div class="frage"><h3>Was kostet ein Projekt?</h3><p>Antwort: wie sich der Preis aus der Kette ergibt. <span class="platz">Dies ist ein.</span></p></div><div class="frage"><h3>Wie lange dauert der erste Durchlauf?</h3><p>Antwort: wovon die Dauer abhängt und wo man sie sieht.</p></div><div class="frage"><h3>Wer ist für die Teile im Träger verantwortlich?</h3><p>Antwort: wer haftet, solange der Träger unterwegs ist.</p></div><div class="frage"><h3>Wie kommt ein Betrieb ins Netzwerk?</h3><p>Antwort: Registrierung mit Verfahren und Werkstoffen.</p></div></div>
+    </div>
+  </section>
+</main>
+<footer class="fuss">
+  <div class="container">
+    <p class="fuss__satz">Abschlusssatz mit der Einladung zum ersten Projekt</p>
+    <div class="aktionen"><a class="btn" href="../../">Projekt anlegen</a><a class="link" href="../../">Betrieb registrieren</a></div>
+    <div class="fuss__zeile">
+      <p>Ein Satz, wofür die Plattform steht. <span class="platz">Dies ist ein Blindtext. An ihm.</span></p>
+      <nav aria-label="Fuß"><a href="../../#ablauf">So funktioniert es</a><a href="../../#betriebe">Für Betriebe</a><a href="../../#beispiele">Beispielprojekte</a></nav>
+    </div>
+    <p class="fuss__klein">Videos: Mixkit (Mixkit-Lizenz). Bildschirmfotos: Prototyp Network Production, Entwurf 4.</p>
+  </div>
+</footer>
+<script>
+(() => {
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  const v = document.querySelector('video.video');
+  const halte = () => { if (!v) return; if (ruhig.matches) { v.removeAttribute('autoplay'); v.pause(); } else { v.play().catch(() => {}); } };
+  halte(); ruhig.addEventListener('change', halte);
+  const bild = document.querySelector('[data-pin-bild]');
+  if (bild && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const p = e.target; bild.src = p.dataset.src; bild.alt = p.dataset.alt;
+      document.querySelectorAll('[data-src]').forEach(x => x.toggleAttribute('data-aktiv', x === p));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('[data-src]').forEach(p => io.observe(p));
+  }
+})();
+</script>
+</body>
+</html>

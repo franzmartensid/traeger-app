@@ -1,0 +1,120 @@
+/* Hallmark · shape: Split Studio · genre: editorial · theme: Loom (deal 1/3, seed plattform-netzwerkfertigung-kunden-laden-b6c6·b6259cab·2026-12-06·r0) · job: sign up · draw: d6615d
+ * hero: Ledge · nav: edge-aligned · footer: letter close · imagery: the product (app captures, platform capture) and the production video · signature: the computed chain set as a pattern-book sheet · loom: ecru
+ * axes: light/roman-serif/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H3 E3 S3 R2 V3 · weakest: R, the draw's pricing table and code sample have no material here, swapped for the chain sheet and the platform capture */
+/* waive 46a-check · the figures (19 days, 96 km, 24 betriebe) are outputs of the prototype's own chain generator, not invented proof */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root { --nav-h: 72px; }
+body { color: var(--color-ink); }
+a { color: inherit; }
+.platz { color: var(--color-muted); }
+.num { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+
+/* Steuerung */
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-lg); border: 0; border-radius: 0; background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-sm)/1 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-accent-2); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.btn--still { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.btn--still:hover { background: var(--color-paper-2); }
+.link { font-weight: 500; padding-block: var(--space-2xs); border-bottom: 2px solid currentColor; text-decoration: none; transition: border-color var(--dur-short) var(--ease-out); }
+.link:hover { border-color: var(--color-accent); }
+.link:focus-visible, .nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+
+/* Kopfzeile: Wortmarke und Aktion an den Rändern */
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-ink) solid var(--color-rule-ink); }
+.nav__in { display: flex; align-items: center; gap: var(--space-xl); height: var(--nav-h); }
+.wortmarke img { height: 40px; width: auto; mix-blend-mode: multiply; }
+.nav__links { display: flex; gap: var(--space-lg); margin-left: auto; font: 500 var(--text-sm)/1 var(--font-body); }
+.nav__links a { text-decoration: none; color: var(--color-ink-2); }
+.nav__links a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* Held: das Video als hohes Feld, der Kopf ruht darunter */
+.held__in { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-xl); min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-xl); }
+.held__feld { margin: 0; min-height: 300px; position: relative; }
+.video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
+.held__text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: end; }
+.held h1 { font-size: var(--text-display); line-height: 1.0; max-width: 14ch; }
+.held__rechts { display: grid; gap: var(--space-lg); padding-bottom: var(--space-xs); }
+.held .lead { color: var(--color-ink-2); }
+
+/* Abschnitte */
+.abschnitt { padding-block: var(--section-gap); }
+.abschnitt--eng { padding-block: var(--section-gap-s); }
+.abschnitt--sand { background: var(--color-paper-2); }
+.kopf { display: grid; gap: var(--space-lg); align-content: start; }
+.kopf .lead, .kopf p { color: var(--color-ink-2); }
+.zwei { display: grid; gap: var(--space-3xl); align-items: start; }
+.zwei--leit { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+.zwei--pin { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.zwei--gleich { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
+.zwei--fragen { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+
+/* Die Kette als Blatt aus dem Musterbuch */
+.figur { display: grid; gap: var(--space-xs); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.figur__zahl { font: 400 var(--text-display)/1 var(--font-display); letter-spacing: var(--tracking-display); }
+.figur__text { font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-muted); max-width: 36ch; }
+.blatt { margin: 0; }
+.blatt table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
+.blatt caption { text-align: left; font: 400 var(--text-2xl)/1.1 var(--font-display); padding-bottom: var(--space-md); }
+.blatt thead th { font: 500 var(--text-sm)/1.3 var(--font-body); color: var(--color-muted); text-align: left; padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: var(--rule-ink) solid var(--color-rule-ink); }
+.blatt td, .blatt tbody th, .blatt tfoot th { padding: var(--space-md) var(--space-sm) var(--space-md) 0; border-bottom: 1px solid var(--color-rule); text-align: left; vertical-align: baseline; }
+.blatt tbody th { font-weight: 500; }
+.blatt td { color: var(--color-ink-2); }
+.blatt .num { text-align: right; padding-right: 0; }
+.blatt td.num:first-child { text-align: left; color: var(--color-muted); }
+.blatt tfoot th, .blatt tfoot td { border-bottom: 0; border-top: var(--rule-ink) solid var(--color-rule-ink); font-weight: 500; color: var(--color-ink); }
+.leer { color: var(--color-muted); }
+.blatt figcaption, .foto figcaption { margin-top: var(--space-sm); font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-muted); }
+
+/* Unterwegs: Tafeln links, das App-Bild bleibt rechts stehen */
+.tafeln { display: grid; gap: var(--space-3xl); }
+.tafel { display: grid; gap: var(--space-sm); align-content: start; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); min-height: 34vh; }
+.tafel[data-aktiv] { border-top: var(--rule-ink) solid var(--color-rule-ink); }
+.tafel h3 { font: 500 var(--text-title)/1.25 var(--font-body); letter-spacing: 0; }
+.tafel p { color: var(--color-ink-2); }
+.pin { position: sticky; top: calc(var(--nav-h) + var(--space-xl)); display: grid; justify-items: center; background: var(--color-paper-3); padding: var(--space-xl); }
+.foto { margin: 0; }
+.foto img { outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px; }
+.foto--app img { width: min(320px, 100%); height: auto; aspect-ratio: 780 / 1632; object-fit: cover; }
+.foto--breit img { width: 100%; height: auto; }
+
+/* Fragen als Zeilen */
+.fragen { border-top: var(--rule-ink) solid var(--color-rule-ink); }
+.frage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); padding-block: var(--space-xl); border-bottom: 1px solid var(--color-rule); }
+.frage h3 { font: 500 var(--text-title)/1.25 var(--font-body); letter-spacing: 0; }
+.frage p { color: var(--color-ink-2); }
+
+/* Fuß: ein Briefschluss */
+.fuss { padding-block: var(--section-gap-s) var(--space-2xl); border-top: var(--rule-ink) solid var(--color-rule-ink); }
+.fuss__satz { font: 400 var(--text-section)/1.04 var(--font-display); letter-spacing: var(--tracking-display); max-width: 20ch; margin-bottom: var(--space-xl); }
+.fuss__zeile { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-lg); margin-top: var(--space-3xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); color: var(--color-ink-2); }
+.fuss__zeile nav { display: flex; gap: var(--space-lg); font-weight: 500; }
+.fuss__zeile nav { flex-wrap: wrap; row-gap: var(--space-xs); }
+.fuss__zeile nav a { text-decoration: none; white-space: nowrap; } .fuss__zeile nav a:hover { text-decoration: underline; }
+.fuss__klein { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  .nav__links { display: none; }
+  .nav__in .btn { margin-left: auto; }
+  .held__in { min-height: 0; }
+  .held__feld { aspect-ratio: 4 / 3; min-height: 0; }
+  .held__text, .zwei--leit, .zwei--pin, .zwei--gleich, .zwei--fragen, .frage { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .pin { position: static; order: -1; }
+  .tafel { min-height: 0; }
+}
+@media (max-width: 40rem) {
+  .blatt thead { display: none; }
+  .blatt tbody tr, .blatt tfoot tr { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; column-gap: var(--space-sm); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+  .blatt tbody td, .blatt tbody th, .blatt tfoot td, .blatt tfoot th { border: 0; padding: 0; }
+  .blatt tbody td:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .blatt tbody td:nth-child(4) { grid-column: 2; grid-row: 3; font-size: var(--text-sm); color: var(--color-muted); }
+  .blatt tbody td:nth-child(5) { grid-column: 3; grid-row: 1; }
+  .blatt tfoot tr { border-top: var(--rule-ink) solid var(--color-rule-ink); border-bottom: 0; }
+  .blatt tfoot td:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .blatt tfoot td:nth-child(4) { display: none; }
+  .blatt tfoot td:nth-child(5) { grid-column: 3; grid-row: 1; }
+}
