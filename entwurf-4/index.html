@@ -996,6 +996,14 @@ html.ansicht-handy .pf-toast { display: none; }
 .folien button { width: 36px; height: 32px; border: 0; background: none; border-radius: 8px; font: 600 18px/1 var(--font); color: var(--ink); cursor: pointer; }
 .folien button:disabled { opacity: .3; cursor: default; }
 .folien span { min-width: 56px; text-align: center; }
+.pf-paar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pf-paar select, .pf-gang select, .pf-zusammen select { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: 500 15px var(--font); background: var(--surface); color: var(--ink); }
+.pf-paar input { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: 400 15px var(--font); width: 220px; }
+.pf-gang select.pf-plus { border-style: dashed; color: var(--grey); }
+.pf-chip.mit-x { display: inline-flex; align-items: center; gap: 4px; padding-right: 4px; }
+.pf-chip.mit-x button { width: 22px; height: 22px; border: 0; border-radius: 5px; background: none; font: 600 14px/1 var(--font); color: var(--grey); cursor: pointer; }
+.pf-stoff { display: block; font: 400 13px/1.3 var(--font); color: var(--grey); }
+.pf-stoffe { margin: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -5406,7 +5414,7 @@ html.ansicht-handy .pf-toast { display: none; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261206163231";
+  const BUILD = "20261206164750";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
@@ -5456,9 +5464,24 @@ html.ansicht-handy .pf-toast { display: none; }
   };
   const ART_FOLGE = ["urformen", "trennen", "holz", "spanen", "drehen", "entgraten", "umformen", "haerten", "schweissen", "beschichten", "elektro", "montage", "pruefen", "verpacken"];
   const ENTSTEHT = { trennen: "Trennen", spanen: "Fräsen", drehen: "Drehen", holz: "Holzbearbeitung", urformen: "Gießen", kaufteil: "Kaufteil" };
-  const ZUSTAND = { umformen: "Umformen", spanen: "Fräsen", drehen: "Drehen", haerten: "Härten", beschichten: "Beschichten", elektro: "Elektromontage" };
+  const ZUSTAND = { entgraten: "Entgraten", umformen: "Umformen", spanen: "Fräsen", drehen: "Drehen", haerten: "Härten", beschichten: "Beschichten", elektro: "Elektromontage" };
   const FUEGEN = { schweissen: "Schweißen", montage: "Montage", elektro: "Elektromontage" };
-  const WERKSTOFFE = ["Stahlblech", "Edelstahl", "Aluminium", "Holz", "Kunststoff", "Messing"];
+  const WERKSTOFFE = ["Stahl", "Edelstahl", "Aluminium", "Messing", "Holz", "Kunststoff"];
+  /* Welche Werkstoffe ein Betrieb verarbeitet. Ohne Angabe alle: Montage, Elektro, Prüfen, Verpacken */
+  const METALL = ["Stahl", "Edelstahl", "Aluminium"];
+  const STOFFE = { W1: METALL, W2: ["Stahl", "Edelstahl"], W3: METALL, W4: METALL, W5: METALL, W6: ["Stahl"], W7: ["Aluminium", "Messing"],
+    W14: ["Holz"], W15: ["Holz"], W16: METALL, W17: METALL.concat("Messing", "Kunststoff"), W20: ["Stahl", "Edelstahl"],
+    W21: METALL.concat("Messing", "Holz", "Kunststoff"), W22: METALL.concat("Holz", "Kunststoff"), W23: METALL.concat("Messing"), W24: METALL };
+  Object.keys(STOFFE).forEach(w => { WERK[w].werkstoffe = STOFFE[w]; });
+  /* Und welche Werkstoffe ein Verfahren überhaupt kann */
+  const ALLE_STOFFE = METALL.concat("Messing", "Holz", "Kunststoff"), SPANBAR = METALL.concat("Messing", "Kunststoff");
+  const VERFAHREN_STOFFE = { "Laserschneiden": METALL, "Plasmaschneiden": ["Stahl", "Edelstahl", "Aluminium"], "Wasserstrahlschneiden": ALLE_STOFFE,
+    "Entgraten": METALL.concat("Messing"), "Abkanten": METALL, "Biegen": METALL, "Fräsen": SPANBAR, "Drehen": SPANBAR, "CNC-Fräsen Holz": ["Holz"],
+    "Gießen": ["Aluminium", "Messing"], "Härten": ["Stahl"], "Pulverbeschichten": METALL, "Nasslackieren": ALLE_STOFFE, "MAG-Schweißen": ["Stahl"], "WIG-Schweißen": METALL };
+  const stoffVon = x => (!x.werkstoff || x.werkstoff === "Stahlblech" ? "Stahl" : x.werkstoff);
+  const verarbeitet = (w, s, v) => (!WERK[w].werkstoffe || WERK[w].werkstoffe.includes(s)) && (!v || !VERFAHREN_STOFFE[v] || VERFAHREN_STOFFE[v].includes(s));
+  /* Eine Bearbeitung ist möglich, wenn im Netz ein Betrieb eines ihrer Verfahren für diese Werkstoffe anbietet */
+  const machbar = (art, stoffe) => art === "kaufteil" || ARBEIT[art].wege.some(x => Object.keys(WERK).some(w => kann(w, x.v) && stoffe.every(s => verarbeitet(w, s, x.v))));
   /* Drei Wege, aus denselben Bestandteilen eine Kette zu machen */
   const VARIANTEN = [
     { key: "laser", name: "Laserschneiden", trennen: "Laserschneiden", wahl: "nah" },
@@ -5478,19 +5501,26 @@ html.ansicht-handy .pf-toast { display: none; }
   const neueId = p => p + Date.now().toString(36) + (++vorfN);
 
   /* ---------- Simulierter Algorithmus: Arbeitsgänge, Betriebe, Ketten ---------- */
+  function gruppenVon(P) {
+    if (P.gruppen.length || P.teile.length < 2) return P.gruppen;
+    return [{ id: "GZ", name: P.titel || "Zusammenbau", art: P.fuegen || "montage", m: P.ende, teile: P.teile.map(t => t.id), zust: [] }];
+  }
   function arbeitsgaenge(P) {
-    const ops = [], letzte = {};
+    const ops = [], letzte = {}, stoffe = {};
     P.teile.forEach(t => {
       let vor = null;
-      if (t.art !== "kaufteil") { vor = { id: t.id + ":0", art: t.art, ziel: t.id, k: 0, m: t.m, nach: [] }; ops.push(vor); }
-      t.zust.forEach((z, i) => { const o = { id: `${t.id}:${i + 1}`, art: z.art, ziel: t.id, k: i + 1, m: z.m, nach: vor ? [vor.id] : [] }; ops.push(o); vor = o; });
+      const s = [stoffVon(t)];
+      stoffe[t.id] = t.art === "kaufteil" ? [] : s;
+      if (t.art !== "kaufteil") { vor = { id: t.id + ":0", art: t.art, ziel: t.id, k: 0, m: t.m, nach: [], stoffe: s }; ops.push(vor); }
+      t.zust.forEach((z, i) => { const o = { id: `${t.id}:${i + 1}`, art: z.art, ziel: t.id, k: i + 1, m: z.m, nach: vor ? [vor.id] : [], stoffe: s }; ops.push(o); vor = o; });
       letzte[t.id] = vor;
     });
-    P.gruppen.forEach(g => {
-      const o = { id: g.id + ":0", art: g.art, ziel: g.id, k: 0, m: g.m, gruppe: true, nach: g.teile.map(id => letzte[id]).filter(Boolean).map(x => x.id) };
+    gruppenVon(P).forEach(g => {
+      const s = stoffe[g.id] = [...new Set(g.teile.reduce((x, id) => x.concat(stoffe[id] || []), []))];
+      const o = { id: g.id + ":0", art: g.art, ziel: g.id, k: 0, m: g.m, gruppe: true, nach: g.teile.map(id => letzte[id]).filter(Boolean).map(x => x.id), stoffe: s };
       ops.push(o);
       let vor = o;
-      g.zust.forEach((z, i) => { const q = { id: `${g.id}:${i + 1}`, art: z.art, ziel: g.id, k: i + 1, m: z.m, nach: [vor.id] }; ops.push(q); vor = q; });
+      g.zust.forEach((z, i) => { const q = { id: `${g.id}:${i + 1}`, art: z.art, ziel: g.id, k: i + 1, m: z.m, nach: [vor.id], stoffe: s }; ops.push(q); vor = q; });
       letzte[g.id] = vor;
     });
     const enden = Object.values(letzte).filter(Boolean).map(x => x.id);
@@ -5503,23 +5533,31 @@ html.ansicht-handy .pf-toast { display: none; }
   }
   const kann = (w, v) => (WERK[w].kompetenzen || []).includes(v);
   const wegVon = o => ARBEIT[o.art].wege.find(x => x.v === o.v) || ARBEIT[o.art].wege[0];
+  const passt = (w, o, v = o.v) => kann(w, v) && (o.stoffe || []).every(s => verarbeitet(w, s, v));
   function ketteBauen(P, V) {
-    const L = [];
+    const L = [], alleW = Object.keys(WERK);
     arbeitsgaenge(P).forEach(o => {
-      L.push(Object.assign({}, o, { v: o.art === "trennen" ? V.trennen : ARBEIT[o.art].wege[0].v }));
-      if (o.art === "trennen" && V.trennen === "Plasmaschneiden") L.push({ id: o.id + ":e", art: "entgraten", ziel: o.ziel, k: o.k, m: null, v: "Entgraten", ebene: o.ebene + .5, entgraten: true });
+      /* Das Verfahren der Variante, wenn es für den Werkstoff einen Betrieb gibt, sonst das erste, das geht */
+      const wege = ARBEIT[o.art].wege.map(x => x.v), lieber = o.art === "trennen" ? V.trennen : wege[0];
+      const geht = v => alleW.some(w => passt(w, o, v));
+      const v = geht(lieber) ? lieber : (wege.find(geht) || lieber);
+      L.push(Object.assign({}, o, { v }));
+      if (v === "Plasmaschneiden") L.push({ id: o.id + ":e", art: "entgraten", ziel: o.ziel, k: o.k, m: null, v: "Entgraten", ebene: o.ebene + .5, entgraten: true, stoffe: o.stoffe });
     });
     L.sort((x, y) => x.ebene - y.ebene || ART_FOLGE.indexOf(x.art) - ART_FOLGE.indexOf(y.art));
-    const verfahren = [...new Set(L.map(o => o.v))], wahl = {};
-    verfahren.forEach(v => {
-      const c = Object.keys(WERK).filter(w => kann(w, v));
+    const verfahren = [...new Set(L.map(o => o.v))];
+    const ordnen = c => {
       if (V.wahl === "nah") c.sort((a, b) => WERK[a].km - WERK[b].km);
       else if (V.wahl === "guenstig") c.sort((a, b) => WERK[a].preis - WERK[b].preis || WERK[a].km - WERK[b].km);
       else c.sort((a, b) => verfahren.filter(x => kann(b, x)).length - verfahren.filter(x => kann(a, x)).length || WERK[a].km - WERK[b].km);
-      wahl[v] = c[0] || null;
-    });
+      return c;
+    };
+    /* Ein Betrieb je Verfahren, wenn einer alle Werkstoffe dafür kann; sonst je Arbeitsgang */
+    const wahl = {};
+    verfahren.forEach(v => { const os = L.filter(o => o.v === v); wahl[v] = ordnen(alleW.filter(w => os.every(o => passt(w, o))))[0] || null; });
+    L.forEach(o => { o.w = wahl[o.v] || ordnen(alleW.filter(w => passt(w, o)))[0] || ordnen(alleW.filter(w => kann(w, o.v)))[0]; });
     const stationen = [];
-    L.forEach(o => { const w = wahl[o.v], s = stationen[stationen.length - 1]; if (s && s.w === w) s.ops.push(o); else stationen.push({ w, ops: [o] }); });
+    L.forEach(o => { const s = stationen[stationen.length - 1]; if (s && s.w === o.w) s.ops.push(o); else stationen.push({ w: o.w, ops: [o] }); });
     stationen.forEach(s => { s.verfahren = [...new Set(s.ops.map(o => o.v))].join(", "); });
     const menge = Math.pow(Math.max(1, +P.stueckzahl || 1), .85);
     let tage = stationen.length + 1, kosten = (stationen.length + 1) * 45, km = 0, vorKm = 0;
@@ -5531,7 +5569,21 @@ html.ansicht-handy .pf-toast { display: none; }
     km += vorKm;
     return { key: V.key, name: V.name, stationen, tage, kosten: Math.round(kosten / Math.max(1, +P.stueckzahl || 1) / 10) * 10, km: Math.round(km), transporte: stationen.length + 1 };
   }
+  /* Werkstoff ohne eigenes 3D-Modell: Ist es der einzige, ist er das Endmodell, sonst ein schlichter Körper */
+  function platzhalter(name, i) {
+    const [b, t] = [[160, 100], [110, 110], [200, 70], [90, 140]][i % 4], m = koerper(false, b, t), id = neueId("M");
+    MODELLE.set(id, m); IDB.legen(id, m);
+    return { id, name, datei: null, min: m.min, max: m.max, ext: m.ext, dreiecke: m.pos.length / 9, draufsicht: draufsicht(m, 256), kontur: kontur(m, 256) };
+  }
+  function modelleErgaenzen(P) {
+    P.teile.forEach((t, i) => {
+      if (t.m && !t.mAuto) return;
+      t.m = P.teile.length === 1 && P.ende ? P.ende : platzhalter((t.name || "").trim() || stoffVon(t), i);
+      t.mAuto = true;
+    });
+  }
   function kettenVarianten(P) {
+    modelleErgaenzen(P);
     const L = VARIANTEN.map(V => ketteBauen(P, V)), sig = k => k.stationen.map(s => s.w + ":" + s.verfahren).join("|");
     return L.filter((k, i) => L.findIndex(x => sig(x) === sig(k)) === i);
   }
@@ -5544,12 +5596,13 @@ html.ansicht-handy .pf-toast { display: none; }
     const opsVon = id => alle.filter(o => o.ziel === id).sort((x, y) => x.k - y.k || (x.entgraten ? 1 : 0) - (y.entgraten ? 1 : 0));
     const stufe = o => (o.m ? Object.assign(metaVon(o.m), { bei: keyOp.get(o.id) }) : { id: null, bei: keyOp.get(o.id) });
     const p = { titel: P.titel, stueckzahl: P.stueckzahl, bauteile: 3, stationen: K.stationen.map((s, i) => ({ key: "k" + (i + 1), w: s.w })), modelle: [], baugruppen: [] };
+    const G = gruppenVon(P);
     P.teile.forEach(t => {
       const ops = opsVon(t.id), o0 = ops.find(o => o.k === 0 && !o.entgraten);
-      p.modelle.push(Object.assign(metaVon(t.m), { name: t.name, entsteht: o0 ? keyOp.get(o0.id) : "AG", stufen: ops.filter(o => o !== o0).map(stufe) }));
+      p.modelle.push(Object.assign(metaVon(t.m), { name: (t.name || "").trim() || stoffVon(t), entsteht: o0 ? keyOp.get(o0.id) : "AG", stufen: ops.filter(o => o !== o0).map(stufe) }));
     });
-    const modellVon = id => { const x = P.teile.find(q => q.id === id) || P.gruppen.find(q => q.id === id); return x && x.m.id; };
-    P.gruppen.forEach(g => {
+    const modellVon = id => { const x = P.teile.find(q => q.id === id) || G.find(q => q.id === id); return x && x.m.id; };
+    G.forEach(g => {
       const ops = opsVon(g.id), o0 = ops.find(o => o.k === 0);
       p.baugruppen.push(Object.assign(metaVon(g.m), { name: g.name, fuegt: keyOp.get(o0.id), teile: g.teile.map(modellVon).filter(Boolean), stufen: ops.filter(o => o !== o0).map(stufe) }));
     });
@@ -5557,6 +5610,7 @@ html.ansicht-handy .pf-toast { display: none; }
     const id = "A-" + String((zahlen.length ? Math.max.apply(null, zahlen) : 0) + 1).padStart(4, "0");
     const uidVonKey = key => (key === "AG" ? "AG" : "S" + key);
     const stationen = K.stationen.map((s, i) => ({ uid: "Sk" + (i + 1), nr: i + 1, werkstatt: s.w, verfahren: s.verfahren, status: "geplant", leistung: "",
+      werkstoffe: [...new Set(s.ops.reduce((x, o) => x.concat(o.stoffe || []), []))],
       notiz: (s.notiz || "").trim() || null, adressen: /Verpacken/.test(s.verfahren) && (P.adresse || "").trim() ? [{ text: P.adresse.trim(), zeit: jetztIso() }] : [] }));
     const unterlagen = [];
     K.stationen.forEach((s, i) => s.ops.forEach(o => { if (o.m) unterlagen.push({ id: "D" + (unterlagen.length + 1), art: "3D-Modell", name: o.m.datei || o.m.name, index: "A", station: i + 1, modell: o.m.id, ablage: null, typ: "", groesse: 0 }); }));
@@ -5572,7 +5626,7 @@ html.ansicht-handy .pf-toast { display: none; }
   function ersatzFuer(a, q) {
     const alt = q.werkstatt, noetig = (q.verfahren || WERK[alt].verfahren).split(", ");
     q.abgesagt = (q.abgesagt || []).concat(alt);
-    const c = Object.keys(WERK).filter(w => !q.abgesagt.includes(w) && noetig.every(v => kann(w, v))).sort((x, y) => WERK[x].km - WERK[y].km);
+    const c = Object.keys(WERK).filter(w => !q.abgesagt.includes(w) && noetig.every(v => kann(w, v) && (q.werkstoffe || []).every(s => verarbeitet(w, s, v)))).sort((x, y) => WERK[x].km - WERK[y].km);
     const neu = c[0];
     q.ersatz = { von: alt, zeit: jetztIso(), neu: neu || null };
     post("AG", a, { titel: `${WERK[alt].name} hat abgesagt`, text: neu ? `Station ${q.nr}: ${WERK[neu].name} angefragt` : `Station ${q.nr}: kein Betrieb gefunden` }, true);
@@ -5653,11 +5707,12 @@ html.ansicht-handy .pf-toast { display: none; }
 
   function seiteNetz() {
     const q = pf.netzSuche.trim().toLowerCase();
-    const L = Object.keys(WERK).filter(w => !q || (WERK[w].name + " " + WERK[w].verfahren + " " + (WERK[w].kompetenzen || []).join(" ")).toLowerCase().includes(q));
+    const L = Object.keys(WERK).filter(w => !q || (WERK[w].name + " " + WERK[w].verfahren + " " + (WERK[w].kompetenzen || []).join(" ") + " " + (WERK[w].werkstoffe || []).join(" ")).toLowerCase().includes(q));
     return `<div class="pf-titelzeile"><h1>Netzwerk</h1><span class="pf-zahl">${Object.keys(WERK).length} Betriebe</span></div>
-      <label class="pf-suche"><span class="sr">Betrieb oder Verfahren suchen</span><input type="search" data-pfb="netzSuche" value="${esc(pf.netzSuche)}" placeholder="Betrieb oder Verfahren" autocomplete="off"></label>
+      <label class="pf-suche"><span class="sr">Betrieb, Verfahren oder Werkstoff suchen</span><input type="search" data-pfb="netzSuche" value="${esc(pf.netzSuche)}" placeholder="Betrieb, Verfahren oder Werkstoff" autocomplete="off"></label>
       <div class="pf-raster">${L.map(w => `<article class="pf-karte pf-betrieb"><h3>${esc(WERK[w].name)}</h3><p class="pf-neben">${esc(WERK[w].adresse.split(", ").pop())}, ${WERK[w].km} km</p>
-        <div class="pf-chips">${(WERK[w].kompetenzen || []).map(k => `<span class="pf-chip">${esc(k)}</span>`).join("")}</div></article>`).join("")}</div>`;
+        <div class="pf-chips">${(WERK[w].kompetenzen || []).map(k => `<span class="pf-chip">${esc(k)}</span>`).join("")}</div>
+        ${WERK[w].werkstoffe ? `<p class="pf-neben pf-stoffe">${WERK[w].werkstoffe.map(esc).join(", ")}</p>` : ""}</article>`).join("")}</div>`;
   }
   function seiteProjekte() {
     const L = state.plattform.projekte.map(P => {
@@ -5670,7 +5725,7 @@ html.ansicht-handy .pf-toast { display: none; }
       ${L ? `<div class="pf-liste">${L}</div>` : '<p class="pf-leer">Noch keine Projekte</p>'}`;
   }
 
-  const SCHRITTE = [["entwurf", "Endmodell"], ["bestandteile", "Bestandteile"], ["ketten", "Kette"], ["gewaehlt", "Senden"]];
+  const SCHRITTE = [["entwurf", "Endmodell"], ["bestandteile", "Werkstoffe"], ["ketten", "Kette"], ["gewaehlt", "Senden"]];
   function stepper(P) {
     const i = { entwurf: 0, bestandteile: 1, suche: 2, ketten: 2, gewaehlt: 3 }[P.status];
     return `<ol class="pf-stepper">${SCHRITTE.map(([, t], k) => `<li class="${k < i ? "fertig" : k === i ? "jetzt" : ""}">${kreisNr(k + 1)}<span>${t}</span></li>`).join("")}</ol>`;
@@ -5684,17 +5739,30 @@ html.ansicht-handy .pf-toast { display: none; }
           <label class="pf-feld"><span>Stückzahl</span><input data-pfp="stueckzahl" type="number" min="1" value="${P.stueckzahl}"></label>
           <button class="pf-btn" type="button" data-act="pf-datei" data-ziel="projekt-ende">${P.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section>
         <section class="pf-karte pf-buehne">${P.ende ? `${bildTag(P.ende, 520, 340, "gross")}<p class="pf-neben">${esc(P.ende.datei || P.ende.name)}</p>` : '<p class="pf-leer">Kein Endmodell</p>'}</section></div>
-        <div class="pf-fuss"><button class="pf-btn pri" type="button" data-act="pf-weiter" ${P.ende && P.teile.length ? "" : "disabled"}>Bestandteile erkennen</button></div>`;
+        <div class="pf-fuss"><button class="pf-btn pri" type="button" data-act="pf-weiter" ${P.ende ? "" : "disabled"}>Weiter</button></div>`;
     }
     if (P.status === "bestandteile") {
-      const zeile = (x, gruppe) => `<div class="pf-teil">${bildTag(x.m, 120, 84)}<span class="pf-rest"><span class="pf-zt">${esc(x.name)}</span>
-          <span class="pf-gang">${(gruppe ? [FUEGEN[x.art] + " aus " + x.teile.map(id => esc(teilName(P, id))).join(" und ")] : [ENTSTEHT[x.art]]).concat(x.zust.map(z => ZUSTAND[z.art])).map(t => `<span class="pf-chip">${t}</span>`).join('<i class="pf-pfeil">→</i>')}</span></span>
-          ${gruppe || x.art === "kaufteil" ? "" : `<label class="pf-feld klein"><span class="sr">Werkstoff</span><select data-pfw="${x.id}">${WERKSTOFFE.map(w => `<option ${w === (x.werkstoff || "Stahlblech") ? "selected" : ""}>${w}</option>`).join("")}</select></label>`}</div>`;
-      return kopf + `<section class="pf-karte"><h2>Bestandteile</h2>${P.teile.map(t => zeile(t, false)).join("")}</section>
-        ${P.gruppen.length ? `<section class="pf-karte"><h2>Baugruppen</h2>${P.gruppen.map(g => zeile(g, true)).join("")}</section>` : ""}
+      const pfeil = '<i class="pf-pfeil">→</i>';
+      const teil = t => {
+        const s = stoffVon(t), ent = Object.keys(ENTSTEHT).filter(a => machbar(a, [s])), weiter = Object.keys(ZUSTAND).filter(a => machbar(a, [s]));
+        return `<div class="pf-teil">${t.m && !t.mAuto ? bildTag(t.m, 120, 84) : ""}<span class="pf-rest">
+            <span class="pf-paar"><select data-pft="werkstoff" data-id="${t.id}" aria-label="Werkstoff">${WERKSTOFFE.map(w => `<option ${w === s ? "selected" : ""}>${w}</option>`).join("")}</select>
+              <input data-pft="name" data-id="${t.id}" value="${esc(t.name)}" placeholder="Bauteil" autocomplete="off" aria-label="Bauteil"></span>
+            <span class="pf-gang"><select data-pft="art" data-id="${t.id}" aria-label="Wie es entsteht">${ent.map(a => `<option value="${a}" ${a === t.art ? "selected" : ""}>${ENTSTEHT[a]}</option>`).join("")}</select>
+              ${t.zust.map((z, i) => `${pfeil}<span class="pf-chip mit-x">${ZUSTAND[z.art] || ""}<button type="button" data-act="pf-t-zweg" data-id="${t.id}" data-i="${i}" aria-label="${ZUSTAND[z.art] || ""} entfernen">×</button></span>`).join("")}
+              ${pfeil}<select class="pf-plus" data-pft="plus" data-id="${t.id}" aria-label="Bearbeitung hinzufügen"><option value="">+ Bearbeitung</option>${weiter.map(a => `<option value="${a}">${ZUSTAND[a]}</option>`).join("")}</select></span></span>
+          ${P.teile.length > 1 ? `<button class="pf-x" type="button" data-act="pf-t-weg" data-id="${t.id}" aria-label="Werkstoff entfernen">×</button>` : ""}</div>`;
+      };
+      const gruppe = g => `<div class="pf-teil">${bildTag(g.m, 120, 84)}<span class="pf-rest"><span class="pf-zt">${esc(g.name)}</span>
+          <span class="pf-gang">${[FUEGEN[g.art] + " aus " + g.teile.map(id => esc(teilName(P, id))).join(" und ")].concat(g.zust.map(z => ZUSTAND[z.art])).map(x => `<span class="pf-chip">${x}</span>`).join(pfeil)}</span></span></div>`;
+      const stoffe = [...new Set(P.teile.filter(t => t.art !== "kaufteil").map(stoffVon))];
+      const zusammen = P.gruppen.length ? `<section class="pf-karte"><h2>Baugruppen</h2>${P.gruppen.map(gruppe).join("")}</section>`
+        : P.teile.length > 1 ? `<section class="pf-karte pf-zusammen"><h2>Zusammenbau</h2><select data-pfz="fuegen" aria-label="Zusammenbau">${Object.keys(FUEGEN).filter(a => machbar(a, stoffe)).map(a => `<option value="${a}" ${a === (P.fuegen || "montage") ? "selected" : ""}>${FUEGEN[a]}</option>`).join("")}</select></section>` : "";
+      return kopf + `<section class="pf-karte"><h2>Werkstoffe</h2>${P.teile.map(teil).join("")}<button class="pf-btn" type="button" data-act="pf-t-neu">+ Werkstoff</button></section>
+        ${zusammen}
         <section class="pf-karte pf-abschluss"><label><input type="checkbox" data-pfp="pruefen" ${P.pruefen ? "checked" : ""}> Qualitätskontrolle</label>
           <label><input type="checkbox" data-pfp="verpacken" ${P.verpacken ? "checked" : ""}> Verpackung und Versand</label></section>
-        <div class="pf-fuss"><button class="pf-btn" type="button" data-act="pf-zurueck-schritt">Zurück</button><button class="pf-btn pri" type="button" data-act="pf-suche">Ketten berechnen</button></div>`;
+        <div class="pf-fuss"><button class="pf-btn" type="button" data-act="pf-zurueck-schritt">Zurück</button><button class="pf-btn pri" type="button" data-act="pf-suche" ${P.teile.length ? "" : "disabled"}>Ketten berechnen</button></div>`;
     }
     if (P.status === "suche") return kopf + sucheHtml(P);
     if (P.status === "ketten") {
@@ -5721,8 +5789,9 @@ html.ansicht-handy .pf-toast { display: none; }
     const alle = P.varianten.reduce((x, K) => x.concat(K.stationen.reduce((y, s) => y.concat(s.ops), [])), []);
     const verfahren = [...new Set(alle.sort((x, y) => ART_FOLGE.indexOf(x.art) - ART_FOLGE.indexOf(y.art)).map(o => o.v))];
     const zeilen = verfahren.map((v, i) => {
-      const da = anteil * verfahren.length > i, betriebe = Object.keys(WERK).filter(w => kann(w, v));
-      return `<li class="${da ? "da" : ""}"><span class="pf-zt">${esc(v)}</span><span class="pf-neben">${da ? betriebe.map(w => esc(WERK[w].name)).join(", ") : "wird angefragt …"}</span>${da ? `<span class="pf-pill ok">${betriebe.length} verfügbar</span>` : ""}</li>`;
+      const os = alle.filter(o => o.v === v), stoffe = [...new Set(os.reduce((x, o) => x.concat(o.stoffe || []), []))];
+      const da = anteil * verfahren.length > i, betriebe = Object.keys(WERK).filter(w => os.some(o => passt(w, o)));
+      return `<li class="${da ? "da" : ""}"><span class="pf-zt">${esc(v)}${stoffe.length && VERFAHREN_STOFFE[v] ? `<small class="pf-stoff">${stoffe.map(esc).join(", ")}</small>` : ""}</span><span class="pf-neben">${da ? betriebe.map(w => esc(WERK[w].name)).join(", ") : "wird angefragt …"}</span>${da ? `<span class="pf-pill ok">${betriebe.length} verfügbar</span>` : ""}</li>`;
     }).join("");
     return `<section class="pf-karte pf-suchlauf"><h2>${anteil < 1 ? "Betriebe werden angefragt" : `${P.varianten.length} Ketten gefunden`}</h2>
       <div class="pf-balken"><i style="width:${Math.round(anteil * 100)}%"></i></div><ol>${zeilen}</ol></section>
@@ -5762,6 +5831,7 @@ html.ansicht-handy .pf-toast { display: none; }
   function seiteProfil(w) {
     const W = WERK[w];
     return `<div class="pf-titelzeile"><h1>${esc(W.name)}</h1></div><section class="pf-karte"><h2>Kompetenzen</h2><div class="pf-chips">${(W.kompetenzen || []).map(k => `<span class="pf-chip">${esc(k)}</span>`).join("")}</div>
+      ${W.werkstoffe ? `<p class="pf-neben pf-stoffe">${W.werkstoffe.map(esc).join(", ")}</p>` : ""}
       <p class="pf-neben">${esc(W.adresse)}, ${W.km} km</p></section>`;
   }
 
@@ -5772,7 +5842,8 @@ html.ansicht-handy .pf-toast { display: none; }
     const zust = (x, typ) => x.zust.map((z, i) => `<div class="pf-zust">${bildTag(z.m, 84, 60, "klein")}<select data-pfv="${typ}-zust" data-id="${x.id}" data-i="${i}">${opt(ZUSTAND, z.art)}</select>
         <button class="pf-x" type="button" data-act="pf-v-weg" data-was="zust" data-id="${x.id}" data-i="${i}" aria-label="Zwischenstand entfernen">×</button></div>`).join("");
     const teile = v.teile.map(t => `<div class="pf-teil">${bildTag(t.m, 120, 84)}<span class="pf-rest"><input data-pfv="teil-name" data-id="${t.id}" value="${esc(t.name)}" autocomplete="off">
-        <select data-pfv="teil-art" data-id="${t.id}">${opt(ENTSTEHT, t.art)}</select>
+        <span class="pf-paar"><select data-pfv="teil-stoff" data-id="${t.id}" aria-label="Werkstoff">${WERKSTOFFE.map(w => `<option ${w === stoffVon(t) ? "selected" : ""}>${w}</option>`).join("")}</select>
+          <select data-pfv="teil-art" data-id="${t.id}" aria-label="Wie es entsteht">${opt(ENTSTEHT, t.art)}</select></span>
         <span class="pf-zuststand">${zust(t, "teil")}<button class="pf-btn klein" type="button" data-act="pf-datei" data-ziel="zust:${t.id}">+ Zwischenstand</button></span></span>
         <button class="pf-x" type="button" data-act="pf-v-weg" data-was="teil" data-id="${t.id}" aria-label="Bestandteil entfernen">×</button></div>`).join("");
     const gruppen = v.gruppen.map((g, gi) => {
@@ -5816,6 +5887,9 @@ html.ansicht-handy .pf-toast { display: none; }
       case "pf-waehlen": if (P) { P.wahl = +el.dataset.i; P.status = "gewaehlt"; render(); } break;
       case "pf-senden": if (P && P.status === "gewaehlt") { const a = auftragAusKette(P, P.varianten[P.wahl]); P.status = "gesendet"; P.auftrag = a.id; render(); toast(`${a.stationen.length} Betriebe angefragt`); } break;
       case "pf-vorfuehrung": vorfuehrungStarten(); break;
+      case "pf-t-neu": if (P) { P.teile.push({ id: neueId("T"), name: "", werkstoff: "Stahl", art: "trennen", m: null, zust: [] }); render(); } break;
+      case "pf-t-weg": if (P) { P.teile = P.teile.filter(t => t.id !== el.dataset.id); P.gruppen.forEach(g => { g.teile = g.teile.filter(id => id !== el.dataset.id); }); render(); } break;
+      case "pf-t-zweg": { const t = P && P.teile.find(q => q.id === el.dataset.id); if (t) { t.zust.splice(+el.dataset.i, 1); render(); } break; }
       case "pf-v-weg": {
         if (el.dataset.was === "teil") vorf.teile = vorf.teile.filter(t => t.id !== el.dataset.id);
         else if (el.dataset.was === "gruppe") vorf.gruppen = vorf.gruppen.filter(g => g.id !== el.dataset.id);
@@ -5839,6 +5913,7 @@ html.ansicht-handy .pf-toast { display: none; }
     const P = pfProjekt();
     if (t.dataset.pfb === "netzSuche") { pf.netzSuche = t.value; renderPlattform(); const s = $('#plattform [data-pfb="netzSuche"]'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } return; }
     if (t.dataset.pfp && P && t.type !== "checkbox") { P[t.dataset.pfp] = t.value; return; }
+    if (t.dataset.pft === "name" && P) { const x = P.teile.find(q => q.id === t.dataset.id); if (x) x.name = t.value; return; }
     if (t.dataset.pfn != null && P && P.wahl != null) { P.varianten[P.wahl].stationen[+t.dataset.pfn].notiz = t.value; return; }
     if (t.dataset.pfv) {
       const x = vorf.teile.find(q => q.id === t.dataset.id) || vorf.gruppen.find(q => q.id === t.dataset.id);
@@ -5854,11 +5929,24 @@ html.ansicht-handy .pf-toast { display: none; }
     const P = pfProjekt();
     if (t.dataset.pfk === "konto") { pf.konto = t.value; pf.seite = t.value === "AG" ? "projekte" : "anfragen"; render(); return; }
     if (t.dataset.pfp && P && t.type === "checkbox") { P[t.dataset.pfp] = t.checked; return; }
-    if (t.dataset.pfw && P) { const x = P.teile.find(q => q.id === t.dataset.pfw); if (x) x.werkstoff = t.value; return; }
+    if (t.dataset.pft && t.dataset.pft !== "name" && P) {
+      const x = P.teile.find(q => q.id === t.dataset.id);
+      if (!x) return;
+      if (t.dataset.pft === "werkstoff") {
+        /* Neuer Werkstoff: Was mit ihm nicht geht, fällt weg */
+        x.werkstoff = t.value;
+        if (!machbar(x.art, [t.value])) x.art = Object.keys(ENTSTEHT).find(a => machbar(a, [t.value])) || "kaufteil";
+        x.zust = x.zust.filter(z => machbar(z.art, [t.value]));
+      } else if (t.dataset.pft === "art") x.art = t.value;
+      else if (t.dataset.pft === "plus" && t.value) x.zust.push({ art: t.value, m: null });
+      render(); return;
+    }
+    if (t.dataset.pfz === "fuegen" && P) { P.fuegen = t.value; return; }
     if (t.dataset.pfv) {
       if (t.tagName !== "SELECT" && t.type !== "checkbox") return;
       const x = vorf.teile.find(q => q.id === t.dataset.id) || vorf.gruppen.find(q => q.id === t.dataset.id);
       if (t.dataset.pfv === "pruefen" || t.dataset.pfv === "verpacken") vorf[t.dataset.pfv] = t.checked;
+      else if (t.dataset.pfv === "teil-stoff" && x) x.werkstoff = t.value;
       else if ((t.dataset.pfv === "teil-art" || t.dataset.pfv === "gruppe-art") && x) x.art = t.value;
       else if (/-zust$/.test(t.dataset.pfv) && x) x.zust[+t.dataset.i].art = t.value;
       vorfSpeichern(); vf.schnapp = []; render();
@@ -5873,7 +5961,7 @@ html.ansicht-handy .pf-toast { display: none; }
       IDB.legen(x.id, MODELLE.get(x.id));
       const m = metaVon(x), name = x.name;
       if (ziel === "ende") vorf.ende = m;
-      else if (ziel === "teil") vorf.teile.push({ id: neueId("T"), name, art: "trennen", m, zust: [] });
+      else if (ziel === "teil") vorf.teile.push({ id: neueId("T"), name, werkstoff: "Stahl", art: "trennen", m, zust: [] });
       else if (ziel === "gruppe") vorf.gruppen.push({ id: neueId("G"), name, art: "schweissen", m, teile: [], zust: [] });
       else if (/^zust:/.test(ziel)) { const t = vorf.teile.find(q => q.id === ziel.slice(5)); if (t) t.zust.push({ art: "umformen", m }); }
       else if (/^gzust:/.test(ziel)) { const g = vorf.gruppen.find(q => q.id === ziel.slice(6)); if (g) g.zust.push({ art: "beschichten", m }); }
@@ -5885,10 +5973,10 @@ html.ansicht-handy .pf-toast { display: none; }
       render();
     }
   }
-  /* Das Endmodell wird in Bestandteile zerlegt. Simuliert: Ist die Vorführung vorbereitet, kommen Bestandteile und Zwischenstände von dort, sonst ist das Endmodell ein Teil. */
+  /* Zum Endmodell der Vorführung gehören die vorbereiteten Bestandteile mit Zwischenständen. Sonst gibt der Auftraggeber die Werkstoffe selbst an. */
   function zerlegen(m) {
-    if (vorfBereit()) return { teile: JSON.parse(JSON.stringify(vorf.teile)), gruppen: JSON.parse(JSON.stringify(vorf.gruppen)), pruefen: vorf.pruefen, verpacken: vorf.verpacken, adresse: vorf.adresse };
-    return { teile: [{ id: "T1", name: m.name, art: "trennen", m, zust: [] }], gruppen: [] };
+    if (vorfBereit() && m && vorf.ende && m.id === vorf.ende.id) return { teile: JSON.parse(JSON.stringify(vorf.teile)), gruppen: JSON.parse(JSON.stringify(vorf.gruppen)), pruefen: vorf.pruefen, verpacken: vorf.verpacken, adresse: vorf.adresse };
+    return { teile: [{ id: neueId("T"), name: "", werkstoff: "Stahl", art: "trennen", m: null, zust: [] }], gruppen: [] };
   }
 
   /* =====================================================================
