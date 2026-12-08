@@ -5641,7 +5641,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261208104643";
+  const BUILD = "20261208170159";
   let fassungGeprueft = 0;
   async function pruefeFassung() {
     if (!/^\d+$/.test(BUILD) || !/^https?:$/.test(location.protocol) || Date.now() - fassungGeprueft < 4000) return;
@@ -6473,16 +6473,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   ];
 
 /* ===== Scrollfilm: vom 3D-Modell zum Prototyp, erzählt aus der Sicht des Bauteils =====
-     Schwarz-weiße Strichgrafik nach den Skizzen der Prozessvisualisierung: wenige, ruhige Linien.
-     Figuren werden als Silhouette gezeichnet (alle Teile erst dick in Tinte, dann hell darüber), so
-     bleibt nur die Außenkontur wie mit einem Stift gezogen; innen nur der Arm vor dem Körper und
-     ein, zwei Linien für Kappe oder Haar. Träger und Bauteil bleiben in der Mitte, die Kamera fährt
-     mit. FILM.bild(P) zeichnet den Zustand bei P (0 bis 10, ein Kapitel je Einheit). */
+     Strichgrafik in Frontansicht nach den Skizzen der Prozessvisualisierung. Menschen als
+     Gliederpuppe: jedes Teil (Kopf, Rumpf, Ärmel, Hand, Hosenbein, Schuh) ist eine feste,
+     gezeichnete Form und wird am Gelenk gedreht. Gehen nach einem Gangzyklus, Greifen über
+     zwei Glieder (Kosinussatz). Die Box bleibt in der Mitte, die Kamera fährt mit.
+     FILM.bild(P) zeichnet den Zustand bei P (0 bis 10, ein Kapitel je Einheit). */
   const FILM = (() => {
-    const BODEN = 530, TINTE = "#2A2A2A", GRUND = "#E0E1DF", DUNKEL = "#CDCFCB";
-    const DUENN = { f: TINTE, w: 1.6 }, MITTEL = { f: "#1E1E1E", w: 1.9 }, STARK = { f: "#151515", w: 2.4 };
-    let STRICH = DUENN;
-    const mit = (st, fn) => { const alt = STRICH; STRICH = st; try { return fn(); } finally { STRICH = alt; } };
+    const BODEN = 530, GRUND = "#E0E1DF", TINTE = "#262626", GRAU = "#4A4A4A", DUNKEL = "#5A5C58", LW = 1.7;
     const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
     const mix = (a, b, t) => a + (b - a) * t;
     const glatt = t => t * t * (3 - 2 * t);
@@ -6492,234 +6489,172 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const rad = g => g * Math.PI / 180;
     const weg = pts => "M" + pts.map(p => n(p[0]) + " " + n(p[1])).join(" L");
     const pmix = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
-    const stil = () => `stroke="${STRICH.f}" stroke-width="${STRICH.w}" stroke-linejoin="round" stroke-linecap="round"`;
-    const pfad = (d, fill = "none", extra = "") => `<path d="${d}" fill="${fill}" ${stil()}${extra}/>`;
-    const poly = (pts, fill = GRUND, extra = "") => pfad(weg(pts) + "Z", fill, extra);
-    const linie = (pts, extra = "") => pfad(weg(pts), "none", extra);
-    const kreis = (c, r, fill = GRUND, extra = "") => `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(Math.max(0, r))}" fill="${fill}" ${stil()}${extra}/>`;
+    const pf = (d, fill = GRUND, w = LW, farbe = GRAU, extra = "") => `<path d="${d}" fill="${fill}" stroke="${farbe}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${extra}/>`;
+    const eck = (x, y, b, h, fill = GRUND, w = LW, farbe = GRAU) => pf(`M${n(x)} ${n(y)}h${n(b)}v${n(h)}h${n(-b)}Z`, fill, w, farbe);
+    const linie = (pts, w = LW, farbe = GRAU, extra = "") => pf(weg(pts), "none", w, farbe, extra);
+    const kreis = (c, r, fill = GRUND, w = LW, farbe = GRAU, extra = "") => `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(r)}" fill="${fill}" stroke="${farbe}" stroke-width="${w}"${extra}/>`;
     const punkt = (c, r, fill = TINTE) => `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(r)}" fill="${fill}"/>`;
     const skal = (c, k, inhalt) => k <= 0.01 ? "" : `<g transform="translate(${n(c[0])} ${n(c[1])}) scale(${k.toFixed(3)}) translate(${n(-c[0])} ${n(-c[1])})">${inhalt}</g>`;
     const text = (x, y, t, gr = 15, gew = 500, anker = "start", fill = TINTE) => `<text x="${n(x)}" y="${n(y)}" font-size="${gr}" font-weight="${gew}" text-anchor="${anker}" fill="${fill}">${t}</text>`;
     const zufall = i => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
-    // glatte Kurve durch Punkte (Catmull-Rom als Bézier)
-    function kurve(pts, zu = true) {
-      const k = pts.length, Q = i => zu ? pts[((i % k) + k) % k] : pts[Math.max(0, Math.min(k - 1, i))];
-      let d = "M" + n(Q(0)[0]) + " " + n(Q(0)[1]);
-      for (let i = 0; i < (zu ? k : k - 1); i++) {
-        const a = Q(i - 1), b = Q(i), c = Q(i + 1), e = Q(i + 2);
-        d += ` C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (e[0] - b[0]) / 6)} ${n(c[1] - (e[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}`;
-      }
-      return d + (zu ? "Z" : "");
-    }
-    const zug = pts => `<path d="${pts.length > 2 ? kurve(pts, false) : weg(pts)}" fill="none" stroke="${STRICH.f}" stroke-width="${STRICH.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    // Silhouette: Teile mit w sind Röhren (Arme, Beine, Pfosten), sonst Flächen; nur die Außenkontur bleibt sichtbar
-    function umriss(teile) {
-      let unten = "", oben = "";
-      const lw = STRICH.w;
-      for (const t of teile) {
-        if (t.w) {
-          const d = t.pts.length > 2 ? kurve(t.pts, false) : weg(t.pts);
-          unten += `<path d="${d}" fill="none" stroke="${STRICH.f}" stroke-width="${n(t.w + 2 * lw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-          oben += `<path d="${d}" fill="none" stroke="${t.fill || GRUND}" stroke-width="${n(t.w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-        } else {
-          unten += `<path d="${t.d}" fill="${STRICH.f}" stroke="${STRICH.f}" stroke-width="${n(2 * lw)}" stroke-linejoin="round"/>`;
-          oben += `<path d="${t.d}" fill="${t.fill || GRUND}"/>`;
-        }
-      }
-      return unten + oben;
-    }
-    const flaecheD = pts => weg(pts) + "Z";
-    const rundD = (c, r) => `M${n(c[0] - r)} ${n(c[1])} A${n(r)} ${n(r)} 0 1 0 ${n(c[0] + r)} ${n(c[1])} A${n(r)} ${n(r)} 0 1 0 ${n(c[0] - r)} ${n(c[1])}Z`;
 
-    /* ---------- Menschen ---------- */
-    function ik(a, z, l1, l2, seite) {
-      let dx = z[0] - a[0], dy = z[1] - a[1], d = Math.hypot(dx, dy) || 0.001;
-      const max = (l1 + l2) * 0.998, min = Math.abs(l1 - l2) + 1, k = d > max ? max / d : d < min ? min / d : 1;
-      dx *= k; dy *= k; d *= k;
-      const g = Math.atan2(dy, dx) + seite * Math.acos(cl((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
-      return [[a[0] + l1 * Math.cos(g), a[1] + l1 * Math.sin(g)], [a[0] + dx, a[1] + dy]];
+    /* ---------- Menschen: Teile als gezeichnete Formen, Knochen entlang +y, Gelenk im Ursprung ---------- */
+    const TEIL = {
+      oberschenkel: "M -10 -6 C -11 6, -9.5 30, -7.5 44 C -7 50, 6.5 51, 7.2 45 C 8.8 30, 11 10, 10 -6 C 6 -11, -6 -11, -10 -6 Z",
+      unterschenkel: "M -7 -4 C -8 12, -7.6 30, -7.2 46 L 7.2 46 C 6.8 30, 6.6 12, 7 -4 C 4 -8, -4 -8, -7 -4 Z",
+      schuh: "M -6 -3 C -8.5 2, -8.5 6.5, -5 7.5 L 15 7.5 C 19.5 7.5, 20 3, 16 1.5 C 11 -0.5, 6 -3.5, 2 -5 Z",
+      oberarm: "M -6.5 -2 C -7 10, -6 22, -5.2 31 C -4.6 35.5, 4.6 35.5, 5.2 31 C 6 22, 7 10, 6.5 -2 C 6 -9, -6 -9, -6.5 -2 Z",
+      unterarm: "M -5 -2 C -5 8, -4.6 18, -4.2 27 L 4.2 27 C 4.6 18, 5 8, 5 -2 C 4 -6, -4 -6, -5 -2 Z",
+      bund: "M -4.5 22 L 4.5 22",
+      hand: "M -4 -1 C -4.6 4, -4.6 9, -2 12 C 0 14, 3.6 13, 4 10 C 4.3 7, 4.4 5, 5.6 3 C 6.6 1.5, 6 -0.6, 4 0 L 4 -1 Z",
+      finger: "M -1.6 10 L -1.1 19 C -0.7 20.6, 1.7 20.6, 1.9 19 L 2.1 10 Z",
+      rumpf: "M -11 4 C -13 -15, -13 -35, -10 -48 C -8 -55, -3 -58, 2 -58 L 6 -57 C 10 -55, 12.5 -48, 12 -38 C 12 -28, 10.5 -18, 11 -8 C 11.5 0, 9 5, 4 6 L -8 6 C -10 6, -11 5, -11 4 Z",
+      traeger: "M 1 -56 C 4 -48, 7.5 -40, 11 -33",
+      kopf: "M -4 3 C -5 -2, -6 -6, -8 -10 C -12 -16, -11 -28, -2 -31 C 6 -33, 12 -28, 12.5 -22 C 13 -20, 14.5 -18.5, 15 -16.5 C 14.5 -15, 13 -14.5, 12.5 -14 C 12.5 -12, 12 -10, 11 -9 C 10 -7.5, 7 -6.5, 4.5 -7 C 4 -3, 4 0, 4 3 Z",
+      ohr: "M -0.5 -21 C -4 -21, -4.5 -14, -0.5 -13.5",
+      dutt: "M -13.5 -31 A 5.6 5.6 0 1 0 -2.3 -31 A 5.6 5.6 0 1 0 -13.5 -31 Z",
+      haar: "M 9 -27 C 4 -33, -9 -33, -11 -22 C -12 -15, -9 -10, -6 -9 C -6 -14, -5 -20, -1 -23 C 3 -25.5, 7 -26, 9 -27 Z",
+      kurzhaar: "M 10 -27 C 6 -32.5, -6 -33, -10 -25 C -11.5 -20, -10 -15, -8 -12 C -7 -16, -6 -20, -3 -23 C 2 -25, 6 -25.5, 10 -27 Z",
+      kappe: "M -11 -20 C -12 -30, -4 -35.5, 3 -35 C 9 -34.5, 13 -30, 13 -24 Z",
+      schild: "M 11 -25 C 16 -26, 21 -25, 23 -23 C 22 -21.5, 16 -22, 11 -22.5 Z",
+      muetze: "M -11 -20 C -12.5 -32, -3 -38, 4 -37 C 10 -36, 13.5 -31, 13 -24 Z",
+      umschlag: "M -11.5 -24 C -4 -26, 5 -28, 13 -28",
+      maske: "M 10 -15 L 16 -14 L 15.5 -8 L 9.5 -8.5 Z",
+    };
+    const BEINE = {
+      stehen: { v: { h: 3, k: 3, f: 0 }, h: { h: -4, k: 3, f: 0 } },
+      schritt: { v: { h: 14, k: 6, f: 0 }, h: { h: -10, k: 6, f: 4 } },
+      beugen: { v: { h: 34, k: 48, f: 0 }, h: { h: 16, k: 38, f: 6 } },
+      hocken: { v: { h: 62, k: 98, f: 0 }, h: { h: 40, k: 88, f: 12 } },
+    };
+    const KNIE = [[0, 4], [0.12, 15], [0.35, 5], [0.55, 32], [0.72, 58], [0.88, 22], [1, 4]];
+    const FUSS = [[0, -12], [0.12, 0], [0.45, 0], [0.58, 18], [0.72, 10], [0.9, -6], [1, -12]];
+    const tab = (K, t) => { for (let i = 1; i < K.length; i++) if (t <= K[i][0]) return mix(K[i - 1][1], K[i][1], glatt((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
+    function zyklus(ph) {
+      const a = ((ph % 1) + 1) % 1, b = (a + 0.5) % 1, c = t => Math.cos(2 * Math.PI * t);
+      const bein = t => ({ h: 22 * c(t) - 2, k: tab(KNIE, t), f: tab(FUSS, t) });
+      return { v: bein(a), h: bein(b), av: { s: -16 * c(a), e: 14 + 10 * Math.max(0, -c(a)) }, ah: { s: -16 * c(b), e: 12 + 8 * Math.max(0, -c(b)) } };
     }
-    // Umriss eines Glieds durch Gelenke mit Breiten, weich verjüngt, runde Enden
-    function glied(J, B) {
-      const k = J.length, L = [], R = [];
-      for (let i = 0; i < k; i++) {
-        const a = J[Math.max(0, i - 1)], c = J[Math.min(k - 1, i + 1)];
-        let dx = c[0] - a[0], dy = c[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
-        let f = 1;
-        if (i > 0 && i < k - 1) {
-          const u = [J[i][0] - J[i - 1][0], J[i][1] - J[i - 1][1]], v = [J[i + 1][0] - J[i][0], J[i + 1][1] - J[i][1]];
-          const cu = (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1);
-          f = Math.min(1.25, 1 / Math.max(0.4, Math.sqrt((1 + cu) / 2)));
-        }
-        const h = B[i] / 2 * f;
-        L.push([J[i][0] - dy * h, J[i][1] + dx * h]); R.push([J[i][0] + dy * h, J[i][1] - dx * h]);
-      }
-      const kappe = (m, w0, r) => [1, 2, 3].map(j => { const w = w0 - j * Math.PI / 4; return [m[0] + Math.cos(w) * r, m[1] + Math.sin(w) * r]; });
-      const aE = Math.atan2(J[k - 1][1] - J[k - 2][1], J[k - 1][0] - J[k - 2][0]), aA = Math.atan2(J[1][1] - J[0][1], J[1][0] - J[0][0]);
-      return kurve([...L, ...kappe(J[k - 1], aE + Math.PI / 2, B[k - 1] / 2), ...R.reverse(), ...kappe(J[0], aA - Math.PI / 2, B[0] / 2)]);
-    }
-    // o: x, y (Hüfte), dir, s, lean, kopf, hv/hh (Hände vorn/hinten), fv/fh (Füße), typ, dingV/dingH, boden, tief, zeigt
+    // o: x, dir, typ, s, lean, kopf, beine, ph (Gangphase), hv/hh (Handziele), fussV/fussH (Fußziele), huefte, zeigt, dingV/dingH, boden
     function figur(o) {
-      const s = o.s || 1.08, d = o.dir || 1, G = o.boden || BODEN;
-      const hip = [o.x, o.y != null ? o.y : G - 95 * s + (o.tief || 0)];
-      const le = rad(o.lean || 0) * d, e = [Math.sin(le), -Math.cos(le)], nf = [-e[1] * d, e[0] * d];
-      const T = 56 * s, hals = [hip[0] + e[0] * T, hip[1] + e[1] * T];
-      const kw = le + rad(o.kopf || 0) * d, a = kw * d;
-      const kopf = [hals[0] + Math.sin(kw) * 15 * s, hals[1] - Math.cos(kw) * 15 * s];
-      const sch = [hals[0] - e[0] * 8 * s + nf[0] * s, hals[1] - e[1] * 8 * s + nf[1] * s];
-      const fv = o.fv || [o.x + d * 7 * s, G - 6 * s], fh = o.fh || [o.x - d * 5 * s, G - 6 * s];
-      const hv = o.hv || [sch[0] + d * 6 * s, sch[1] + 54 * s], hh = o.hh || [sch[0] + d * s, sch[1] + 54 * s];
-      const tp = (u, v) => [hip[0] + e[0] * u * T + nf[0] * v * s, hip[1] + e[1] * u * T + nf[1] * v * s];
-      // Punkt am Kopf: x nach vorn, y nach unten, in Kopfgröße
-      const K = (x, y) => [kopf[0] + d * (x * Math.cos(a) - y * Math.sin(a)) * s, kopf[1] + (x * Math.sin(a) + y * Math.cos(a)) * s];
-      const ovalK = (rx, ry, w0 = 0, w1 = 360, schritt = 30) => { const out = []; for (let w = w0; w0 < w1 ? w < w1 : w > w1; w += w0 < w1 ? schritt : -schritt) out.push(K(Math.cos(rad(w)) * rx, Math.sin(rad(w)) * ry)); return out; };
-      const bein = f => {
-        const [k, an] = ik(hip, f, 47 * s, 46 * s, -d);
-        return [{ d: glied([hip, k, an], [19 * s, 14 * s, 11 * s]) }, { pts: [[an[0] - d * 3 * s, an[1] + 1.5 * s], [an[0] + d * 10 * s, an[1] + 2.5 * s]], w: 9 * s }];
-      };
-      const arm = (h, zeigt) => {
-        const [el, w] = ik(sch, h, 31 * s, 29 * s, d);
-        const wi = Math.atan2(w[1] - el[1], w[0] - el[0]), hand = [w[0] + Math.cos(wi) * 4.5 * s, w[1] + Math.sin(wi) * 4.5 * s];
-        const teile = [{ d: glied([sch, el, w], [12.5 * s, 10 * s, 8 * s]) }, { pts: [w, hand], w: 8.5 * s }];
-        if (zeigt) teile.push({ pts: [hand, [hand[0] + Math.cos(wi) * 8 * s, hand[1] + Math.sin(wi) * 8 * s]], w: 2.4 * s });
-        return { teile, hand, wi: wi * 180 / Math.PI };
-      };
-      const rumpf = { d: kurve([[0, 11.5], [0.45, 11], [0.75, 13], [0.95, 10], [1.04, 2], [1.0, -8], [0.75, -12], [0.4, -10.5], [0.05, -12], [-0.08, -4], [-0.06, 6]].map(([u, v]) => tp(u, v))) };
-      const koerper = [...bein(fv), rumpf, { pts: [[hals[0] - e[0] * 2 * s, hals[1] - e[1] * 2 * s], kopf], w: 9 * s }, { d: kurve(ovalK(10.5, 12.5)) }];
-      const typ = o.typ, kappe = typ === "werk" || typ === "kurier" || typ === "lack";
-      let innen = "";
-      if (typ === "designerin") {
-        koerper.push({ d: rundD(K(-9, -11), 5.6 * s) });
-        innen += zug([K(6, -10.5), K(-1.5, -6.5), K(-6.5, 1), K(-6, 10)]);
-      } else if (typ === "werk2") {
-        innen += zug([K(6.5, -9.5), K(-1, -7.5), K(-7.5, -1.5), K(-9, 6)]);
-      } else if (kappe || typ === "montage") {
-        const hoch = typ === "montage" ? 15.5 : 13.6;
-        koerper.push({ d: kurve([...ovalK(11.4, hoch, -8, -184, 22), K(-11.2, 0), K(10.6, -2)]) });
-        if (kappe) koerper.push({ d: kurve([K(8, -4.5), K(19.5, -2), K(19, 0.6), K(8, -0.6)]) });
-        innen += zug([K(-11, -0.5), K(0, -2.8), K(9.5, -3.6)]);
+      const s = o.s || 1.05, d = o.dir || 1, G = o.boden || BODEN;
+      const zuW = q => [o.x + d * s * q[0], G + s * q[1]];
+      const zuL = q => [(q[0] - o.x) * d / s, (q[1] - G) / s];
+      const dreh = (v, g) => { const r = rad(g); return [v[0] * Math.cos(r) - v[1] * Math.sin(r), v[0] * Math.sin(r) + v[1] * Math.cos(r)]; };
+      const plus = (a, b) => [a[0] + b[0], a[1] + b[1]];
+      const richt = (g, l) => [l * Math.sin(rad(g)), l * Math.cos(rad(g))];
+      const winkel = v => Math.atan2(v[0], v[1]) * 180 / Math.PI;
+      const z = o.ph != null ? zyklus(o.ph) : null;
+      const pre = z ? { v: z.v, h: z.h } : BEINE[o.beine || "stehen"];
+      const fk = b => { const k = richt(b.h, 46), sa = b.h - b.k; return { h: b.h, sa, k, a: plus(k, richt(sa, 44)), f: b.f || 0 }; };
+      let lv = fk(pre.v), lh = fk(pre.h), hip;
+      if (o.huefte) hip = zuL(o.huefte);
+      else {
+        const sohle = l => Math.max(...[[-5, 7.5], [15, 7.5]].map(q => l.a[1] + dreh(q, l.f)[1]));
+        hip = [0, -Math.max(sohle(lv), sohle(lh))];
       }
-      if (typ === "werk" || typ === "werk2" || typ === "montage" || typ === "lack") innen += zug([tp(1.0, -1.5), tp(0.78, 6.5), tp(0.56, 11.5)]);
-      if (typ === "lack") innen += pfad(kurve([K(5, 2.5), K(12.5, 3.2), K(12, 9.5), K(4.5, 8.5)]), GRUND);
-      const aH = arm(hh, false), aV = arm(hv, o.zeigt);
-      let t = umriss([...bein(fh), ...aH.teile]);
-      if (o.dingH) t += o.dingH(aH.hand, aH.wi, d);
-      t += umriss(koerper) + innen + umriss(aV.teile);
-      if (o.dingV) t += o.dingV(aV.hand, aV.wi, d);
+      const ikBein = ziel => {
+        const t = zuL(ziel), v = [t[0] - hip[0], t[1] - hip[1]], dd = Math.min(Math.hypot(v[0], v[1]), 89.5);
+        const h = winkel(v) + Math.acos(cl((46 * 46 + dd * dd - 44 * 44) / (2 * 46 * dd), -1, 1)) * 180 / Math.PI, k = richt(h, 46), sa = winkel([v[0] - k[0], v[1] - k[1]]);
+        return { h, sa, k, a: plus(k, richt(sa, 44)), f: 0 };
+      };
+      if (o.fussV) lv = ikBein(o.fussV);
+      if (o.fussH) lh = ikBein(o.fussH);
+      const lean = o.lean || 0, kw = lean + (o.kopf || 0);
+      const N = plus(hip, dreh([2, -57], lean)), S = plus(hip, dreh([-1, -49], lean));
+      const fkArm = a => { const e = plus(S, richt(a.s, 31)), u = a.s + a.e; return { o: a.s, u, h: u + (a.w || 0), e, w: plus(e, richt(u, 27)) }; };
+      const ikArm = ziel => {
+        const t = zuL(ziel), v = [t[0] - S[0], t[1] - S[1]], dd = Math.min(Math.hypot(v[0], v[1]), 57.4);
+        const so = winkel(v) - Math.acos(cl((31 * 31 + dd * dd - 27 * 27) / (2 * 31 * dd), -1, 1)) * 180 / Math.PI;
+        const e = plus(S, richt(so, 31)), u = winkel([t[0] - e[0], t[1] - e[1]]);
+        return { o: so, u, h: u, e, w: plus(e, richt(u, 27)) };
+      };
+      const av = o.hv ? ikArm(o.hv) : fkArm(z ? z.av : (o.armV || { s: 4, e: 14 }));
+      const ah = o.hh ? ikArm(o.hh) : fkArm(z ? z.ah : (o.armH || { s: -3, e: 10 }));
+      // art: offen (nur Linie), kontur (doppelt breite Linie, Fläche folgt), flaeche (nur Fläche); so verschmelzen Teile zu einem Umriss
+      const T = (name, lp, g, art) => {
+        const w = zuW(lp), st = art === "flaeche" ? `stroke="none"` : `stroke="${GRAU}" stroke-width="${art === "kontur" ? 2 * LW / s : LW / s}" stroke-linejoin="round" stroke-linecap="round"`;
+        return `<path d="${TEIL[name]}" transform="translate(${n(w[0])} ${n(w[1])}) scale(${(d * s).toFixed(3)} ${s.toFixed(3)}) rotate(${n(-g)})" fill="${art === "offen" || art === "kontur" ? "none" : GRUND}" ${st}/>`;
+      };
+      const eins = teile => teile.map(([nm, lp, g]) => T(nm, lp, g, "kontur")).join("") + teile.map(([nm, lp, g]) => T(nm, lp, g, "flaeche")).join("");
+      const bein = l => T("schuh", plus(hip, l.a), -l.f) + eins([["unterschenkel", plus(hip, l.k), l.sa], ["oberschenkel", hip, l.h]]);
+      const arm = (a, zeigt) => (zeigt ? T("finger", a.w, a.h) : "") + T("hand", a.w, a.h) + eins([["unterarm", a.e, a.u], ["oberarm", S, a.o]]) + T("bund", a.e, a.u, "offen");
+      const ding = (a, f) => { const w = zuW(a.w); return `<g transform="translate(${n(w[0])} ${n(w[1])}) scale(${(d * s).toFixed(3)} ${s.toFixed(3)}) rotate(${n(-a.h)})">${f}</g>`; };
+      const typ = o.typ;
+      let kopf = "";
+      if (typ === "designerin") kopf = T("dutt", N, -kw) + T("kopf", N, -kw) + T("haar", N, -kw) + T("ohr", N, -kw, "offen");
+      else if (typ === "werk2") kopf = T("kopf", N, -kw) + T("kurzhaar", N, -kw) + T("ohr", N, -kw, "offen");
+      else if (typ === "montage") kopf = T("kopf", N, -kw) + T("muetze", N, -kw) + T("umschlag", N, -kw, "offen") + T("ohr", N, -kw, "offen");
+      else kopf = T("kopf", N, -kw) + T("kappe", N, -kw) + T("schild", N, -kw) + T("ohr", N, -kw, "offen") + (typ === "lack" ? T("maske", N, -kw) : "");
+      let t = bein(lh) + arm(ah) + (o.dingH ? ding(ah, o.dingH) : "") + bein(lv) + kopf + T("rumpf", hip, -lean);
+      if (typ === "werk" || typ === "werk2" || typ === "montage" || typ === "lack") t += T("traeger", hip, -lean, "offen");
+      t += arm(av, o.zeigt) + (o.dingV ? ding(av, o.dingV) : "");
       return t;
     }
-    // Dinge in der Hand, je eine Form
-    const handy = (an = false) => (h, w, d) => `<g transform="translate(${n(h[0])} ${n(h[1])}) rotate(${d > 0 ? -12 : 12})">${pfad("M-6 -10.5 Q-6 -12.5 -4 -12.5 L4 -12.5 Q6 -12.5 6 -10.5 L6 8.5 Q6 10.5 4 10.5 L-4 10.5 Q-6 10.5 -6 8.5 Z", GRUND)}${an ? punkt([0, -2], 2.4) : ""}</g>`;
-    const pistole = (h, w, d) => `<g transform="translate(${n(h[0])} ${n(h[1])}) rotate(${n(w)}) scale(1 ${d})">${pfad("M-4 -7 L30 -7 L30 0 L7 0 L4 10 L-3 10 Z", GRUND)}</g>`;
-    const schrauber = (h, w, d) => `<g transform="translate(${n(h[0])} ${n(h[1])}) rotate(${n(w)}) scale(1 ${d})">${pfad("M-3 -4.5 L13 -4.5 L13 4.5 L-3 4.5 Z", GRUND)}${linie([[13, 0], [28, 0]])}</g>`;
+    // Dinge in der Hand (Handkoordinaten: Finger entlang +y)
+    const HANDY = an => pf("M -2.5 1 Q -2.5 -0.5 -1 -0.5 L 7 -0.5 Q 8.5 -0.5 8.5 1 L 8.5 16 Q 8.5 17.5 7 17.5 L -1 17.5 Q -2.5 17.5 -2.5 16 Z") + (an ? punkt([3, 8], 2) : "");
+    const PISTOLE = pf("M -3.5 2 L 3.5 2 L 3.5 22 L -3.5 22 Z") + pf("M -1.5 22 L 1.5 22 L 1 28 L -1 28 Z");
+    const SCHRAUBER = pf("M -3 3 L 3 3 L 3 15 L -3 15 Z") + linie([[0, 15], [0, 27]]);
 
-    // Gehen: Füße und Hüfte aus dem zurückgelegten Weg
-    function gang(x0, x1, t, s = 1.08, G = BODEN) {
-      const x = mix(x0, x1, t), w = Math.abs(x1 - x0) * t, ph = w / (40 * s) * Math.PI, bew = t > 0 && t < 1 ? 1 : 0;
-      const d = x1 >= x0 ? 1 : -1, sw = Math.sin(ph) * bew;
-      const fa = [x + d * 15 * s * sw, G - 6 * s - 9 * s * Math.max(0, Math.cos(ph)) * bew];
-      const fb = [x - d * 15 * s * sw, G - 6 * s - 9 * s * Math.max(0, -Math.cos(ph)) * bew];
-      return { x, fv: fa, fh: fb, y: G - 95 * s - 2.5 * s * Math.abs(Math.sin(ph)) * bew, sw };
-    }
-    function laufe(P, wege, x0, G = BODEN) {
-      let x = x0, g = null;
+    // Gehen: Position und Gangphase aus dem zurückgelegten Weg
+    function laufe(P, wege, x0) {
+      let x = x0, ph = null, dir = null;
       for (const [a, b, xa, xb] of wege) {
         if (P >= b) x = xb;
-        else if (P > a) { g = gang(xa, xb, lin(P, a, b), 1.08, G); x = g.x; break; }
+        else if (P > a) { const t = lin(P, a, b); x = mix(xa, xb, glatt(t)); ph = Math.abs(x - xa) / 150; dir = xb >= xa ? 1 : -1; break; }
+        else break;
       }
-      return g || { x, fv: null, fh: null, y: null, sw: 0 };
+      return { x, ph, dir };
     }
 
-    /* ---------- Träger, Bauteil und Zwilling (schräge Projektion) ---------- */
-    const TOP = 105, PY = 420;
-    const pr = (X, Y, Z, ox = 0, oy = 0) => [500 + ox + X + 0.42 * Z, PY + oy - Y - 0.26 * Z];
-    const OBEN = pr(0, TOP, 0);
-    const ring = (r, Y, ox = 0, oy = 0, k = 28) => Array.from({ length: k }, (_, i) => { const w = i / k * 2 * Math.PI; return pr(r * Math.cos(w), Y, r * Math.sin(w), ox, oy); });
-    const flaeche = pts => { let a = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a; };
-    // Rollwagen mit der Box, wie in den Skizzen
-    function traeger(o) {
-      const ox = o.ox || 0, p = (X, Y, Z) => pr(X, Y, Z, ox);
-      let t = "";
-      const rolle = (X, Z) => linie([p(X, -80, Z), p(X, -85, Z)]) + kreis(p(X, -91, Z), 6);
-      t += rolle(92, 50) + linie([p(96, -52, 56), p(96, -80, 56)]);
-      t += poly([p(-100, -78, -58), p(100, -78, -58), p(100, -78, 58), p(-100, -78, 58)]);
-      t += linie([p(-96, -52, -56), p(-96, -80, -56)]) + linie([p(96, -52, -56), p(96, -80, -56)]);
-      t += rolle(-92, -50) + rolle(92, -50);
-      t += poly([p(-100, -50, -58), p(100, -50, -58), p(100, -50, 58), p(-100, -50, 58)]) + linie([p(-100, -50, -58), p(-100, -54, -58), p(100, -54, -58), p(100, -50, -58)]);
-      t += linie([p(100, -52, 0), p(116, -52, 0)]);
-      t += mit(STARK, () => poly([p(92, -50, -52), p(92, 0, -52), p(92, 0, 52), p(92, -50, 52)]) + poly([p(-92, -50, -52), p(92, -50, -52), p(92, 0, -52), p(-92, 0, -52)]) + poly([p(-92, 0, -52), p(92, 0, -52), p(92, 0, 52), p(-92, 0, 52)]));
-      t += linie([p(-92, -7, -52), p(92, -7, -52), p(92, -7, 52)]);
-      t += mit(MITTEL, () => {
-        let b = poly([p(-74, -40, -52), p(-36, -40, -52), p(-36, -16, -52), p(-74, -16, -52)]);
-        if (o.nr) { const q = p(-55, -33, -52); b += text(q[0], q[1], o.nr, 14, 700, "middle"); }
-        else b += linie([p(-68, -25, -52), p(-48, -25, -52)]) + linie([p(-68, -31, -52), p(-54, -31, -52)]);
-        b += poly([p(44, -42, -52), p(76, -42, -52), p(76, -14, -52), p(44, -14, -52)]);
-        [[49, -37], [62, -37], [49, -25], [62, -25]].forEach(([qx, qy]) => { b += `<path d="${weg([p(qx, qy, -52), p(qx + 9, qy, -52), p(qx + 9, qy + 8, -52), p(qx, qy + 8, -52)])}Z" fill="${TINTE}"/>`; });
-        return b;
-      });
-      const hh = o.halter == null ? TOP - 2 : o.halter;
-      if (hh > 2) t += linie([p(0, 0, 0), p(0, hh, 0)], ' stroke-width="2.6"') + poly(ring(9, hh, ox, 0, 14));
+    /* ---------- Dinge in Frontansicht ---------- */
+    const KB = 150, KH = 56;           // Box: Breite, Höhe
+    function kiste(x, unten, nr) {
+      const l = x - KB / 2, o = unten - KH;
+      let t = eck(l, o, KB, KH, GRUND, 2.4, TINTE) + linie([[l, o + 9], [l + KB, o + 9]], 1.6, TINTE);
+      t += eck(l + 14, o + 20, 40, 24, GRUND, 1.6, TINTE);
+      t += nr ? text(l + 34, o + 37, nr, 15, 700, "middle") : linie([[l + 21, o + 29], [l + 43, o + 29]], 1.4, TINTE) + linie([[l + 21, o + 35], [l + 37, o + 35]], 1.4, TINTE);
+      t += eck(l + KB - 44, o + 18, 28, 28, GRUND, 1.6, TINTE);
+      [[0, 0], [12, 0], [0, 12], [12, 12]].forEach(([a, b]) => { t += `<rect x="${n(l + KB - 40 + a)}" y="${n(o + 22 + b)}" width="8" height="8" fill="${TINTE}"/>`; });
       return t;
     }
-    // Schirm: drei Flächen (linke Flanke, Deckfläche, rechte Flanke), um beta abgekantet, Länge in Z ±32
-    function profil(beta, Y = TOP) {
-      const c = Math.cos(rad(beta)) * 50, s = Math.sin(rad(beta)) * 50;
-      return [[-30 - c, Y - s], [-30, Y], [30, Y], [30 + c, Y - s]];
+    const tisch = (x0, x1, y = 420) => eck(x0, y, x1 - x0, 8) + eck(x0 + 12, y + 8, 6, BODEN - y - 8) + eck(x1 - 18, y + 8, 6, BODEN - y - 8);
+    // Schirm im Profil: Blechstreifen mit Dicke; flach, nach oben gekantet (U) oder gewendet (Haube)
+    function streifen(pts, lack) {
+      const d = weg(pts);
+      return `<path d="${d}" fill="none" stroke="${TINTE}" stroke-width="7.4" stroke-linejoin="miter" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="${lack > 0.5 ? DUNKEL : GRUND}" stroke-width="4" stroke-linejoin="miter" stroke-linecap="butt"/>`;
     }
-    function schirm(o) {
-      const ox = o.ox || 0, oy = o.oy || 0, beta = o.beta || 0, pf = profil(beta, TOP + (o.heb || 0)), lack = o.lack || 0;
-      const flaechen = [0, 1, 2].map(i => [pr(pf[i][0], pf[i][1], -32, ox, oy), pr(pf[i + 1][0], pf[i + 1][1], -32, ox, oy), pr(pf[i + 1][0], pf[i + 1][1], 32, ox, oy), pr(pf[i][0], pf[i][1], 32, ox, oy)]);
-      const sichtbar = flaechen.map(f => flaeche(f) < 0);
-      return mit(MITTEL, () => {
-        let t = "";
-        const zeichne = (f, innen) => {
-          t += poly(f, innen ? DUNKEL : GRUND);
-          if (lack > 0.01) t += `<path d="${weg(f)}Z" fill="url(#filmLack)" opacity="${lack.toFixed(2)}"/>`;
-        };
-        flaechen.forEach((f, i) => { if (!sichtbar[i]) zeichne(f, true); });
-        flaechen.forEach((f, i) => { if (sichtbar[i]) zeichne(f, false); });
-        return t;
-      });
+    function schirmProfil(beta, flip, cx, L) {
+      // U-Form auf dem Deckel, Flanken um beta nach oben; flip 0..1 dreht sie zur Haube
+      const c = Math.cos(rad(beta)) * 54, s = Math.sin(rad(beta)) * 54, y0 = -3.5;
+      let pts = [[-28 - c, y0 - s], [-28, y0], [28, y0], [28 + c, y0 - s]];
+      if (flip > 0) {
+        const mitte = [0, y0 - s / 2], w = rad(180 * flip), hub = 30 * Math.sin(Math.PI * flip);
+        pts = pts.map(([x, y]) => { const dx = x - mitte[0], dy = y - mitte[1]; return [mitte[0] + dx * Math.cos(w) - dy * Math.sin(w), mitte[1] + dx * Math.sin(w) + dy * Math.cos(w) - hub]; });
+      }
+      return pts.map(([x, y]) => [cx + x, L + y]);
     }
-    const blechRand = (x, z) => [[-x, -z], [x, -z], [x, z], [-x, z]];
-    function rohblech(ox, oy, mitLoch) {
-      return mit(MITTEL, () => {
-        const aussen = blechRand(92, 42).map(([X, Z]) => pr(X, TOP, Z, ox, oy));
-        if (!mitLoch) return poly(aussen);
-        const innen = blechRand(80, 32).map(([X, Z]) => pr(X, TOP, Z, ox, oy));
-        return `<path d="${weg(aussen)}Z ${weg(innen.reverse())}Z" fill="${GRUND}" fill-rule="evenodd" ${stil()}/>`;
-      });
+    const haube = (cx, yTop) => [[cx - 55, yTop + 46.8], [cx - 28, yTop], [cx + 28, yTop], [cx + 55, yTop + 46.8]];
+    function schirmZeichnen(pts, lack, loch) {
+      if (!loch) return streifen(pts, lack);
+      // Loch in der Mitte der Deckfläche: Streifen in zwei Teile
+      const m = pmix(pts[1], pts[2], 0.5), r = 3.2 / Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
+      return streifen([pts[0], pts[1], pmix(pts[1], pts[2], 0.5 - r)], lack) + streifen([pmix(pts[1], pts[2], 0.5 + r), pts[2], pts[3]], lack) + linie([m, m], 0.1);
     }
-    const KONTUR = (() => {
-      const pts = [], ecken = [[-80, -32], [80, -32], [80, 32], [-80, 32], [-80, -32]];
-      for (let i = 0; i < 4; i++) for (let k = 0; k < 20; k++) pts.push(pmix(ecken[i], ecken[i + 1], k / 20));
-      pts.push(ecken[4]);
-      return pts;
-    })();
-    function fuss(a) {
-      return mit(MITTEL, () => {
-        const r = (Y, rr) => Array.from({ length: 24 }, (_, i) => { const w = i / 24 * 2 * Math.PI; return [a[0] + rr * Math.cos(w) + 0.42 * rr * Math.sin(w), a[1] - Y - 0.26 * rr * Math.sin(w)]; });
-        const scheibe = { d: flaecheD(r(0, 36)) }, deckel = { d: flaecheD(r(8, 36)) }, rand = { d: flaecheD([[a[0] - 38.4, a[1]], [a[0] - 38.4, a[1] - 8], [a[0] + 38.4, a[1] - 8], [a[0] + 38.4, a[1]]]) };
-        return umriss([scheibe, rand, deckel]) + pfad(flaecheD(r(8, 36)), "none") + umriss([{ pts: [[a[0], a[1] - 8], [a[0], a[1] - TOP]], w: 4 }]);
-      });
-    }
-    function zwilling(o) {
-      const a = o.alpha == null ? 1 : o.alpha;
-      if (a <= 0.01) return "";
-      const ex = o.explo || 0, sy = -40 * ex, fy = 26 * ex;
-      const pf = profil(60), Pv = q => pr(q[0], q[1], -32, 0, sy), Ph = q => pr(q[0], q[1], 32, 0, sy);
+    const fussMitStiel = a => eck(a[0] - 36, a[1] - 8, 72, 8, GRUND, 1.8, TINTE) + eck(a[0] - 2.2, a[1] - 100, 4.4, 92, GRUND, 1.6, TINTE) + `<rect x="${n(a[0] + 20)}" y="${n(a[1] - 6)}" width="7" height="4" fill="${TINTE}"/>`;
+    function zwilling(cx, L, alpha, ex, k) {
+      if (alpha <= 0.01) return "";
       const st = `fill="none" stroke="${TINTE}" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"`;
-      const l = pts => `<path d="${weg(pts)}" ${st}/>`;
-      let t = l(pf.map(Ph)) + l(pf.map(Pv));
-      pf.forEach(q => { t += l([Pv(q), Ph(q)]); });
-      t += l([pr(0, 8, 0), pr(0, TOP, 0)]);
-      t += `<path d="${weg(ring(36, 0, 0, fy))}Z" ${st}/>`;
-      return skal(o.mitte || [500, 362], o.k == null ? 1 : o.k, `<g opacity="${a.toFixed(2)}">${t}</g>`);
+      const sy = -40 * ex, fy = 24 * ex;
+      let t = `<path d="${weg(haube(cx, L - 100 + sy))}" ${st}/>`;
+      t += `<path d="M${n(cx)} ${n(L - 8)} L${n(cx)} ${n(L - 100)}" ${st}/>`;
+      t += `<path d="M${n(cx - 36)} ${n(L + fy)} h72 v-8 h-72 Z" ${st}/>`;
+      return skal([cx, L - 50], k, `<g opacity="${alpha.toFixed(2)}">${t}</g>`);
     }
     function datei(c, k, nr = "") {
       if (k <= 0.01) return "";
       const [x, y] = c;
-      let t = mit(MITTEL, () => pfad(`M${x - 15} ${y - 19} L${x + 7} ${y - 19} L${x + 15} ${y - 11} L${x + 15} ${y + 19} L${x - 15} ${y + 19} Z`, GRUND) + linie([[x + 7, y - 19], [x + 7, y - 11], [x + 15, y - 11]]));
+      let t = pf(`M${x - 15} ${y - 19} L${x + 7} ${y - 19} L${x + 15} ${y - 11} L${x + 15} ${y + 19} L${x - 15} ${y + 19} Z`, GRUND, 1.8, TINTE) + linie([[x + 7, y - 19], [x + 7, y - 11], [x + 15, y - 11]], 1.8, TINTE);
       t += text(x, y + 6, "3D", 12, 700, "middle");
       if (nr) t += punkt([x + 15, y - 19], 8) + text(x + 15, y - 15, nr, 10, 700, "middle", GRUND);
       return skal(c, k, t);
@@ -6727,9 +6662,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     function blase(c, art, k, ziel, dunkel = false) {
       if (k <= 0.02) return "";
       const fill = dunkel ? TINTE : GRUND, ink = dunkel ? GRUND : TINTE;
-      const teile = [{ d: rundD(c, 16), fill }];
-      if (ziel) { const w = Math.atan2(ziel[1] - c[1], ziel[0] - c[0]); teile.push({ d: flaecheD([[c[0] + Math.cos(w - 0.5) * 14, c[1] + Math.sin(w - 0.5) * 14], [c[0] + Math.cos(w) * 26, c[1] + Math.sin(w) * 26], [c[0] + Math.cos(w + 0.5) * 14, c[1] + Math.sin(w + 0.5) * 14]]), fill }); }
-      let t = umriss(teile);
+      let t = "";
+      if (ziel) { const w = Math.atan2(ziel[1] - c[1], ziel[0] - c[0]); t += pf(weg([[c[0] + Math.cos(w - 0.5) * 15, c[1] + Math.sin(w - 0.5) * 15], [c[0] + Math.cos(w) * 26, c[1] + Math.sin(w) * 26], [c[0] + Math.cos(w + 0.5) * 15, c[1] + Math.sin(w + 0.5) * 15]]), fill, 1.6, TINTE); }
+      t += kreis(c, 16, fill, 1.6, TINTE);
       const [x, y] = c;
       if (art === "ja") t += `<path d="M${x - 6.5} ${y} L${x - 2} ${y + 4.5} L${x + 7} ${y - 5.5}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
       else if (art === "nein") t += `<path d="M${x - 5.5} ${y - 5.5} L${x + 5.5} ${y + 5.5} M${x + 5.5} ${y - 5.5} L${x - 5.5} ${y + 5.5}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -6739,13 +6674,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     function nadel(c, offen, k = 1) {
       if (k <= 0.02) return "";
       const [x, y] = c;
-      return skal(c, k, mit(MITTEL, () => pfad(`M${x} ${y} C ${x - 4} ${y - 8}, ${x - 9} ${y - 12}, ${x - 9} ${y - 18} A 9 9 0 1 1 ${x + 9} ${y - 18} C ${x + 9} ${y - 12}, ${x + 4} ${y - 8}, ${x} ${y} Z`, offen ? TINTE : GRUND)) + punkt([x, y - 18], 3, offen ? GRUND : TINTE));
+      return skal(c, k, pf(`M${x} ${y} C ${x - 4} ${y - 8}, ${x - 9} ${y - 12}, ${x - 9} ${y - 18} A 9 9 0 1 1 ${x + 9} ${y - 18} C ${x + 9} ${y - 12}, ${x + 4} ${y - 8}, ${x} ${y} Z`, offen ? TINTE : GRUND, 1.8, TINTE) + punkt([x, y - 18], 3, offen ? GRUND : TINTE));
     }
     function bote(a, b, t) {
       if (t <= 0 || t >= 1) return "";
       const m = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 60], u = 1 - t;
       const q = [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]];
-      return mit(MITTEL, () => poly([[q[0] - 9, q[1] - 6.5], [q[0] + 9, q[1] - 6.5], [q[0] + 9, q[1] + 6.5], [q[0] - 9, q[1] + 6.5]]) + linie([[q[0] - 9, q[1] - 6.5], [q[0], q[1] + 1], [q[0] + 9, q[1] - 6.5]]));
+      return eck(q[0] - 9, q[1] - 6.5, 18, 13, GRUND, 1.7, TINTE) + linie([[q[0] - 9, q[1] - 6.5], [q[0], q[1] + 1], [q[0] + 9, q[1] - 6.5]], 1.7, TINTE);
     }
     function scan(von, nach, k) {
       if (k <= 0.02) return "";
@@ -6753,277 +6688,266 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const a = [nach[0] + Math.cos(w) * 11, nach[1] + Math.sin(w) * 11], b = [nach[0] - Math.cos(w) * 11, nach[1] - Math.sin(w) * 11];
       return `<g opacity="${k.toFixed(2)}"><path d="${weg([von, a])} ${weg([von, b])}" stroke="${TINTE}" stroke-width="1" stroke-dasharray="2 3" fill="none"/></g>`;
     }
-
-    /* ---------- Fahrrad und Umgebung ---------- */
-    function rad3(bx, dist) {
-      const r = 26, hy = BODEN - r, vx = bx + 86, w = dist / r;
-      const tr = [bx + 38, BODEN - 32], sattel = [bx + 24, BODEN - 92], lenker = [bx + 72, BODEN - 104];
-      const rad1 = c => kreis(c, r, "none") + linie([[c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r], [c[0] - Math.cos(w) * r, c[1] - Math.sin(w) * r]], ' stroke-width="0.9"') + punkt(c, 2);
-      let t = rad1([bx, hy]) + rad1([vx, hy]);
-      t += linie([[bx, hy], tr, [bx + 70, BODEN - 78], [bx + 28, BODEN - 82], [bx, hy]]) + linie([[bx + 28, BODEN - 82], tr]) + linie([[vx, hy], [bx + 74, BODEN - 92], lenker, [lenker[0] - 8, lenker[1]]]);
-      t += linie([[sattel[0] - 8, sattel[1]], [sattel[0] + 8, sattel[1]]], ' stroke-width="3.2"');
+    // Lastenrad von der Seite: Hinterrad links, Sitz, Lenker, Ladefläche vorn
+    const BAY = [45, 195];
+    function lastenrad(bx, dist, haende) {
+      const r = 26, hy = BODEN - r, hint = [bx - 40, hy], vorn = [bx + 232, hy], w = dist / r;
+      const tr = [bx + 8, BODEN - 34], sattel = [bx - 12, BODEN - 104], lenker = [bx + 36, BODEN - 132];
+      const rad1 = c => kreis(c, r, "none") + linie([[c[0] + Math.cos(w) * r, c[1] + Math.sin(w) * r], [c[0] - Math.cos(w) * r, c[1] - Math.sin(w) * r]], 1) + punkt(c, 2.2, GRAU);
+      let t = rad1(hint) + rad1(vorn);
+      t += linie([hint, tr, [bx + 40, BODEN - 52], [bx + 206, BODEN - 52], [bx + 218, BODEN - 92], vorn]) + linie([hint, [bx - 8, BODEN - 92], tr]) + linie([[bx - 8, BODEN - 92], [sattel[0] + 2, sattel[1] + 4]]);
+      t += linie([[bx + 28, BODEN - 52], [lenker[0] - 2, lenker[1] + 4]]) + linie([[lenker[0] - 8, lenker[1]], [lenker[0] + 6, lenker[1]]], 3);
+      t += pf(`M${n(sattel[0] - 10)} ${n(sattel[1])} Q${n(sattel[0])} ${n(sattel[1] - 5)} ${n(sattel[0] + 10)} ${n(sattel[1])} L${n(sattel[0] + 8)} ${n(sattel[1] + 4)} L${n(sattel[0] - 8)} ${n(sattel[1] + 4)} Z`);
       const kw = dist / 15, pv = [tr[0] + Math.cos(kw) * 13, tr[1] + Math.sin(kw) * 13], ph = [tr[0] - Math.cos(kw) * 13, tr[1] - Math.sin(kw) * 13];
-      t += linie([pv, ph]);
-      t += figur({ x: sattel[0] - 2, y: sattel[1] - 5, dir: 1, s: 1, lean: 30, kopf: -14, typ: "kurier", hv: lenker, hh: [lenker[0] - 4, lenker[1] + 2], fv: [pv[0] - 5, pv[1] - 3], fh: [ph[0] - 5, ph[1] - 3] });
+      t += linie([pv, ph]) + kreis(tr, 5);
+      t += figur({ x: sattel[0], dir: 1, s: 1, typ: "kurier", huefte: [sattel[0] + 1, sattel[1] - 6], lean: 22, kopf: -10, hv: haende ? haende[0] : [lenker[0] + 2, lenker[1] + 1], hh: haende ? haende[1] : [lenker[0] - 2, lenker[1] + 2], fussV: [pv[0], pv[1] - 4], fussH: [ph[0], ph[1] - 4] });
       return t;
     }
-    function baum(x, s = 1) { return umriss([{ pts: [[x, BODEN], [x, BODEN - 72 * s]], w: 7 * s }, { d: rundD([x, BODEN - 110 * s], 40 * s) }]); }
-    function haus(x, b = 120, h = 110) {
-      let t = poly([[x, BODEN], [x, BODEN - h], [x + b / 2, BODEN - h - 46], [x + b, BODEN - h], [x + b, BODEN]]);
-      for (let i = 0; i < 2; i++) t += poly([[x + 22 + i * 50, BODEN - h + 24], [x + 46 + i * 50, BODEN - h + 24], [x + 46 + i * 50, BODEN - h + 52], [x + 22 + i * 50, BODEN - h + 52]]);
-      return t;
-    }
-    function laterne(x) { return umriss([{ pts: [[x, BODEN], [x, BODEN - 170], [x + 22, BODEN - 176]], w: 3 }, { d: flaecheD([[x + 16, BODEN - 178], [x + 34, BODEN - 178], [x + 30, BODEN - 168], [x + 20, BODEN - 168]]) }]); }
-    function stehtisch(x0, x1, y = 430, G = BODEN) {
-      return umriss([{ pts: [[x0 + 12, y], [x0 + 12, G]], w: 3.4 }, { pts: [[x1 - 10, y], [x1 - 10, G]], w: 3.4 }, { pts: [[x1 + 4, y - 6], [x1 + 4, G - 12]], w: 3.4 }, { d: flaecheD([[x0, y + 5], [x0, y], [x0 + 16, y - 10], [x1 + 16, y - 10], [x1, y], [x1, y + 5]]) }]) + linie([[x0, y], [x1, y], [x1 + 16, y - 10]]);
-    }
-    function laptop(ox, inhalt = "") {
-      const b = [[650 + ox, 428], [738 + ox, 428], [750 + ox, 420], [662 + ox, 420]], sc = [[662 + ox, 420], [750 + ox, 420], [736 + ox, 362], [648 + ox, 362]];
-      return mit(MITTEL, () => poly(b) + poly(sc)) + inhalt;
-    }
+    // Wand der Ladefläche vor der Box
+    const ladewand = bx => pf(weg([[bx + BAY[0] - 4, BODEN - 82], [bx + BAY[1] + 4, BODEN - 82], [bx + BAY[1] - 4, BODEN - 52], [bx + BAY[0] + 4, BODEN - 52]]) + "Z");
+    const baum = x => eck(x - 4, BODEN - 74, 8, 74) + kreis([x, BODEN - 112], 42);
+    const haus = x => pf(weg([[x, BODEN], [x, BODEN - 110], [x + 60, BODEN - 156], [x + 120, BODEN - 110], [x + 120, BODEN]]) + "Z") + eck(x + 50, BODEN - 48, 22, 48) + eck(x + 16, BODEN - 92, 24, 24) + eck(x + 80, BODEN - 92, 24, 24);
 
     /* ---------- Zeitplan ---------- */
     const ABSTAND = 1600, STATION = [0, 1, 2, 3, 4, 5].map(i => i * ABSTAND);
-    const kamera = P => ABSTAND * (ab(P, 4.14, 4.84) + ab(P, 6.08, 6.32) + ab(P, 7.08, 7.32) + ab(P, 8.08, 8.32) + ab(P, 9.08, 9.32));
+    const kamera = P => ABSTAND * (ab(P, 4.14, 4.78) + ab(P, 6.12, 6.32) + ab(P, 7.12, 7.32) + ab(P, 8.12, 8.32) + ab(P, 9.12, 9.32));
     function fahrrad(P) {
-      if (P >= 3 && P < 3.42) return { bx: 650 + mix(-900, 0, ab(P, 3, 3.42)), an: true };
-      if (P >= 3.42 && P < 4.86) return { bx: 650, an: true };
-      if (P >= 4.86 && P < 4.98) return { bx: mix(650, 1250, ab(P, 4.86, 4.98)), an: false };
+      if (P >= 3 && P < 3.42) return { bx: mix(-760, 380, ab(P, 3, 3.42)) };
+      if (P >= 3.42 && P < 4.88) return { bx: 380, laden: [4.8, 4.86] };
+      if (P >= 4.88 && P < 4.98) return { bx: mix(380, 1300, ab(P, 4.88, 4.98)) };
       for (const c of [6, 7, 8, 9]) {
-        if (P >= c && P < c + 0.08) return { bx: mix(-260, 650, ab(P, c, c + 0.08)), an: false };
-        if (P >= c + 0.08 && P < c + 0.32) return { bx: 650, an: true };
-        if (P >= c + 0.32 && P < c + 0.42) return { bx: mix(650, 1250, ab(P, c + 0.32, c + 0.42)), an: false };
+        if (P >= c && P < c + 0.07) return { bx: mix(-420, 380, ab(P, c, c + 0.07)) };
+        if (P >= c + 0.07 && P < c + 0.37) return { bx: 380, laden: P < c + 0.2 ? [c + 0.07, c + 0.12] : [c + 0.32, c + 0.37] };
+        if (P >= c + 0.37 && P < c + 0.45) return { bx: mix(380, 1300, ab(P, c + 0.37, c + 0.45)) };
       }
       return null;
     }
-    const wagenX = P => P < 3 ? -2000 : mix(-900, 0, ab(P, 3, 3.42));
+    function kisteLage(P) {
+      if (P < 3) return null;
+      if (P < 3.42) return { x: fahrrad(P).bx + 120, unten: 470 };
+      if (P < 4.8) return { x: 500, unten: 470 };
+      if (P < 4.86) return { x: 500, unten: mix(470, 420, ab(P, 4.8, 4.86)) };
+      for (const c of [6, 7, 8, 9]) {
+        if (P >= c + 0.07 && P < c + 0.12) return { x: 500, unten: mix(420, 470, ab(P, c + 0.07, c + 0.12)) };
+        if (P >= c + 0.12 && P < c + 0.32) return { x: 500, unten: 470 };
+        if (P >= c + 0.32 && P < c + 0.37) return { x: 500, unten: mix(470, 420, ab(P, c + 0.32, c + 0.37)) };
+      }
+      return { x: 500, unten: 420 };
+    }
 
     // Kette oben: A, 1 bis 4, A
     const KX = [230, 338, 446, 554, 662, 770], KY = 58;
     const KAND = [[180, 150], [300, 118], [372, 205], [640, 118], [705, 205], [808, 140], [880, 220], [130, 225]];
     const WAHL = [1, 2, 3, 5];
-    function knoten(c, txt, art) {
-      const fill = art === "fertig" ? TINTE : GRUND, ink = art === "fertig" ? GRUND : TINTE;
-      return mit(art === "zugesagt" ? MITTEL : DUENN, () => kreis(c, 17, fill, art === "offen" || art === "ab" ? ' stroke-dasharray="3 3"' : "")) + text(c[0], c[1] + 5.5, txt, 15, 700, "middle", ink);
-    }
+    const knoten = (c, txt, art) => kreis(c, 17, art === "fertig" ? TINTE : GRUND, art === "zugesagt" ? 2 : 1.5, TINTE, art === "offen" || art === "ab" ? ' stroke-dasharray="3 3"' : "") + text(c[0], c[1] + 5.5, txt, 15, 700, "middle", art === "fertig" ? GRUND : TINTE);
     function kette(P) {
       let t = "";
       const sichtbar = ab(P, 1.2, 1.3);
       if (sichtbar <= 0) return "";
-      const zug2 = ab(P, 1.56, 1.84), linieK = ab(P, 1.72, 1.92);
+      const zug = ab(P, 1.56, 1.84), linieK = ab(P, 1.72, 1.92);
       if (linieK > 0) t += `<path d="M${KX[0]} ${KY} L${n(mix(KX[0], KX[5], linieK))} ${KY}" stroke="${TINTE}" stroke-width="1.4" ${P > 2.9 ? "" : 'stroke-dasharray="4 5"'} fill="none"/>`;
-      const kam = kamera(P) / ABSTAND;
       KAND.forEach((c, i) => {
         const slot = WAHL.indexOf(i), auf = ab(P, 1.22 + i * 0.035, 1.32 + i * 0.035);
-        if (slot < 0) { const k = auf * (1 - ab(P, 1.56, 1.7)); if (k > 0.02) t += skal(c, k, kreis(c, 12)); return; }
-        let pos = pmix(c, [KX[slot + 1], KY], zug2), k = auf;
+        if (slot < 0) { const k = auf * (1 - ab(P, 1.56, 1.7)); if (k > 0.02) t += skal(c, k, kreis(c, 12, GRUND, 1.4, TINTE)); return; }
+        let pos = pmix(c, [KX[slot + 1], KY], zug), k = auf;
         const zusage = [2.08, 2.62, 2.16, 2.86][slot], fertig = [5.96, 6.97, 7.95, 8.95][slot];
         const art = P >= fertig ? "fertig" : P >= zusage ? "zugesagt" : "offen";
         if (slot === 3) {
           const fall = ab(P, 2.6, 2.74);
           pos = [pos[0], pos[1] + fall * 90]; k *= 1 - fall;
-          if (k > 0.02) t += skal(pos, k, zug2 > 0.5 ? knoten(pos, "4", "ab") : kreis(pos, mix(12, 17, zug2)));
+          if (k > 0.02) t += skal(pos, k, zug > 0.5 ? knoten(pos, "4", "ab") : kreis(pos, mix(12, 17, zug), GRUND, 1.4, TINTE));
           const ers = ab(P, 2.7, 2.84);
           if (ers > 0) t += knoten(pmix([940, KY], [KX[4], KY], ers), "4", art);
           return;
         }
-        t += skal(pos, k, zug2 > 0.5 ? knoten(pos, String(slot + 1), art) : kreis(pos, mix(12, 17, zug2)));
+        t += skal(pos, k, zug > 0.5 ? knoten(pos, String(slot + 1), art) : kreis(pos, mix(12, 17, zug), GRUND, 1.4, TINTE));
       });
       const ak = ab(P, 1.64, 1.78);
-      [0, 5].forEach(i => { t += skal([KX[i], KY], ak, mit(STARK, () => kreis([KX[i], KY], 17)) + text(KX[i], KY + 5.5, "A", 15, 700, "middle")); });
+      [0, 5].forEach(i => { t += skal([KX[i], KY], ak, kreis([KX[i], KY], 17, GRUND, 2.4, TINTE) + text(KX[i], KY + 5.5, "A", 15, 700, "middle")); });
       if (P >= 3.72 && ak > 0) {
-        const x = mix(KX[0], KX[5], kam / 5), y = KY - 34;
-        t += skal([x, y], ab(P, 3.72, 3.8), mit(MITTEL, () => poly([[x - 11, y - 7], [x + 11, y - 7], [x + 11, y + 7], [x - 11, y + 7]])) + linie([[x, y + 7], [x, KY - 17]]));
+        const x = mix(KX[0], KX[5], kamera(P) / ABSTAND / 5), y = KY - 34;
+        t += skal([x, y], ab(P, 3.72, 3.8), eck(x - 11, y - 7, 22, 14, GRUND, 1.8, TINTE) + linie([[x, y + 7], [x, KY - 17]], 1.4, TINTE));
       }
       return `<g opacity="${sichtbar.toFixed(2)}">${t}</g>`;
     }
 
     /* ---------- Szene ---------- */
     const ZOOM = 1.1, W = q => [500 + (q[0] - 500) * ZOOM, 540 + (q[1] - 540) * ZOOM];
-    const DEFS = `<defs><pattern id="filmLack" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 L0 5" stroke="${TINTE}" stroke-width="1.1"/></pattern></defs>`;
     function bild(P) {
       P = cl(P, 0, 9.999);
       const cam = kamera(P), hinten = [], vorn = [], ober = [];
       const ox = i => STATION[i] - cam;
       const amPlatz = i => Math.abs(ox(i)) < 1;
       const lege = (i, h, v) => { hinten.push(h); (amPlatz(i) ? vorn : hinten).push(v); };
-      let boden = `<path d="M-300 ${BODEN} L1300 ${BODEN}" stroke="${TINTE}" stroke-width="1.6"/>`;
-      for (let w = Math.floor(cam / 130) * 130 - 130 * 3; w < cam + 1300; w += 130) boden += `<path d="M${n(w - cam)} ${BODEN + 10} L${n(w - cam + 10)} ${BODEN + 10}" stroke="${TINTE}" stroke-width="1.2"/>`;
+      const boden = `<path d="M-300 ${BODEN} L1300 ${BODEN}" stroke="${GRAU}" stroke-width="${LW}"/>`;
       let umg = "";
-      for (let k = 0; k < 5; k++) {
-        const g = STATION[k] + 1000 - cam;
-        if (g > -700 && g < 1100) umg += laterne(g + 150) + baum(g + 250, 1) + haus(g + 330, 120, 110) + baum(g + 505, 0.8);
-      }
+      for (let k = 0; k < 5; k++) { const g = STATION[k] + 1000 - cam; if (g > -700 && g < 1100) umg += baum(g + 205) + haus(g + 285) + baum(g + 445); }
       hinten.push(umg);
-      const wagen = wagenX(P), fr = fahrrad(P), wegFahrt = cam + (fr ? fr.bx : 0);
-      const CODE = pr(60, -28, -52), ETIKETT = pr(-55, -28, -52);
-      const laserU = lin(P, 5.52, 5.82);
-      const W4L = laufe(P, [[8.34, 8.4, 600, 712], [8.44, 8.52, 712, 598], [8.92, 8.98, 598, 900]], 600, 512);
-      const W1L = laufe(P, [[5.1, 5.2, 170, 330], [5.27, 5.31, 330, 236], [5.36, 5.44, 236, 360], [5.47, 5.52, 360, 205], [5.83, 5.88, 205, 372], [5.88, 5.95, 372, 236]], 170);
+      const fr = fahrrad(P), kl = kisteLage(P);
+      const L = kl ? mix(396, kl.unten - KH, ab(P, 3.36, 3.48)) : 396;      // Deckel der Box (vorher schwebt der Zwilling)
+      const CODE = kl ? [kl.x + 45, kl.unten - 24] : [545, 446], ETIKETT = kl ? [kl.x - 41, kl.unten - 24] : [459, 396];
+      const laserU = lin(P, 5.52, 5.8);
+      const W1 = laufe(P, [[5.02, 5.1, 240, 350], [5.2, 5.26, 350, 296], [5.33, 5.42, 296, 352], [5.86, 5.93, 352, 240]], 240);
 
       /* A: Designbüro am Anfang */
       if (Math.abs(ox(0)) < 1300) {
         const o = ox(0);
-        const L = laufe(P, [[3.45, 3.6, 765, 600], [3.84, 3.96, 600, 765], [4.0, 4.1, 765, 840]], 765);
-        const wurf = ab(P, 0.26, 0.36) * (1 - ab(P, 0.4, 0.55));
-        let hv = null, hh = null, lean = 0, kopf = 0, tief = 0, dingV = null, zeigt = false;
-        if (P < 0.6) { hv = pmix([706 + Math.sin(P * 140) * 5 + o, 418], [712 + o, 318], wurf); hh = [726 + o, 421]; lean = mix(25, 8, Math.max(wurf, ab(P, 0.36, 0.5))); kopf = mix(16, -18, ab(P, 0.26, 0.4)); zeigt = true; }
-        else if (P < 2) { hv = [L.x + o - 16, 438]; hh = [L.x + o + 12, 438]; kopf = P < 1.2 ? -6 : -14; }
-        else if (P < 2.7) {
-          const ho = ab(P, 2.3, 2.38) * (1 - ab(P, 2.66, 2.72));
-          if (ho > 0) { hv = pmix([L.x + o - 6, 484], [L.x + o - 32, 384], ho); kopf = mix(-10, 20, ho); dingV = handy(P > 2.4 && P < 2.62); }
-        }
-        else if (P >= 3.45 && P < 3.96) {
-          const sc = ab(P, 3.58, 3.64) * (1 - ab(P, 3.8, 3.86));
-          tief = 16 * sc; lean = 24 * sc; kopf = 10 * sc; dingV = handy(sc > 0.5);
-          hv = sc > 0 ? pmix([L.x + o - 10, 460], [CODE[0] + 24, CODE[1] - 20], sc) : null;
-        }
-        else if (P >= 4 && P < 4.4) { const wi = ab(P, 4.02, 4.08); hv = [L.x + o - 30 + Math.sin(P * 120) * 12 * wi, mix(470, 300, wi)]; kopf = -10 * wi; }
-        const fig = figur({ x: L.x + o, y: L.y != null ? L.y + tief : null, tief, dir: P >= 3.84 && P < 3.96 ? 1 : -1, typ: "designerin", lean, kopf, hv, hh, fv: L.fv, fh: L.fh, dingV, zeigt });
-        const datK = P < 0.6 ? mix(0.7, 1, ab(P, 0, 0.18)) : 0;
-        lege(0, stehtisch(560 + o, 740 + o) + laptop(o, datK > 0 && P < 0.27 ? datei([699 + o, 391], datK) : ""), fig);
-        if (P >= 3.6 && P < 3.9) ober.push(scan(W([CODE[0] + 24 + o, CODE[1] - 24]), W(CODE), ab(P, 3.64, 3.68) * (1 - ab(P, 3.74, 3.78))));
+        const Lg = laufe(P, [[3.45, 3.58, 830, 612], [3.84, 3.96, 612, 830], [4.0, 4.07, 830, 880]], 830);
+        let hv = null, hh = null, lean = 0, kopf = 0, beine = "stehen", dingV = null, zeigt = false, dir = Lg.dir || -1;
+        if (P < 0.6) {
+          const wurf = ab(P, 0.26, 0.34) * (1 - ab(P, 0.42, 0.56));
+          hv = pmix([786 + Math.sin(P * 150) * 4 + o, 411], [760 + o, 326], wurf); hh = [800 + o, 414];
+          lean = mix(16, 4, ab(P, 0.26, 0.36)); kopf = mix(14, -18, ab(P, 0.26, 0.38)); zeigt = wurf > 0.3; beine = "schritt";
+        } else if (P < 2.25) kopf = P < 1.2 ? -8 : -14;
+        else if (P < 2.75) { const ho = ab(P, 2.3, 2.38) * (1 - ab(P, 2.66, 2.72)); if (ho > 0) { hv = pmix([Lg.x + o - 6, 468], [Lg.x + o - 24, 372], ho); kopf = mix(0, 22, ho); dingV = HANDY(P > 2.4 && P < 2.62); } }
+        else if (P >= 3.58 && P < 3.84) { const sc = ab(P, 3.58, 3.63) * (1 - ab(P, 3.78, 3.84)); if (sc > 0) { hv = pmix([Lg.x + o - 8, 460], [CODE[0] + 24, CODE[1] - 18], sc); lean = 14 * sc; kopf = 14 * sc; dingV = HANDY(sc > 0.5); beine = "schritt"; } }
+        else if (P >= 4.0 && P < 4.4) { const wi = ab(P, 4.08, 4.13); if (wi > 0) { hv = [Lg.x + o - 18 + Math.sin(P * 130) * 10 * wi, mix(460, 302, wi)]; kopf = -8 * wi; } }
+        if (P >= 3.96 && P < 4.0) dir = -1;
+        const fig = figur({ x: Lg.x + o, dir, ph: Lg.ph, typ: "designerin", lean, kopf, beine, hv, hh, dingV, zeigt });
+        const lap = eck(752 + o, 413, 48, 7, GRUND, 1.8, TINTE) + pf(weg([[754 + o, 413], [749 + o, 413], [737 + o, 371], [742 + o, 371]]) + "Z", GRUND, 1.8, TINTE);
+        const datK = P < 0.27 ? mix(0.7, 1, ab(P, 0, 0.18)) : 0;
+        lege(0, tisch(660 + o, 820 + o) + lap + (datK > 0 ? datei([745 + o, 340], datK * 0.9) : ""), fig);
+        if (P >= 3.6 && P < 3.9) ober.push(scan(W([CODE[0] + 24 + o, CODE[1] - 22]), W(CODE), ab(P, 3.64, 3.68) * (1 - ab(P, 3.74, 3.78))));
       }
       /* Station 1: Laserschneiden */
       if (Math.abs(ox(1)) < 1300) {
         const o = ox(1);
-        let h = poly([[60 + o, BODEN], [180 + o, BODEN], [200 + o, BODEN - 12], [80 + o, BODEN - 12]]);
-        for (let i = 0; i < (P < 5.34 ? 2 : 1) + (P >= 5.97 ? 1 : 0); i++) h += poly([[66 + o, BODEN - 14 - i * 6], [172 + o, BODEN - 14 - i * 6], [192 + o, BODEN - 26 - i * 6], [86 + o, BODEN - 26 - i * 6]]);
-        h += umriss([{ pts: [[372 + o, BODEN], [372 + o, 206]], w: 10 }, { pts: [[700 + o, BODEN - 30], [700 + o, 206]], w: 10 }, { d: flaecheD([[352 + o, 192], [720 + o, 192], [720 + o, 214], [352 + o, 214]]) }]);
-        h += umriss([{ pts: [[262 + o, BODEN], [262 + o, 432]], w: 3.4 }, { d: flaecheD([[240 + o, 404], [284 + o, 404], [284 + o, 432], [240 + o, 432]]) }]) + punkt([262 + o, 418], 4);
-        const L = W1L;
-        let hv = null, hh = null, lean = 0, kopf = 0, tief = 0, dingV = null;
-        const sc = ab(P, 5.2, 5.23) * (1 - ab(P, 5.25, 5.27));
-        if (sc > 0) { tief = 14 * sc; lean = 22 * sc; kopf = 12 * sc; dingV = handy(sc > 0.5); hv = pmix([L.x + o + 10, 470], [ETIKETT[0] - 34 + o, ETIKETT[1] - 12], sc); }
-        const bueck = ab(P, 5.31, 5.33) * (1 - ab(P, 5.34, 5.36));
-        if (P >= 5.31 && P < 5.34) { tief = 26 * bueck; lean = 30 * bueck; hv = [186 + o, 494]; hh = [176 + o, 500]; kopf = 14; }
-        if (P >= 5.34 && P < 5.47) { const c = blechPos(P); hv = [c[0] - 92, c[1] + 3]; hh = [c[0] - 98, c[1] + 10]; lean = 6; kopf = 8; tief = 10 * bueck; }
-        if (P >= 5.52 && P < 5.83) { hv = [254 + o, 412]; kopf = 4; }
-        if (P >= 5.88 && P < 5.97) { const rq = restPos(P); hv = [rq[0] + 92, rq[1] + 3]; hh = [rq[0] + 98, rq[1] + 10]; lean = 8; }
-        const d1 = P < 5.27 ? 1 : P < 5.34 ? -1 : P < 5.47 ? 1 : P < 5.52 ? -1 : P < 5.88 ? 1 : -1;
-        let v = figur({ x: L.x + o, y: L.y != null ? L.y + tief : null, tief, dir: d1, typ: "werk", lean, kopf, hv, hh, fv: L.fv, fh: L.fh, dingV });
-        v += scan([ETIKETT[0] - 32 + o, ETIKETT[1] - 16], [ETIKETT[0] + o, ETIKETT[1]], sc > 0.9 ? 1 : 0);
-        const ku = KONTUR[Math.min(KONTUR.length - 1, Math.floor(laserU * (KONTUR.length - 1)))];
-        const kp = pr(ku[0], TOP, ku[1], o), kx = kp[0];
-        v += umriss([{ pts: [[kx, 214], [kx, kp[1] - 30]], w: 4 }, { d: flaecheD([[kx - 10, kp[1] - 34], [kx + 10, kp[1] - 34], [kx + 4, kp[1] - 18], [kx - 4, kp[1] - 18]]) }, { d: flaecheD([[kx - 13, 188], [kx + 13, 188], [kx + 13, 218], [kx - 13, 218]]) }]);
-        if (laserU > 0 && laserU < 1) {
-          v += `<path d="M${n(kx)} ${n(kp[1] - 18)} L${n(kx)} ${n(kp[1])}" stroke="${TINTE}" stroke-width="2"/>`;
-          for (let i = 0; i < 4; i++) { const w = rad(210 + zufall(i + Math.floor(P * 400)) * 120), l = 8 + zufall(i * 3 + Math.floor(P * 300)) * 12; v += `<path d="M${n(kx)} ${n(kp[1])} L${n(kx + Math.cos(w) * l)} ${n(kp[1] - Math.sin(w) * l * 0.6 + l * 0.5)}" stroke="${TINTE}" stroke-width="1"/>`; }
-        }
-        lege(1, h, v);
+        let h = tisch(405 + o, 595 + o) + eck(170 + o, 520, 120, 10) + eck(176 + o, 513, 108, 4) + (P < 5.3 ? eck(176 + o, 507, 108, 4) : "");
+        h += eck(386 + o, 250, 12, 280) + eck(602 + o, 250, 12, 280) + eck(378 + o, 238, 244, 14) + eck(364 + o, 378, 22, 20) + punkt([375 + o, 388], 3.4, GRAU);
+        let hv = null, hh = null, lean = 0, kopf = 0, beine = "stehen", dingV = null, dir = W1.dir || 1;
+        const sc = ab(P, 5.1, 5.13) * (1 - ab(P, 5.17, 5.2));
+        if (sc > 0) { hv = pmix([W1.x + o + 8, 470], [ETIKETT[0] - 28 + o, ETIKETT[1] - 6], sc); lean = 14 * sc; kopf = 14 * sc; dingV = HANDY(sc > 0.5); beine = "schritt"; }
+        if (P >= 5.26 && P < 5.33) { const b = ab(P, 5.26, 5.29) * (1 - ab(P, 5.31, 5.33)); dir = -1; beine = b > 0.5 ? "hocken" : "beugen"; lean = 34 * b; kopf = 10; hv = [282 + o, 508]; hh = [270 + o, 510]; }
+        if (P >= 5.31 && P < 5.47) { const c = blechPos(P); hv = [c[0] - 100, c[1] + 2]; hh = [c[0] - 106, c[1] + 6]; lean = 4; kopf = 10; dir = 1; }
+        if (P >= 5.47 && P < 5.84) { hv = [377 + o, 392]; kopf = P < 5.52 ? 0 : 6; beine = "schritt"; }
+        const v = figur({ x: W1.x + o, dir, ph: W1.ph, typ: "werk", lean, kopf, beine, hv, hh, dingV }) + scan([ETIKETT[0] - 26 + o, ETIKETT[1] - 10], [ETIKETT[0] + o, ETIKETT[1]], sc > 0.9 ? 1 : 0);
+        // Laserkopf
+        const kx = (laserU < 0.5 ? mix(418, 500, glatt(laserU * 2)) : mix(500, 582, glatt(laserU * 2 - 1))) + o, ky = L - 8;
+        let kopfL = eck(kx - 12, 252, 24, 14) + eck(kx - 2.5, 266, 5, ky - 18 - 266) + pf(weg([[kx - 7, ky - 18], [kx + 7, ky - 18], [kx + 2.5, ky - 8], [kx - 2.5, ky - 8]]) + "Z");
+        const schnitt = [0.04, 0.5, 0.96].some(u => Math.abs(laserU - u) < 0.035) && laserU < 1;
+        if (laserU > 0 && laserU < 1) kopfL += linie([[kx, ky - 8], [kx, L - 3]], 2, TINTE);
+        if (schnitt) for (let i = 0; i < 4; i++) { const w = rad(200 + zufall(i + Math.floor(P * 400)) * 140), l = 8 + zufall(i * 3 + Math.floor(P * 300)) * 10; kopfL += linie([[kx, L - 3], [kx + Math.cos(w) * l, L - 3 - Math.sin(w) * l * 0.4 + l * 0.6]], 1, TINTE); }
+        lege(1, h, kopfL + v);
       }
-      /* Station 2: Anmerkung und Abkanten */
-      const ramme = mix(176, OBEN[1] - 84, ab(P, 6.76, 6.84) * (1 - ab(P, 6.9, 6.97)));
+      /* Station 2: Anmerkung, Kanten, Wenden */
+      const ramm = mix(210, L - 51, ab(P, 6.72, 6.77) * (1 - ab(P, 6.8, 6.85)));
+      const W2 = laufe(P, [[6.45, 6.52, 720, 642], [6.93, 6.98, 642, 720]], 720);
       if (Math.abs(ox(2)) < 1300) {
         const o = ox(2);
-        let h = umriss([{ pts: [[352 + o, BODEN], [352 + o, 164]], w: 22 }, { pts: [[650 + o, BODEN - 30], [650 + o, 164]], w: 22 }, { d: flaecheD([[336 + o, 148], [668 + o, 148], [668 + o, 168], [336 + o, 168]]) }]);
-        h += umriss([{ pts: [[730 + o, BODEN], [730 + o, 430]], w: 3.4 }, { d: flaecheD([[704 + o, 404], [756 + o, 404], [756 + o, 430], [704 + o, 430]]) }]) + punkt([730 + o, 417], 4.5);
-        const L = laufe(P, [[6.36, 6.46, 860, 640], [6.7, 6.75, 640, 790], [6.97, 7.0, 790, 880]], 860);
-        let hv = null, hh = null, lean = 0, kopf = 0, dingV = null;
-        const tel = ab(P, 6.46, 6.5) * (1 - ab(P, 6.68, 6.7));
-        if (tel > 0) { dingV = handy(P > 6.5 && P < 6.6); hv = pmix([L.x + o - 8, 488], [L.x + o - 24, 382], tel); hh = pmix([L.x + o + 4, 488], [L.x + o - 20 + Math.sin(P * 260) * 2, 386], tel); kopf = mix(-6, 16, tel); }
-        if (P >= 6.75 && P < 6.97) { hv = [722 + o, 412]; hh = [740 + o, 412]; lean = 14; kopf = 6; }
-        if (P >= 6.44 && P < 6.47) kopf = 20;
-        let v = umriss([{ d: flaecheD([[336 + o, ramme], [668 + o, ramme], [668 + o, ramme + 30], [336 + o, ramme + 30]]) }, { d: flaecheD([[470 + o, ramme + 28], [530 + o, ramme + 28], [503 + o, ramme + 84], [497 + o, ramme + 84]]) }]);
-        v += figur({ x: L.x + o, y: L.y, dir: (P >= 6.7 && P < 6.75) || P >= 6.97 ? 1 : -1, typ: "werk2", lean, kopf, hv, hh, fv: L.fv, fh: L.fh, dingV });
-        const tq = W([L.x + o - 24, 380]);
-        ober.push(bote(tq, [KX[0], KY], lin(P, 6.52, 6.6)) + bote([KX[0], KY], tq, lin(P, 6.61, 6.67)) + blase(W([L.x + o - 40, 318]), "ja", ab(P, 6.66, 6.69) * (1 - ab(P, 6.74, 6.76)), W([L.x + o - 22, 360])));
-        lege(2, h, v);
+        let h = eck(385 + o, 200, 16, 330) + eck(599 + o, 200, 16, 330) + eck(375 + o, 186, 250, 18) + tisch(405 + o, 595 + o) + eck(615 + o, 378, 22, 20) + punkt([626 + o, 388], 3.4, GRAU);
+        let hv = null, hh = null, lean = 0, kopf = 0, beine = "stehen", dingV = null, dir = W2.dir || -1;
+        const tel = ab(P, 6.52, 6.56) * (1 - ab(P, 6.66, 6.69));
+        if (tel > 0) { dingV = HANDY(P > 6.56 && P < 6.62); hv = pmix([W2.x + o - 6, 468], [W2.x + o - 22, 374], tel); kopf = mix(10, 22, tel); }
+        if (P >= 6.69 && P < 6.85) { hv = [624 + o, 390]; lean = 8; kopf = 8; beine = "schritt"; }
+        if (P >= 6.85 && P < 6.93) { const sp = schirmProfil(60, ab(P, 6.86, 6.92), 500, L); hv = [sp[3][0] + o + 4, sp[3][1]]; hh = [sp[2][0] + o + 8, sp[2][1] + 4]; lean = 14; kopf = 12; beine = "schritt"; }
+        if (P >= 6.48 && P < 6.52) kopf = 18;
+        const ram = eck(405 + o, ramm, 190, 18) + pf(weg([[470 + o, ramm + 18], [530 + o, ramm + 18], [522 + o, ramm + 48], [478 + o, ramm + 48]]) + "Z");
+        const v = figur({ x: W2.x + o, dir, ph: W2.ph, typ: "werk2", lean, kopf, beine, hv, hh, dingV });
+        const tq = W([W2.x + o - 22, 374]);
+        ober.push(bote(tq, [KX[0], KY], lin(P, 6.56, 6.62)) + bote([KX[0], KY], tq, lin(P, 6.62, 6.66)) + blase(W([W2.x + o - 34, 312]), "ja", ab(P, 6.65, 6.67) * (1 - ab(P, 6.7, 6.72)), W([W2.x + o - 20, 350])));
+        lege(2, h, ram + v);
       }
       /* Station 3: Beschichten */
-      const lack = ab(P, 7.48, 7.86);
+      const lack = ab(P, 7.55, 7.86);
+      const W3 = laufe(P, [[7.45, 7.52, 240, 350], [7.89, 7.96, 350, 240]], 240);
       if (Math.abs(ox(3)) < 1300) {
         const o = ox(3);
-        const h = poly([[316 + o, 170], [690 + o, 170], [690 + o, BODEN], [316 + o, BODEN]]) + poly([[460 + o, 170], [540 + o, 170], [530 + o, 186], [470 + o, 186]]);
-        const L = laufe(P, [[7.36, 7.44, 160, 330], [7.87, 7.95, 330, 170]], 160);
-        const spr = ab(P, 7.45, 7.48) * (1 - ab(P, 7.86, 7.88));
-        let hv = null, hh = null, kopf = 0, lean = 0;
-        const schw = Math.sin(P * 60) * 16 * spr;
-        if (spr > 0) { hv = pmix([L.x + o + 10, 480], [386 + o, 340 + schw], spr); hh = pmix([L.x + o, 480], [366 + o, 360 + schw], spr); lean = 8 * spr; kopf = 4; }
-        let v = figur({ x: L.x + o, y: L.y, dir: P >= 7.87 && P < 7.95 ? -1 : 1, typ: "lack", lean, kopf, hv, hh, fv: L.fv, fh: L.fh, dingV: spr > 0.05 ? pistole : null });
+        const h = eck(360 + o, 196, 280, 334, "#D8D9D6") + eck(460 + o, 196, 80, 14) + tisch(405 + o, 595 + o);
+        const spr = ab(P, 7.52, 7.55) * (1 - ab(P, 7.86, 7.89));
+        const schw = Math.sin(P * 60) * 14 * spr;
+        let hv = null, hh = null, kopf = 0, lean = 0, beine = "stehen";
+        if (spr > 0) { hv = pmix([W3.x + o + 8, 470], [404 + o, L - 46 + schw], spr); hh = pmix([W3.x + o, 470], [392 + o, L - 30 + schw], spr); lean = 6 * spr; kopf = 4; beine = "schritt"; }
+        let v = figur({ x: W3.x + o, dir: W3.dir || 1, ph: W3.ph, typ: "lack", lean, kopf, beine, hv, hh, dingV: spr > 0.05 ? PISTOLE : null });
         if (spr > 0.6 && P < 7.86) {
-          const duese = [386 + o + 32, 340 + schw - 4], ziel = [488 + o, 326 + schw * 0.6];
-          for (let i = 0; i < 24; i++) {
-            const f = (i / 24 + P * 7) % 1, q = pmix(duese, ziel, f), sp = (zufall(i) - 0.5) * 50 * f;
-            v += punkt([q[0], q[1] + sp], 0.8 + f * 1.2);
-          }
+          const duese = [404 + o + 28, L - 46 + schw], ziel = [494 + o, L - 30 + schw * 0.5];
+          for (let i = 0; i < 22; i++) { const f = (i / 22 + P * 7) % 1, q = pmix(duese, ziel, f); v += punkt([q[0], q[1] + (zufall(i) - 0.5) * 46 * f], 0.8 + f * 1.2, GRAU); }
         }
         lege(3, h, v);
       }
-      /* Station 4: Montage, der Arbeiter steht hinter dem Träger wie an einer Werkbank */
+      /* Station 4: Montage */
+      const W4 = laufe(P, [[8.5, 8.56, 728, 640], [8.88, 8.95, 640, 728]], 728);
       if (Math.abs(ox(4)) < 1300) {
-        const o = ox(4), L = W4L, HB = 512;
-        const h = stehtisch(690 + o, 870 + o, 432, HB);
-        let hv = null, hh = null, lean = 0, kopf = 0, dingV = null;
+        const o = ox(4);
+        const h = tisch(405 + o, 595 + o) + tisch(750 + o, 880 + o, 445);
+        let hv = null, hh = null, lean = 0, kopf = 0, beine = "stehen", dingV = null, dir = W4.dir || -1;
         const tr = fussPos(P, o);
-        if (P >= 8.4 && P < 8.7) { hh = [tr[0] + 2, tr[1] - 60]; lean = 4; }
-        if (P >= 8.54 && P < 8.8) { hv = pr(50, TOP - 38 + schirmHeb(P), 20, o); lean = 10; kopf = -12; }
-        if (P >= 8.8 && P < 8.92) { const q = pr(42, TOP - 24, 26, o); hv = [q[0] + Math.sin(P * 300) * 3, q[1]]; dingV = schrauber; lean = 8; kopf = 4; }
-        const fig = figur({ x: L.x + o, y: L.y, boden: HB, dir: (P >= 8.34 && P < 8.44) || P >= 8.92 ? 1 : -1, typ: "montage", lean, kopf, hv, hh, fv: L.fv, fh: L.fh, dingV });
-        lege(4, h + (P < 8.44 ? fuss(tr) : "") + fig, "");
+        if (P >= 8.45 && P < 8.5) { dir = 1; hv = [tr[0] - 4, tr[1] - 50]; lean = 8; kopf = 12; }
+        if (P >= 8.5 && P < 8.7) { hh = [tr[0] + 4, tr[1] - 50]; }
+        if (P >= 8.56 && P < 8.78) { const sp = haube(500 + o, L - 46.8 - schirmHeb(P)); hv = [sp[3][0] + 4, sp[3][1]]; lean = 10; kopf = -10; beine = "schritt"; }
+        if (P >= 8.78 && P < 8.88) { hv = [530 + o + Math.sin(P * 300) * 3, L - 104]; dingV = SCHRAUBER; lean = 12; kopf = -4; beine = "schritt"; }
+        const v = (P < 8.62 ? fussMitStiel(tr) : "") + figur({ x: W4.x + o, dir, ph: W4.ph, typ: "montage", lean, kopf, beine, hv, hh, dingV });
+        lege(4, h, v);
       }
       /* A: zurück im Designbüro */
+      const W5 = laufe(P, [[9.46, 9.54, 830, 600], [9.7, 9.78, 600, 830]], 830);
       if (Math.abs(ox(5)) < 1300) {
         const o = ox(5);
-        const L = laufe(P, [[9.34, 9.46, 765, 596], [9.66, 9.74, 596, 700]], 765);
-        let hv = null, hh = null, lean = 0, kopf = 0, tief = 0, zeigt = false;
-        const dr = ab(P, 9.46, 9.5) * (1 - ab(P, 9.54, 9.58));
-        const fm = pr(0, 0, 0);
-        if (dr > 0) { tief = 16 * dr; lean = 26 * dr; hv = pmix([L.x + o - 10, 470], [fm[0] + 26 + o, fm[1] - 12], dr); kopf = 10 * dr; zeigt = true; }
-        if (P >= 9.58 && P < 9.66) { kopf = -12; hv = [L.x + o - 16, 440]; hh = [L.x + o + 12, 440]; }
-        const fig = figur({ x: L.x + o, y: L.y != null ? L.y + tief : null, tief, dir: P >= 9.66 && P < 9.74 ? 1 : -1, typ: "designerin", lean, kopf, hv, hh, fv: L.fv, fh: L.fh, zeigt });
-        const neu = ab(P, 9.72, 9.76);
-        lege(5, stehtisch(560 + o, 740 + o) + laptop(o, neu > 0 ? datei([699 + o, 391], 1, neu > 0.5 ? "2" : "") : ""), fig);
-        ober.push(blase(W([L.x + o - 30, 300]), "ja", ab(P, 9.58, 9.62) * (1 - ab(P, 9.7, 9.73)), W([L.x + o - 14, 336])));
+        let hv = null, hh = null, lean = 0, kopf = 0, beine = "stehen", zeigt = false, dir = W5.dir || -1;
+        const dr = ab(P, 9.54, 9.57) * (1 - ab(P, 9.6, 9.63));
+        if (dr > 0) { hv = pmix([W5.x + o - 8, 470], [527 + o, L - 6], dr); lean = 22 * dr; kopf = 12 * dr; zeigt = true; beine = dr > 0.5 ? "beugen" : "schritt"; }
+        if (P >= 9.63 && P < 9.7) { kopf = -14; }
+        if (P >= 9.78) dir = -1;
+        const fig = figur({ x: W5.x + o, dir, ph: W5.ph, typ: "designerin", lean, kopf, beine, hv, hh, zeigt });
+        const neu = ab(P, 9.74, 9.78);
+        const lap = eck(752 + o, 413, 48, 7, GRUND, 1.8, TINTE) + pf(weg([[754 + o, 413], [749 + o, 413], [737 + o, 371], [742 + o, 371]]) + "Z", GRUND, 1.8, TINTE);
+        lege(5, tisch(405 + o, 595 + o) + tisch(660 + o, 820 + o) + lap + (neu > 0 ? datei([745 + o, 340], 0.9, neu > 0.5 ? "2" : "") : ""), fig);
+        ober.push(blase(W([W5.x + o - 30, 296]), "ja", ab(P, 9.63, 9.66) * (1 - ab(P, 9.7, 9.72)), W([W5.x + o - 14, 330])));
       }
 
-      /* Fahrrad hinter dem Träger */
+      /* Lastenrad, Box, Bauteil */
       let mitte = "";
-      if (fr) {
-        const wo = wagen < -1999 ? 0 : wagen;
-        if (fr.an && fr.bx > 560) mitte += linie([pr(116, -52, 0, wo), [fr.bx - 4, BODEN - 40]]);
-        mitte += rad3(fr.bx, wegFahrt);
-      }
-      // Serie: weitere Träger im Hintergrund
+      const haende = fr && fr.laden && kl && P >= fr.laden[0] - 0.01 && P < fr.laden[1] + 0.01 ? [[kl.x - KB / 2 + 6, kl.unten - KH + 6], [kl.x - KB / 2 + 3, kl.unten - KH + 14]] : null;
+      if (fr) mitte += lastenrad(fr.bx, cam + fr.bx, haende);
+      // Serie: weitere Boxen mit Leuchte im Hintergrund
       [0, 1, 2, 3].forEach(i => {
-        const k = ab(P, 9.76 + i * 0.05, 9.86 + i * 0.05);
+        const k = ab(P, 9.8 + i * 0.045, 9.88 + i * 0.045);
         if (k <= 0) return;
-        const x = mix(-260, 90 + i * 100, k), sk = 0.42;
-        mitte += `<g transform="translate(${n(x - 500 * sk)} ${n(BODEN - 530 * sk - 34)}) scale(${sk})">${traeger({ halter: 0 })}${fuss(pr(0, 0, 0))}${schirm({ beta: 60, lack: 1 })}</g>`;
+        const x = mix(-300, 90 + i * 92, k), sk = 0.4;
+        mitte += `<g transform="translate(${n(x - 500 * sk)} ${n(330 - 420 * sk)}) scale(${sk})">${kiste(500, 420, "")}${fussMitStiel([500, 364])}${streifen(haube(500, 264), 1)}</g>`;
       });
-      // Träger, Bauteil, Zwilling
-      if (wagen > -1999) mitte += traeger({ ox: wagen, halter: (TOP - 2) * (1 - ab(P, 8.56, 8.62)), nr: P >= 5.2 && P < 9.2 ? String(Math.min(4, Math.max(1, Math.round(cam / ABSTAND)))) : "" });
-      if (P >= 8.44) mitte += fuss(fussPos(P, ox(4)));
-      const licht = ab(P, 9.52, 9.58);
-      if (licht > 0) for (let i = 0; i < 5; i++) { const a = pr(-44 + i * 22, TOP - 40, 0), b = pr(-90 + i * 45, 2, -10); mitte += `<path d="${weg([pmix(a, b, 0.12), pmix(a, b, 0.12 + 0.8 * licht)])}" stroke="${TINTE}" stroke-width="1" stroke-dasharray="2 6" fill="none"/>`; }
-      if (P >= 5.34 && P < 5.82) { const b = blechPos(P); mitte += rohblech(b[0] - OBEN[0], b[1] - OBEN[1], false); }
-      if (laserU > 0 && laserU < 1) {
-        const k = Math.floor(laserU * (KONTUR.length - 1));
-        mitte += `<path d="${weg(KONTUR.slice(0, k + 1).map(([X, Z]) => pr(X, TOP, Z)))}" fill="none" stroke="${TINTE}" stroke-width="2.4"/>`;
+      if (kl) mitte += kiste(kl.x, kl.unten, P >= 4.9 && P < 9.36 ? String(Math.min(4, Math.max(1, Math.round(cam / ABSTAND)))) : "");
+      if (fr && kl && kl.unten > 440) mitte += ladewand(fr.bx);
+      const cx = kl ? kl.x : 500;
+      if (P >= 8.62) mitte += fussMitStiel(fussPos(P, ox(4)));
+      // Licht
+      const licht = ab(P, 9.6, 9.65);
+      if (licht > 0) for (let i = 0; i < 5; i++) { const a = [cx - 44 + i * 22, L - 50], b = [cx - 90 + i * 45, L - 4]; mitte += linie([pmix(a, b, 0.1), pmix(a, b, 0.1 + 0.85 * licht)], 1.2, TINTE, ' stroke-dasharray="2 6"'); }
+      // Blech
+      if (P >= 5.31 && P < 5.47) { const c = blechPos(P); mitte += streifen([[c[0] - 110, c[1]], [c[0] + 110, c[1]]], 0); }
+      if (P >= 5.47 && P < 5.82) {
+        const y = L - 3.5, cutL = laserU > 0.04, cutM = laserU > 0.5, cutR = laserU > 0.96;
+        mitte += streifen([[cutL ? 418 : 390, y], [cutM ? 497 : cutR ? 582 : 610, y]], 0) + (cutM ? streifen([[503, y], [cutR ? 582 : 610, y]], 0) : "");
+        if (cutL) mitte += streifen([[390, y], [416, y]], 0);
+        if (cutR) mitte += streifen([[584, y], [610, y]], 0);
       }
+      if (P >= 5.82 && P < 6.1) { const f = ab(P, 5.82, 5.86), ty = L - 3.5 + f * 50 + (KH - 0) * 0; mitte += streifen([[388 - f * 14, mix(L - 3.5, 416, f)], [414 - f * 14, mix(L - 3.5, 416, f)]], 0) + streifen([[586 + f * 14, mix(L - 3.5, 416, f)], [612 + f * 14, mix(L - 3.5, 416, f)]], 0); }
       if (P >= 5.82) {
-        mitte += schirm({ beta: 60 * ab(P, 6.8, 6.9), lack, heb: schirmHeb(P) });
-        if (P < 5.97) { const r = restPos(P); mitte += rohblech(r[0] - OBEN[0], r[1] - OBEN[1], true); }
+        let pts;
+        if (P < 6.85) pts = schirmProfil(60 * ab(P, 6.72, 6.77), 0, cx, L);
+        else if (P < 8.56) pts = schirmProfil(60, ab(P, 6.86, 6.92), cx, L);
+        else pts = haube(cx, L - 46.8 - schirmHeb(P));
+        mitte += schirmZeichnen(pts, lack, true);
       }
-      const zk = ab(P, 0.56, 0.86), za = P < 8.78 ? 1 : mix(1, 0.3, ab(P, 8.78, 8.86));
-      mitte += zwilling({ k: mix(0.25, 1, zk), alpha: zk > 0 ? za * Math.min(1, zk * 3) : 0, explo: ab(P, 1.05, 1.3) * (1 - ab(P, 1.76, 1.95)) });
-      if (licht > 0) for (let i = 0; i < 5; i++) { const w = rad(-150 + i * 30), c = pr(0, TOP + 12, 0); mitte += linie([[c[0] + Math.cos(w) * 22, c[1] + Math.sin(w) * 22], [c[0] + Math.cos(w) * (22 + 12 * licht), c[1] + Math.sin(w) * (22 + 12 * licht)]]); }
+      // Zwilling
+      const zk = ab(P, 0.56, 0.86), za = P < 8.8 ? 1 : mix(1, 0.35, ab(P, 8.8, 8.88));
+      mitte += zwilling(cx, L, zk > 0 ? za * Math.min(1, zk * 3) : 0, ab(P, 1.05, 1.3) * (1 - ab(P, 1.76, 1.95)), mix(0.25, 1, zk));
+      if (licht > 0) for (let i = 0; i < 5; i++) { const w = rad(-150 + i * 30), c = [cx, L - 106]; mitte += linie([[c[0] + Math.cos(w) * 18, c[1] + Math.sin(w) * 18], [c[0] + Math.cos(w) * (18 + 12 * licht), c[1] + Math.sin(w) * (18 + 12 * licht)]], 1.4, TINTE); }
       // Anmerkung am Zwilling
-      const nadelOrt = pr(-30, TOP, -32), nadelFlug = ab(P, 9.62, 9.72);
-      if (P >= 6.5 && nadelFlug < 1) ober.push(nadel(W(pmix(nadelOrt, [699 + ox(5), 386], nadelFlug)), P <= 6.67, ab(P, 6.5, 6.54)));
+      const nadelFlug = ab(P, 9.66, 9.76);
+      if (P >= 6.56 && nadelFlug < 1) ober.push(nadel(W(pmix([cx - 28, L - 100], [745 + ox(5), 330], nadelFlug)), P <= 6.66, ab(P, 6.56, 6.59)));
 
       /* Datei fliegt aus dem Laptop und wird zum Zwilling */
       if (P > 0.26 && P < 0.7) {
-        const t = ab(P, 0.27, 0.56), u = 1 - t, a = [699, 391], m = [620, 230], b = [500, 362];
+        const t = ab(P, 0.27, 0.56), u = 1 - t, a = [745, 340], m = [640, 220], b = [500, 340];
         const q = [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]];
-        ober.push(datei(W(q), mix(1, 1.9, t) * ZOOM * (1 - ab(P, 0.56, 0.68))));
+        ober.push(datei(W(q), mix(0.9, 1.8, t) * ZOOM * (1 - ab(P, 0.56, 0.68))));
       }
       /* Kette: Werkstoffe, Kandidaten, Zusagen */
       const ex = ab(P, 1.05, 1.3) * (1 - ab(P, 1.76, 1.95));
       if (ex > 0.02) {
-        const ls = [[[300, 268], "Schirm", "Stahlblech: schneiden, kanten, beschichten", W(pr(-60, TOP - 20, -32, 0, -40))], [[300, 430], "Fuß und Rohr", "Kaufteile: montieren", W(pr(-36, 4, 0, 0, 26))]];
+        const ls = [[[300, 250], "Schirm", "Stahlblech: schneiden, kanten, beschichten", W([cx - 50, L - 150])], [[300, 440], "Fuß und Rohr", "Kaufteile: montieren", W([cx - 36, L + 20])]];
         let t = "";
-        ls.forEach(([c, a, b, anker]) => { t += linie([[c[0] + 8, c[1] - 5], anker], ' stroke-width="1"') + text(c[0], c[1] - 8, a, 16, 700, "end") + text(c[0], c[1] + 10, b, 13, 500, "end"); });
+        ls.forEach(([c, a, b, anker]) => { t += linie([[c[0] + 8, c[1] - 5], anker], 1, TINTE) + text(c[0], c[1] - 8, a, 16, 700, "end") + text(c[0], c[1] + 10, b, 13, 500, "end"); });
         const net = ab(P, 1.3, 1.5) * (1 - ab(P, 1.56, 1.66));
         if (net > 0) [1, 2, 3, 4, 5].forEach(i => { t += `<path d="${weg([[ls[0][0][0] + 6, ls[0][0][1] - 22], KAND[i]])}" stroke="${TINTE}" stroke-width="1" stroke-dasharray="2 4" fill="none" opacity="${net.toFixed(2)}"/>`; });
         ober.push(`<g opacity="${Math.min(1, ex * 1.6).toFixed(2)}">${t}</g>`);
@@ -7035,30 +6959,25 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       ober.push(blase(nachK(2), "ja", ab(P, 2.62, 2.66) * (1 - ab(P, 2.9, 2.96)), [KX[2], KY]));
       ober.push(blase(nachK(4), "nein", ab(P, 2.3, 2.34) * (1 - ab(P, 2.58, 2.62)), [KX[4], KY]));
       ober.push(blase([KX[4], KY + 48], "ja", ab(P, 2.86, 2.9) * (1 - ab(P, 2.94, 2.98)), [KX[4], KY]));
-      ober.push(bote([KX[2], KY + 20], W([733, 378]), lin(P, 2.27, 2.37)) + bote(W([733, 378]), [KX[2], KY + 20], lin(P, 2.5, 2.6)));
+      ober.push(bote([KX[2], KY + 20], W([806, 372]), lin(P, 2.27, 2.37)) + bote(W([806, 372]), [KX[2], KY + 20], lin(P, 2.5, 2.6)));
       const kop = ab(P, 3.72, 3.8) * (1 - ab(P, 3.9, 3.96));
-      if (kop > 0) ober.push(blase(W([CODE[0] - 8, CODE[1] - 74]), "ja", kop, W([CODE[0], CODE[1] - 30])));
+      if (kop > 0) ober.push(blase(W([CODE[0] - 6, CODE[1] - 74]), "ja", kop, W([CODE[0], CODE[1] - 30])));
 
       ober.push(kette(P));
-      return DEFS + `<g transform="translate(500 540) scale(${ZOOM}) translate(-500 -540)">${boden + hinten.join("") + mitte + vorn.join("")}</g>` + ober.join("");
+      return `<g transform="translate(500 540) scale(${ZOOM}) translate(-500 -540)">${boden + hinten.join("") + mitte + vorn.join("")}</g>` + ober.join("");
 
-      function blechPos(P) { // Rohblech: vom Stapel, vor dem Körper getragen, auf den Halter
-        const x = W1L.x + ox(1) + 130;
-        if (P < 5.36) return pmix([126 + ox(1), BODEN - 30], [x, 405], ab(P, 5.34, 5.36));
-        return pmix([x, 405], OBEN, ab(P, 5.44, 5.47));
-      }
-      function restPos(P) { // Rest nach dem Schneiden: vor sich her auf den Stapel
-        const x = W1L.x + ox(1) - 110;
-        if (P < 5.9) return pmix(OBEN, [x, 430], ab(P, 5.88, 5.9));
-        return pmix([x, 430], [x, BODEN - 30], ab(P, 5.95, 5.97));
+      function blechPos(P) { // Rohblech: vom Stapel, vor dem Körper getragen, auf den Deckel
+        const x = W1.x + ox(1) + 118;
+        if (P < 5.33) return pmix([230 + ox(1), 506], [x, 404], ab(P, 5.31, 5.33));
+        return pmix([x, 404], [500, L - 3.5], ab(P, 5.42, 5.47));
       }
     }
-    function schirmHeb(P) { return 30 * (ab(P, 8.54, 8.6) - ab(P, 8.72, 8.78)); }
+    function schirmHeb(P) { return 53 * ab(P, 8.56, 8.62) + 16 * (ab(P, 8.58, 8.64) - ab(P, 8.7, 8.76)); }
     function fussPos(P, o) {
-      const tisch = [780 + o, 428], x = laufe(P, [[8.34, 8.4, 600, 712], [8.44, 8.52, 712, 598]], 600, 512).x + o, getragen = [x - 22, 412];
-      if (P < 8.42) return tisch;
-      if (P < 8.62) return P < 8.44 ? pmix(tisch, getragen, ab(P, 8.42, 8.44)) : getragen;
-      return pmix(getragen, pr(0, 0, 0), ab(P, 8.62, 8.72));
+      const bank = [815 + o, 445], x = laufe(P, [[8.5, 8.56, 728, 640]], 728).x + o, getragen = [x - 20, 432];
+      if (P < 8.48) return bank;
+      if (P < 8.62) return P < 8.5 ? pmix(bank, getragen, ab(P, 8.48, 8.5)) : getragen;
+      return pmix(getragen, [500, 364], ab(P, 8.62, 8.7));
     }
 
     const KAPITEL = [
@@ -7234,7 +7153,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     filmP = filmRuhig() ? ziel : filmP + (ziel - filmP) * 0.16;
     if (Math.abs(ziel - filmP) < 0.002) filmP = ziel;
     const svg = s.querySelector(".film__svg");
-    const vb = host.clientWidth < 700 ? "170 0 660 580" : "0 0 1000 580";
+    const vb = host.clientWidth < 700 ? "150 0 720 580" : "0 0 1000 580";
     if (s.style.getPropertyValue("--buehne") !== host.clientHeight + "px") s.style.setProperty("--buehne", host.clientHeight + "px");
     if (svg.getAttribute("viewBox") !== vb) svg.setAttribute("viewBox", vb);
     if (svg.dataset.p !== filmP.toFixed(4)) { svg.innerHTML = FILM.bild(filmP); svg.dataset.p = filmP.toFixed(4); }
@@ -7279,10 +7198,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       <section class="web-abschnitt"><div class="web-innen">
         <div class="web-titel"><h2>Zwei Seiten, ein Projekt</h2></div>
         <div class="web-seiten">
-          <article class="web-seite ag">${fertigeSzene(0.14, "470 250 480 330")}<div class="web-seite__text"><h3>Für Designbüros, Labels und Start-ups</h3><ul class="web-haken">
+          <article class="web-seite ag">${fertigeSzene(0.14, "560 250 400 300")}<div class="web-seite__text"><h3>Für Designbüros, Labels und Start-ups</h3><ul class="web-haken">
             <li>${pt("Vorteil: ein Projekt für das ganze Produkt.", 64)}</li><li>${pt("Vorteil: mehrere Ketten zum Vergleich.", 60)}</li><li>${pt("Vorteil: Rückfragen direkt am 3D-Modell.", 62)}</li></ul>
             ${wBtn("web-projekt", "Projekt anlegen", "pri")}</div></article>
-          <article class="web-seite werk">${fertigeSzene(5.64, "150 150 640 440")}<div class="web-seite__text"><h3>Für Handwerks- und Produktionsbetriebe</h3><ul class="web-haken">
+          <article class="web-seite werk">${fertigeSzene(5.64, "230 190 480 340")}<div class="web-seite__text"><h3>Für Handwerks- und Produktionsbetriebe</h3><ul class="web-haken">
             <li>${pt("Vorteil: nur Anfragen, die zu Verfahren und Werkstoff passen.", 70)}</li><li>${pt("Vorteil: Unterlagen und 3D-Stände vor der Zusage.", 60)}</li><li>${pt("Vorteil: die Box bringt alles mit, was der Schritt braucht.", 66)}</li></ul>
             <button class="web-btn pri" type="button" data-act="web-registrieren-betrieb">Betrieb registrieren</button></div></article>
         </div>
