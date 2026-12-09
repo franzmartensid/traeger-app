@@ -1991,7 +1991,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       else t(7, { zustand: true, titel: "Zugesagt", kontext: "Wartet auf Start durch den Auftraggeber" });
     }
     else if (s.status === "lieferung") {
-      if (Lg && Lg.nach === me && Lg.status === "zugestellt") t(0, { fluss: vonMit(a, Lg.von), titel: "Träger annehmen", kontext: `Zugestellt um ${fmtUhr(Lg.zugestellt)}`, knopf: "Annehmen", act: "annehmen-auf" });
+      if (Lg && Lg.nach === me && Lg.status === "zugestellt") t(0, { fluss: vonMit(a, Lg.von), titel: "Träger annehmen", kontext: `Zugestellt um ${fmtUhr(Lg.zugestellt)}`, knopf: "Scannen", act: "scan-oeffnen" });
       else t(6, { zustand: true, titel: "Träger unterwegs zu Ihnen", kontext: Lg && Lg.nach === me ? logistikStand(Lg) : "Wartet auf Abholung durch die Logistik" });
     } else if (s.status === "in-arbeit") t(6, { titel: "Schritt abschließen", kontext: `${w.verfahren}, Station ${me} von ${anzahl(a)}`, knopf: "Abschließen", act: "fertigstellen" });
     else if (s.status === "geplant") t(7, { zustand: true, titel: "Arbeitsschritt geplant", kontext: `Träger zurzeit ${traegerOrt(a)}` });
@@ -2242,9 +2242,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     } else {
       const von = ort(a, L.von), nach = ort(a, L.nach);
       const taste = L.status === "angefragt"
-        ? fokusHtml({ titel: "Abholung bestätigen", kontext: `${von.name}, ${von.adresse}`, knopf: "Abgeholt", act: "log-abholen" })
+        ? fokusHtml({ titel: "Abholung bestätigen", kontext: `${von.name}, ${von.adresse}`, knopf: "Scannen", act: "scan-oeffnen" })
         : L.status === "abgeholt"
-          ? fokusHtml({ titel: "Zustellung bestätigen", kontext: `${nach.name}, ${nach.adresse}`, knopf: "Zugestellt", act: "log-zustellen" })
+          ? fokusHtml({ titel: "Zustellung bestätigen", kontext: `${nach.name}, ${nach.adresse}`, knopf: "Scannen", act: "scan-oeffnen" })
           : fokusHtml({ zustand: true, titel: "Zugestellt", kontext: `${nach.name}, ${fmtUhr(L.zugestellt)}` });
       inhalt = taste + `<section class="karte"><h2 class="ktitel">Abholen bei</h2><p class="text">${esc(von.name)}</p><p class="neben">${esc(von.adresse)}</p></section>
         <section class="karte ziel-karte"><h2 class="ktitel">Liefern an</h2><p class="text">${esc(nach.name)}</p><p class="neben">${esc(nach.adresse)}</p></section>`;
@@ -2582,7 +2582,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const kopf = `<div class="blatt-kopf"><p class="neben">${feld("Auftrag", a.id)}${feld("Station", me)}</p><h2 class="btitel">Träger annehmen</h2></div>`;
     const body = (hinweise.length ? `<section class="karte"><h2 class="ktitel">Eingehende Hinweise</h2>${hinweise.join("")}</section>` : "")
       + `<section class="karte"><h2 class="ktitel">Inhalt prüfen</h2>${teile || '<p class="leer">Noch keine Bauteile</p>'}</section>`
-      + `<div class="fusszeile"><button class="btn pri block" type="button" data-act="annehmen">Annehmen</button></div>`;
+      + `<div class="fusszeile"><button class="btn pri block" type="button" data-act="scan-oeffnen">Träger scannen</button></div>`;
     return { kopf, body };
   }
 
@@ -4108,10 +4108,15 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     let meldung = null;
     if (r.art === "transport") {
       ui.logAuftrag = a.id;
-      meldung = `Ziel: ${ort(a, a.logistik.nach).name}`;
-      if (a.logistik.status === "angefragt") {
-        a.logistik.status = "abgeholt"; a.logistik.abgeholt = jetztIso();
-        meldung = `Abholung bestätigt, Ziel: ${ort(a, a.logistik.nach).name}`;
+      const L = a.logistik;
+      meldung = `Ziel: ${ort(a, L.nach).name}`;
+      if (L.status === "angefragt") {
+        L.status = "abgeholt"; L.abgeholt = jetztIso();
+        meldung = `Abholung bestätigt, Ziel: ${ort(a, L.nach).name}`;
+      } else if (L.status === "abgeholt") {
+        L.status = "zugestellt"; L.zugestellt = jetztIso(); L.ankunft = null;
+        post(rolleVon(a, L.nach), a, { titel: "Der Träger ist da", text: `Auftrag ${a.id}, zugestellt von ${LOGISTIK.name}` }, true);
+        meldung = `Zugestellt an ${ort(a, L.nach).name}`;
       }
       scanMerken(traegerId, meldung, a);
       render(); toast(meldung); return;
@@ -5358,7 +5363,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261209214801";
+  const BUILD = "20261209220615";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
