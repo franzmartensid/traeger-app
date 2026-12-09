@@ -4050,7 +4050,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (traegerId && state.ich === "AG" && !nurAnsehen) {
       const ziel = koppelZiel(), halt = state.auftraege.find(q => q.traeger === traegerId && !q.freigegeben);
       const rueckweg = halt && halt.logistik && halt.logistik.nach === ende(halt);
-      if (ziel && !rueckweg && auftragKoppeln(ziel.id, traegerId) === true) return;   // abgelehnt: den Auftrag des Trägers zeigen
+      if (ziel && !rueckweg && auftragKoppeln(ziel.id, traegerId) === true) return;
     }
     const a = traegerId
       ? state.auftraege.find(q => q.traeger === traegerId && !q.freigegeben) || (state.ich === "AG" ? null : state.auftraege.find(q => q.traeger === traegerId))
@@ -4337,7 +4337,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const id = m[0];
     if (zweck && zweck.indexOf("koppeln:") === 0) {
       const r = auftragKoppeln(zweck.slice(8), id);
-      if (r === "fehlt") scan(id, true); else if (r === "nein") render();
+      if (r === "fehlt") scan(id, true);
       return;
     }
     if (zweck === "koppeln" && ui.projekt) {
@@ -4356,10 +4356,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const a = state.auftraege.find(x => x.id === aId);
     if (!a || state.ich !== "AG") return "fehlt";
     if (a.traeger === id) { state.aktuellerAuftrag = a.id; schliesseAlles(); render(); toast(`Träger ${id} gehört schon zu diesem Auftrag`); return true; }
+    // Der Träger ist hier in der Hand, also nicht mehr beim alten Auftrag: dort lösen, ohne Rückfrage
+    // (ein Browser-Dialog blockiert auf dem iPhone die Seite, wenn er beim Öffnen über den Sticker aufgeht)
     const alt = state.auftraege.find(x => x !== a && x.traeger === id && !x.freigegeben);
     if (alt) {
-      const laeuft = !alt.vorbereitung && !alt.zurueck && !alt.abgeschlossen;
-      if (laeuft && !window.confirm(`Träger ${id} ist noch bei „${alt.titel}“ (${alt.id}) unterwegs. Trotzdem für „${a.titel}“ koppeln?`)) return "nein";
       if (alt.zurueck || alt.abgeschlossen) alt.freigegeben = jetztIso();
       else alt.traeger = null;
     }
@@ -5299,7 +5299,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261209200437";
+  const BUILD = "20261209202928";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6185,24 +6185,41 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     netz.sb = window.supabase.createClient(NETZ.url, NETZ.key, { auth: { persistSession: false, autoRefreshToken: false } });
     (netz.warten || []).forEach(w => ablegen.apply(null, w)); netz.warten = null;
     netzStatus("verbindet");
-    const sperren = navigator.locks && navigator.locks.request;
-    if (sperren) netzSperre(document.visibilityState === "visible");
+    netz.ohneSperre = !(navigator.locks && navigator.locks.request);
+    if (!netz.ohneSperre) netzSperre(document.visibilityState === "visible");
     else netzFuehren();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
-      if (sperren && !netz.fuehrt) netzSperre(true);
+      if (!netz.ohneSperre && !netz.fuehrt) netzSperre(true);
       else if (netz.fuehrt) netzHolen();             // nach dem Aufwachen verpasste Änderungen holen
     });
     window.addEventListener("online", () => { if (netz.fuehrt) netzHolen().then(() => netzSenden()); });
   }
   function netzSperre(nehmen) {
-    if (!nehmen) { if (netz.wartet) return; netz.wartet = true; }
-    navigator.locks.request(SPERRE, nehmen ? { steal: true } : {}, () => { if (!nehmen) netz.wartet = false; return new Promise(() => { netzFuehren(); }); })
-      .catch(() => {                                 // ein anderer Tab ist nach vorn gekommen: abgeben und wieder anstellen
-        if (!nehmen) netz.wartet = false;
-        netzAbgeben();
-        netzSperre(false);
+    if (netz.ohneSperre) return;
+    if (nehmen) { if (netz.nimmt) return; netz.nimmt = true; }
+    else { if (netz.wartet) return; netz.wartet = true; }
+    let bekommen = false;
+    let anfrage;
+    try {
+      anfrage = navigator.locks.request(SPERRE, nehmen ? { steal: true } : {}, () => {
+        bekommen = true;
+        if (nehmen) netz.nimmt = false; else netz.wartet = false;
+        return new Promise(() => { netzFuehren(); });
       });
+    } catch (e) { anfrage = Promise.reject(e); }
+    anfrage.catch(e => {
+      if (nehmen) netz.nimmt = false; else netz.wartet = false;
+      if (bekommen && e && e.name === "AbortError") {
+        // Ein anderer Tab ist nach vorn gekommen: abgeben und in Ruhe wieder anstellen
+        netzAbgeben();
+        setTimeout(() => netzSperre(false), 500);
+      } else if (!netz.fuehrt) {
+        // Sperren gehen in diesem Browser nicht: ohne sie weiter, dieser Tab spricht selbst mit dem Server
+        netz.ohneSperre = true;
+        netzFuehren();
+      }
+    });
   }
   function netzAbgeben() {
     if (!netz.fuehrt) return;
