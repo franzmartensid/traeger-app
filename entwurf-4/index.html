@@ -4378,10 +4378,18 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      Antippen mit dem Handy öffnet die App direkt im Schritt der eigenen Station (iPhone und Android).
      In der offenen App liest Android mit Chrome den Sticker selbst (Web NFC). Wer scannt, entscheidet, was passiert.
      ===================================================================== */
+  /* Der Sticker trägt die Adresse der App mit einer neutralen Marke (#nfc, bei weiteren Trägern #nfc/2 …),
+     nicht den Namen des Trägers. Ältere Sticker mit #scan/PC-0007 gelten weiter. */
+  const TRAEGER_REIHE = ["PC-0007", "PC-0008", "PC-0009", "PC-0010", "PC-0011"];
+  function traegerAus(text) {
+    const t = String(text || ""), m = t.match(/PC-\d{4}/);
+    if (m) return m[0];
+    const n = t.match(/#nfc(?:\/(\d+))?(?![\w])/);
+    return n ? TRAEGER_REIHE[(+(n[1] || 1)) - 1] || null : null;
+  }
   function scanErgebnis(text, zweck) {
-    const m = String(text || "").match(/PC-\d{4}/);
-    if (!m) { toast("Das ist kein Code eines Trägers"); return; }
-    const id = m[0];
+    const id = traegerAus(text);
+    if (!id) { toast("Das ist kein Code eines Trägers"); return; }
     if (zweck && zweck.indexOf("koppeln:") === 0) {
       const ziel = state.auftraege.find(x => x.id === zweck.slice(8));
       const alt = state.auftraege.find(x => x !== ziel && x.traeger === id && !x.freigegeben);
@@ -4420,7 +4428,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     toast(alt ? `Träger ${id} gekoppelt, bei ${alt.id} gelöst` : `Träger ${id} gekoppelt`);
     return true;
   }
-  const stickerAdresse = id => new URL("handy.html#scan/" + id, location.href).href;
+  const stickerAdresse = id => { const i = TRAEGER_REIHE.indexOf(id); return new URL(i >= 0 ? "handy.html#nfc" + (i ? "/" + (i + 1) : "") : "handy.html#scan/" + id, location.href).href; };
   /* Wofür gerade gescannt wird, merkt sich das Gerät kurz: Der Sticker öffnet die App manchmal in einem neuen Tab */
   const ABSICHT = "np-scanabsicht";
   function absicht() {
@@ -4458,7 +4466,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         const leser = new NDEFReader();
         leser.onreading = ev => {
           const text = Array.from(ev.message.records).map(lesen).join(" ");
-          if (/PC-\d{4}/.test(text)) treffer(text); else fuss(`<p class="scan-text">Kein Sticker eines Trägers</p>`);
+          if (traegerAus(text)) treffer(text); else fuss(`<p class="scan-text">Kein Sticker eines Trägers</p>`);
         };
         leser.onreadingerror = () => fuss(`<p class="scan-text">Sticker nicht lesbar</p>`);
         await leser.scan({ signal: abbruch.signal });
@@ -4493,8 +4501,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         const leser = new NDEFReader();
         leser.onreading = ev => {
           if (offen()) return;                       // der offene Scanner liest selbst
-          const m = Array.from(ev.message.records).map(lesen).join(" ").match(/PC-\d{4}/);
-          if (m) { try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ohne Vibration */ } scan(m[0]); }
+          const id = traegerAus(Array.from(ev.message.records).map(lesen).join(" "));
+          if (id) { try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* ohne Vibration */ } scan(id); }
         };
         return leser.scan({ signal: sig.signal });
       }).catch(() => { if (hinten === sig) hinten = null; });
@@ -5326,7 +5334,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function hashAuswerten() {
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h) return false;
-    const [was, wert] = h.split("/");
+    let [was, wert] = h.split("/");
+    if (was === "nfc") { wert = traegerAus("#" + h); was = "scan"; }
     if (was === "scan") {
       // Sticker oder Demo: die Adresse wird gleich wieder geleert, damit ein zweites Antippen desselben Stickers wieder auslöst
       const z = Scanner.offen() || absicht();
@@ -5349,7 +5358,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261209213002";
+  const BUILD = "20261209214801";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -7377,8 +7386,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 
   orangeFilterAnlegen();
   render();
-  const scanLink = /^#scan\//.test(location.hash);
-  scanProtokoll({ traeger: scanLink ? location.hash.slice(6) : null, ergebnis: scanLink ? "Link geöffnet" : "Seite geladen" });
+  const scanLink = /^#(scan\/|nfc(\/|$))/.test(location.hash);
+  scanProtokoll({ traeger: scanLink ? traegerAus(location.hash) : null, ergebnis: scanLink ? "Link geöffnet" : "Seite geladen" });
   setTimeout(() => scanProtokoll({ ergebnis: "nach 5 Sekunden" }), 5000);
   if (netz.an && scanLink) netzBereit().then(hashAuswerten);
   else hashAuswerten();
