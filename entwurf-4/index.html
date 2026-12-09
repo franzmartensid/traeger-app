@@ -1263,6 +1263,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 <input id="pfDatei" type="file" accept=".stl,.obj" multiple hidden>
 <nav class="folien" id="folien" hidden aria-label="Folien"></nav>
 <div class="pf-toast" id="pfToast" role="status" aria-live="polite"></div>
+<script src="medien/supabase-2.119.2.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1375,20 +1376,22 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* =====================================================================
      Zustand
      ===================================================================== */
+  // Stand prüfen und ältere Felder ergänzen (aus dem Speicher des Geräts oder vom Server); null, wenn er nicht passt
+  function ordnen(s) {
+    if (!s || s.version !== VERSION || !Array.isArray(s.auftraege)) return null;
+    if (!s.plattform) s.plattform = { projekte: [] };
+    if (!s.posteingang) s.posteingang = [];
+    if (!s.warteschlange) s.warteschlange = [];
+    if (!s.freieTraeger) s.freieTraeger = [];
+    s.auftraege.forEach(a => {
+      a.stationen.forEach(q => { if (!q.uid) q.uid = "S" + q.nr; });
+      a.anmerkungen.forEach(x => { if (ALT_ART[x.art]) { x.art = ALT_ART[x.art]; if (x.art === "entscheidung") x.offen = !x.antworten.length; } });
+      if (a.vorbereitung == null) a.vorbereitung = false;
+    });
+    return s;
+  }
   function laden() {
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.version === VERSION) {
-        if (!s.plattform) s.plattform = { projekte: [] };
-        s.auftraege.forEach(a => {
-          a.stationen.forEach(q => { if (!q.uid) q.uid = "S" + q.nr; });
-          a.anmerkungen.forEach(x => { if (ALT_ART[x.art]) { x.art = ALT_ART[x.art]; if (x.art === "entscheidung") x.offen = !x.antworten.length; } });
-          if (a.vorbereitung == null) a.vorbereitung = false;
-        });
-        s.version = VERSION;
-        return s;
-      }
-    } catch (e) { /* leer */ }
+    try { const s = ordnen(JSON.parse(localStorage.getItem(KEY))); if (s) return s; } catch (e) { /* leer */ }
     return seed();
   }
   function speichern() {
@@ -1400,6 +1403,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       }));
     } catch (e) { /* ohne Speicher weiter */ }
     syncSenden();
+    netzSenden();
   }
   let state = laden();
   const ui = {
@@ -2421,11 +2425,19 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function dateiSpeichern(key, datei) {
     DATEIEN.set(key, { blob: datei, url: null, text: null });
     datei.arrayBuffer().then(buf => IDB.dateiLegen(key, { buf, typ: datei.type, name: datei.name })).catch(() => { /* ohne Speicher */ });
+    dateiAblegen(key, datei);
   }
   async function dateiLaden(key) {
     if (DATEIEN.has(key)) return DATEIEN.get(key);
     const w = await IDB.dateiHolen(key);
-    if (!w) { DATEIEN.set(key, null); return null; }
+    if (!w) {
+      const blob = await dateiAbholen(key);   // von einem anderen Gerät hochgeladen
+      if (!blob) { DATEIEN.set(key, null); return null; }
+      blob.arrayBuffer().then(buf => IDB.dateiLegen(key, { buf, typ: blob.type, name: key })).catch(() => { /* ohne Speicher */ });
+      const e = { blob, url: null, text: null };
+      DATEIEN.set(key, e);
+      return e;
+    }
     const e = { blob: new Blob([w.buf], { type: w.typ || "" }), url: null, text: null };
     DATEIEN.set(key, e);
     return e;
@@ -2823,6 +2835,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       });
     },
     async legen(id, m) {
+      if (m) modellAblegen(id, m);
       const db = await IDB.oeffnen();
       if (!db || !m) return;
       try { db.transaction("modelle", "readwrite").objectStore("modelle").put({ pos: m.pos, nor: m.nor, min: m.min, max: m.max, ext: m.ext }, id); } catch (e) { /* ohne Speicher */ }
@@ -2855,7 +2868,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   };
   async function modellHolen(id) {
     if (MODELLE.has(id)) return MODELLE.get(id);
-    const m = await IDB.holen(id);
+    let m = await IDB.holen(id);
+    if (!m) { m = await modellAbholen(id); if (m) IDB.legen(id, m); }   // von einem anderen Gerät hochgeladen
     if (m) MODELLE.set(id, m);
     return m;
   }
@@ -3466,7 +3480,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       return `<button class="dbtn" type="button" data-rolle="${r.id}" aria-pressed="${state.ich === r.id}">${esc(r.label)}<small>${nrn.length ? `Station ${nrn.join(" und ")}, ` : ""}${esc(r.sub)}</small></button>`;
     }).join("");
     const traeger = a ? a.traeger : state.freieTraeger[0];
-    const kopf = `<div><p class="beschr">Network Production, Entwurf 4</p><h1>Steuerung</h1></div>`;
+    const kopf = `<div><p class="beschr">Network Production, Entwurf 4</p><h1>Steuerung</h1><p class="neben" id="netzStatus">${esc(netzText())}</p></div>`;
     if (ANSICHT === "website") {
       const konten = `<option value="AG" ${pf.konto === "AG" ? "selected" : ""}>${esc(AUFTRAGGEBER.name)}</option>` + Object.keys(WERK).map(w => `<option value="${w}" ${pf.konto === w ? "selected" : ""}>${esc(WERK[w].name)}</option>`).join("");
       $("#demo").innerHTML = `${kopf}
@@ -3928,7 +3942,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const a = cur(), d = ui.neu, me = meinNr(a), w = werkVon(a, me);
     const x = anm({
       id: "N" + Date.now().toString(36), art: d.art, rueckfrage: !!d.rueckfrage, von: me, bezug: d.bezug, bauteil: d.bauteil, stelle: d.stelle, punkt: d.punkt || null, normal: d.normal || null, modell: d.modell || null,
-      foto: d.foto ? fotoMitMarkierung() : null, audio: d.audio, dauer: d.dauer, abschrift: d.abschrift.trim(),
+      foto: d.foto ? fotoMitMarkierung() : null, audio: d.audio, ton: d.ton || null, dauer: d.dauer, abschrift: d.abschrift.trim(),
       heisstFuer: "", zeit: jetztIso(), gelesenVon: [state.ich], offen: d.art === "stopp" || d.art === "entscheidung", wirdGesendet: !navigator.onLine
     });
     a.anmerkungen.push(x);
@@ -3952,7 +3966,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const a = cur(), x = findAnm(a, ui.offeneAnmerkung), d = ui.antwort, me = meinNr(a);
     const entscheiden = state.ich === "AG" && x.art === "entscheidung";
     if (entscheiden || d.memo || d.text.trim()) {
-      x.antworten.push({ von: me, dauer: d.memo ? d.dauer : 0, audio: d.audio, abschrift: d.text.trim(), zeit: jetztIso(), gelesenVon: [state.ich], traegt: entscheiden ? d.traegt : null });
+      x.antworten.push({ von: me, dauer: d.memo ? d.dauer : 0, audio: d.audio, ton: d.memo ? d.ton || null : null, abschrift: d.text.trim(), zeit: jetztIso(), gelesenVon: [state.ich], traegt: entscheiden ? d.traegt : null });
     }
     if (entscheiden) {
       /* Die Entscheidung geht an die meldende, die betroffene und die tragende Station. „Kette ändern“ öffnet die Kette. */
@@ -5136,7 +5150,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const d = aufn.ziel === "antwort" ? ui.antwort : ui.neu;
     if (aufn.rec && aufn.rec.state !== "inactive") {
       const ziel = d, teile = aufn.teile, rec = aufn.rec;
-      rec.onstop = () => { if (teile.length && ziel) ziel.audio = URL.createObjectURL(new Blob(teile, { type: rec.mimeType || "audio/webm" })); };
+      rec.onstop = () => {
+        if (!teile.length || !ziel) return;
+        const blob = new Blob(teile, { type: rec.mimeType || "audio/webm" });
+        ziel.audio = URL.createObjectURL(blob);
+        ziel.ton = tonAblegen(blob);
+      };
       try { rec.stop(); } catch (err) { /* leer */ }
     }
     if (aufn.stream) aufn.stream.getTracks().forEach(t => t.stop());
@@ -5159,8 +5178,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     let src = null;
     if (q === "neu" && ui.neu) src = ui.neu.audio;
     else if (q === "antwort" && ui.antwort) src = ui.antwort.audio;
-    else if (q && q.indexOf("anm:") === 0) { const x = findAnm(a, q.slice(4)); src = x && x.audio; }
-    else if (q && q.indexOf("antw:") === 0) { const [, id, i] = q.split(":"); const x = findAnm(a, id); src = x && x.antworten[+i] && x.antworten[+i].audio; }
+    else if (q && q.indexOf("anm:") === 0) { const x = findAnm(a, q.slice(4)); src = x && (x.audio || (x.ton && ablageUrl(x.ton))); }
+    else if (q && q.indexOf("antw:") === 0) { const [, id, i] = q.split(":"); const x = findAnm(a, id), y = x && x.antworten[+i]; src = y && (y.audio || (y.ton && ablageUrl(y.ton))); }
     if (!src) { toast("Kein Ton aufgenommen"); return; }
     if (spieler) { spieler.pause(); spieler = null; return; }
     spieler = new Audio(src);
@@ -5190,7 +5209,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261209160603";
+  const BUILD = "20261209171231";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -5839,6 +5858,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         state = JSON.parse(m.json);
         HOLT.clear();
         netzErgaenzen();
+        netzGesehen();
+        netzSenden();
         if (m.folie) {
           vf.aktiv = m.aktiv;
           document.body.classList.toggle("vorfuehrung", vf.aktiv);
@@ -5854,6 +5875,227 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       } finally { empfang = false; }
     };
     KANAL.postMessage({ hallo: true });
+  }
+
+  /* ---------- Gemeinsamer Stand über den Server (Supabase) ----------
+     Alle Geräte eines Raums teilen einen Stand. Die Rolle des Geräts und der offene Auftrag bleiben auf dem Gerät.
+     Geschrieben wird nur auf dem Stand, den das Gerät zuletzt vom Server kannte (Versionsnummer); wer zu spät kommt,
+     übernimmt den neueren Stand. Aktiv auf der veröffentlichten Seite oder lokal mit ?raum=… */
+  const NETZ = { url: "https://yaikhjtcntxhfioauxpg.supabase.co", key: "sb_publishable_b-5V6j-yR6cu2DuEFDsPfw_XmtWAAsw" };
+  const NETZ_LOKAL = ["ich", "aktuellerAuftrag"];
+  const RAUM = (() => {
+    const q = new URLSearchParams(location.search).get("raum");
+    let r = q;
+    try { if (q) localStorage.setItem("np-raum", q); else r = localStorage.getItem("np-raum"); } catch (e) { /* ohne Speicher */ }
+    return String(r || "vorfuehrung").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) || "vorfuehrung";
+  })();
+  const netz = { an: !!window.supabase && (/\.github\.io$/.test(location.hostname) || new URLSearchParams(location.search).has("raum")), sb: null, version: 0, json: "", uhr: null, schreibt: false, nochmal: false, status: "aus", fehler: 0, gesehen: [], fuehrt: false };
+
+  /* Ablage: Große Texte (Draufsichten, Konturen, Fotos) und Dateien (3D-Modelle, Unterlagen, Sprachnotizen) liegen einmal
+     im Speicher des Servers, der Stand trägt nur Verweise. Abgelegt wird unter einem Namen, der sich nie ändert. */
+  const GROSS = 3000, VERWEIS = "§ablage:";
+  const ablage = { texte: new Map(), streu: new Map(), oben: new Set(), laeuft: new Map() };
+  const ablageUrl = pfad => `${NETZ.url}/storage/v1/object/public/dateien/${pfad}`;
+  function streuwert(s, merken = true) {
+    if (ablage.streu.has(s)) return ablage.streu.get(s);
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    const w = (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + s.length.toString(36);
+    if (merken) ablage.streu.set(s, w);
+    return w;
+  }
+  function ablegen(pfad, inhalt, typ) {
+    if (!netz.sb || ablage.oben.has(pfad)) return Promise.resolve(true);
+    if (ablage.laeuft.has(pfad)) return ablage.laeuft.get(pfad);
+    const bucket = netz.sb.storage.from("dateien"), i = pfad.lastIndexOf("/");
+    // Texte heißen nach ihrem Inhalt, Modelle legen manchmal zwei Tabs an: erst nachsehen, dann hochladen
+    const schonDa = /^[tm]\//.test(pfad)
+      ? bucket.list(pfad.slice(0, i), { search: pfad.slice(i + 1), limit: 5 }).then(r => !!(r.data && r.data.some(o => o.name === pfad.slice(i + 1)))).catch(() => false)
+      : Promise.resolve(false);
+    const p = schonDa.then(da => da ? { error: null } : bucket.upload(pfad, inhalt, { contentType: typ || "application/octet-stream", upsert: false, cacheControl: "31536000" }))
+      .then(r => { const ok = !r.error || /exist|duplicate/i.test(r.error.message || "") || String(r.error.statusCode) === "409"; if (ok) ablage.oben.add(pfad); return ok; })
+      .catch(() => false)
+      .finally(() => ablage.laeuft.delete(pfad));
+    ablage.laeuft.set(pfad, p);
+    return p;
+  }
+  /* Was noch hochgeladen wird, darf im Stand erst stehen, wenn es da ist; höchstens einige Sekunden warten */
+  const ablageFertig = () => Promise.race([Promise.all([...ablage.laeuft.values()]), new Promise(r => setTimeout(r, 8000))]);
+  async function abholen(pfad) {
+    try { const r = await fetch(ablageUrl(pfad)); return r.ok ? r : null; } catch (e) { return null; }
+  }
+  /* 3D-Modell als Binärdatei: Kopf (JSON), dann Lagen und Normalen, wenn möglich gepackt */
+  async function modellAblegen(id, m) {
+    if (!netz.an || !m || !m.pos || ablage.oben.has("m/" + id)) return;
+    const kopf = new TextEncoder().encode(JSON.stringify({ min: m.min, max: m.max, ext: m.ext, np: m.pos.length, nn: m.nor ? m.nor.length : 0 }));
+    const lk = (kopf.length + 3) & ~3, buf = new ArrayBuffer(4 + lk + m.pos.byteLength + (m.nor ? m.nor.byteLength : 0));
+    new DataView(buf).setUint32(0, kopf.length, true);
+    new Uint8Array(buf, 4, kopf.length).set(kopf);
+    new Float32Array(buf, 4 + lk, m.pos.length).set(m.pos);
+    if (m.nor) new Float32Array(buf, 4 + lk + m.pos.byteLength, m.nor.length).set(m.nor);
+    let inhalt = new Blob([buf]);
+    if ("CompressionStream" in window) { try { inhalt = await new Response(inhalt.stream().pipeThrough(new CompressionStream("gzip"))).blob(); } catch (e) { /* ungepackt */ } }
+    if (netz.sb) ablegen("m/" + id, inhalt);
+    else netz.warten = (netz.warten || []).concat([["m/" + id, inhalt]]);
+  }
+  async function modellAbholen(id) {
+    if (!netz.an) return null;
+    const r = await abholen("m/" + id);
+    if (!r) return null;
+    try {
+      let buf = await r.arrayBuffer(), b = new Uint8Array(buf);
+      if (b[0] === 0x1f && b[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+      const lk0 = new DataView(buf).getUint32(0, true), lk = (lk0 + 3) & ~3;
+      const k = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, lk0)));
+      const pos = new Float32Array(buf.slice(4 + lk, 4 + lk + k.np * 4)), nor = k.nn ? new Float32Array(buf.slice(4 + lk + k.np * 4, 4 + lk + k.np * 4 + k.nn * 4)) : null;
+      ablage.oben.add("m/" + id);
+      return { pos, nor, min: k.min, max: k.max, ext: k.ext };
+    } catch (e) { return null; }
+  }
+  function dateiAblegen(key, datei) {
+    if (!netz.an || !key || !datei) return;
+    if (netz.sb) ablegen("u/" + key, datei, datei.type);
+    else netz.warten = (netz.warten || []).concat([["u/" + key, datei, datei.type]]);
+  }
+  async function dateiAbholen(key) {
+    if (!netz.an || !key) return null;
+    const r = await abholen("u/" + key);
+    if (!r) return null;
+    const blob = await r.blob();
+    ablage.oben.add("u/" + key);
+    return blob;
+  }
+  /* Sprachnotiz: Name sofort, Hochladen im Hintergrund */
+  function tonAblegen(blob) {
+    if (!netz.an || !blob) return null;
+    const pfad = "a/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + (/mp4|aac/.test(blob.type) ? ".m4a" : /ogg/.test(blob.type) ? ".ogg" : ".webm");
+    if (netz.sb) ablegen(pfad, blob, blob.type);
+    else netz.warten = (netz.warten || []).concat([[pfad, blob, blob.type]]);
+    return pfad;
+  }
+
+  /* Stand für den Server: ohne Gerätefelder, große Texte als Verweis */
+  function netzStand() {
+    const neu = [];
+    const c = JSON.parse(JSON.stringify(state, (k, v) => {
+      if (k === "audio") return undefined;
+      if (typeof v === "string" && v.length > GROSS) {
+        const h = streuwert(v);
+        if (!ablage.texte.has(h)) ablage.texte.set(h, v);
+        if (!ablage.oben.has("t/" + h)) neu.push(h);
+        return VERWEIS + h;
+      }
+      return v;
+    }));
+    NETZ_LOKAL.forEach(k => delete c[k]);
+    return { stand: c, neu };
+  }
+  /* Gleicher Inhalt, egal in welcher Reihenfolge die Schlüssel stehen (der Server sortiert sie um) */
+  const geordnet = v => (Array.isArray(v) ? "[" + v.map(geordnet).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + geordnet(v[k])).join(",") + "}" : JSON.stringify(v === undefined ? null : v));
+  /* Was ein anderer Tab desselben Geräts schon gezeigt hat, muss vom Server nicht noch einmal (verspätet) übernommen werden */
+  function netzGesehen() {
+    if (!netz.an) return;
+    netz.gesehen.push(streuwert(geordnet(netzStand().stand), false));
+    if (netz.gesehen.length > 12) netz.gesehen.shift();
+  }
+  async function netzAufloesen(stand) {
+    const fehlt = new Set();
+    JSON.stringify(stand, (k, v) => { if (typeof v === "string" && v.indexOf(VERWEIS) === 0 && !ablage.texte.has(v.slice(VERWEIS.length))) fehlt.add(v.slice(VERWEIS.length)); return v; });
+    await Promise.all([...fehlt].map(async h => { const r = await abholen("t/" + h); if (r) { ablage.texte.set(h, await r.text()); ablage.oben.add("t/" + h); } }));
+    return JSON.parse(JSON.stringify(stand), (k, v) => (typeof v === "string" && v.indexOf(VERWEIS) === 0 ? (ablage.texte.has(v.slice(VERWEIS.length)) ? ablage.texte.get(v.slice(VERWEIS.length)) : null) : v));
+  }
+
+  function netzStatus(s) { netz.status = s; const el = document.getElementById("netzStatus"); if (el) el.textContent = netzText(); }
+  const netzText = () => (!netz.an ? "Nur dieses Gerät" : !netz.fuehrt && netz.sb ? `Server über anderen Tab, Raum ${RAUM}` : netz.status === "verbunden" ? `Server verbunden, Raum ${RAUM}` : netz.status === "fehler" ? `Server nicht erreichbar, Raum ${RAUM}` : `Verbinde, Raum ${RAUM}`);
+  async function netzUebernehmen(zeile, hinweis) {
+    const roh = await netzAufloesen(zeile.stand);
+    if (zeile.version < netz.version) return;                     // inzwischen Neueres übernommen
+    const neu = ordnen(roh);
+    netz.version = zeile.version;
+    if (!neu) return;
+    NETZ_LOKAL.forEach(k => { neu[k] = state[k]; });
+    if (!neu.ich) neu.ich = "AG";
+    const streu = streuwert(geordnet(zeile.stand), false);
+    if (netz.gesehen.includes(streu) && !hinweis) { netz.json = JSON.stringify(netzStand().stand); return; }
+    state = neu;
+    HOLT.clear();
+    netzErgaenzen();
+    netz.json = JSON.stringify(netzStand().stand);
+    netz.uebernimmt = true;
+    try { speichern(); render(); } finally { netz.uebernimmt = false; }
+    if (hinweis) toast(hinweis);
+  }
+  async function netzHolen(hinweis) {
+    const r = await netz.sb.from("raeume").select("stand,version").eq("id", RAUM).maybeSingle();
+    if (r.error) { netzStatus("fehler"); return false; }
+    netzStatus("verbunden");
+    if (r.data && r.data.version !== netz.version) await netzUebernehmen(r.data, hinweis);
+    return true;
+  }
+  function netzSenden() {
+    if (!netz.fuehrt || netz.uebernimmt) return;
+    clearTimeout(netz.uhr);
+    netz.uhr = setTimeout(netzSchreiben, 300);
+  }
+  function netzSpaeter() {
+    netzStatus("fehler");
+    clearTimeout(netz.uhr);
+    netz.uhr = setTimeout(netzSchreiben, Math.min(30000, 2000 * Math.pow(2, netz.fehler++)));
+  }
+  async function netzSchreiben() {
+    if (!netz.fuehrt) return;
+    if (netz.schreibt) { netz.nochmal = true; return; }
+    const { stand, neu } = netzStand(), json = JSON.stringify(stand);
+    if (json === netz.json) return;
+    netz.schreibt = true;
+    netz.gesehen.push(streuwert(geordnet(stand), false));
+    if (netz.gesehen.length > 12) netz.gesehen.shift();
+    try {
+      const ok = await Promise.all(neu.map(h => ablegen("t/" + h, ablage.texte.get(h), "text/plain; charset=utf-8")));
+      if (ok.includes(false)) { netzSpaeter(); return; }
+      await ablageFertig();
+      const r = netz.version
+        ? await netz.sb.from("raeume").update({ stand }).eq("id", RAUM).eq("version", netz.version).select("version")
+        : await netz.sb.from("raeume").upsert({ id: RAUM, stand }, { onConflict: "id", ignoreDuplicates: true }).select("version");
+      if (r.error && !/duplicate|conflict/i.test(r.error.message || "") && r.status !== 409) { netzSpaeter(); return; }
+      netz.fehler = 0;
+      if (r.data && r.data.length) { netz.version = r.data[0].version; netz.json = json; netzStatus("verbunden"); }
+      else await netzHolen("Ein anderes Gerät war schneller, sein Stand gilt");
+    } catch (e) { netzSpaeter(); }
+    finally {
+      netz.schreibt = false;
+      if (netz.nochmal) { netz.nochmal = false; netzSenden(); }
+    }
+  }
+  /* Pro Gerät spricht nur ein Tab mit dem Server; die anderen hängen über den Tab-Kanal daran.
+     Schließt dieser Tab, übernimmt der nächste. Hochladen und Abholen von Dateien kann jeder Tab. */
+  function netzStart() {
+    if (!netz.an) return;
+    netz.sb = window.supabase.createClient(NETZ.url, NETZ.key, { auth: { persistSession: false, autoRefreshToken: false } });
+    (netz.warten || []).forEach(w => ablegen.apply(null, w)); netz.warten = null;
+    netzStatus("verbindet");
+    if (navigator.locks && navigator.locks.request) navigator.locks.request("network-production-netz-" + RAUM, () => new Promise(() => { netzFuehren(); }));
+    else netzFuehren();
+  }
+  async function netzFuehren() {
+    netz.fuehrt = true;
+    netzStatus("verbindet");
+    const da = await netzHolen();
+    if (da && !netz.version) netzSchreiben();      // erster Besuch im Raum: dieses Gerät legt den Stand an
+    else if (da) netzSenden();                     // was in anderen Tabs inzwischen passiert ist
+    netz.sb.channel("raum-" + RAUM)
+      .on("postgres_changes", { event: "*", schema: "public", table: "raeume", filter: "id=eq." + RAUM }, p => {
+        const z = p.new;
+        if (!z || !z.version || z.version <= netz.version) return;
+        if (!z.stand) { netzHolen(); return; }
+        netzUebernehmen(z);
+      })
+      .subscribe(s => { if (s === "SUBSCRIBED") netzStatus("verbunden"); else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") netzStatus("fehler"); });
+    // Nach dem Aufwachen des Handys oder wieder mit Netz: verpasste Änderungen holen, Liegengebliebenes senden
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") netzHolen(); });
+    window.addEventListener("online", () => { netzHolen().then(() => netzSenden()); });
   }
 
   function renderFolien() {
@@ -6910,6 +7152,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   orangeFilterAnlegen();
   render();
   hashAuswerten();
+  netzStart();
   setTimeout(zeigeEingang, 700);
 })();
 </script>
