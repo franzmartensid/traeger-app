@@ -5349,7 +5349,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261209211154";
+  const BUILD = "20261209213002";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6287,10 +6287,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Protokoll jedes Scans direkt auf dem Server, unabhängig vom gemeinsamen Stand: zum Nachsehen, was ein Handy getan hat */
   function scanProtokoll(info) {
-    if (!netz.an) return;
+    if (!(/\.github\.io$/.test(location.hostname) || new URLSearchParams(location.search).has("raum"))) return;
     const heim = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     const stand = Object.assign({ raum: RAUM, wer: state.ich, zeit: new Date().toISOString(), fassung: BUILD, heim, sichtbar: document.visibilityState,
-      fuehrt: netz.fuehrt, version: netz.version, status: netz.status, geraet: navigator.userAgent.slice(0, 160) }, info);
+      fuehrt: netz.fuehrt, version: netz.version, status: netz.status, bibliothek: !!window.supabase, ansicht: ANSICHT,
+      adresse: location.pathname.split("/").slice(-2).join("/") + location.search + location.hash, geraet: navigator.userAgent.slice(0, 160) }, info);
     try {
       fetch(`${NETZ.url}/rest/v1/raeume`, { method: "POST", keepalive: true,
         headers: { apikey: NETZ.key, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -7377,7 +7378,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   orangeFilterAnlegen();
   render();
   const scanLink = /^#scan\//.test(location.hash);
-  if (scanLink) scanProtokoll({ traeger: location.hash.slice(6), ergebnis: "Link geöffnet" });
+  scanProtokoll({ traeger: scanLink ? location.hash.slice(6) : null, ergebnis: scanLink ? "Link geöffnet" : "Seite geladen" });
+  setTimeout(() => scanProtokoll({ ergebnis: "nach 5 Sekunden" }), 5000);
   if (netz.an && scanLink) netzBereit().then(hashAuswerten);
   else hashAuswerten();
   netzStart(scanLink);
