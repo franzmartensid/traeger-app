@@ -4321,6 +4321,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const m = String(text || "").match(/PC-\d{4}/);
     if (!m) { toast("Das ist kein Code eines Trägers"); return; }
     const id = m[0];
+    if (zweck && zweck.indexOf("koppeln:") === 0) { auftragKoppeln(zweck.slice(8), id); return; }
     if (zweck === "koppeln" && ui.projekt) {
       const belegt = state.auftraege.find(a => a.traeger === id && !a.freigegeben);
       if (belegt) { toast(`Träger ${id} gehört schon zu ${belegt.id}`); render(); return; }
@@ -4331,7 +4332,34 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     }
     scan(id);
   }
+  /* Den Träger mit genau dem Auftrag koppeln, von dem aus gescannt wurde. Hängt er noch an einem anderen Auftrag,
+     wird er dort gelöst: vor dem Start braucht jener einen neuen Träger, nach der Rückkehr ist er frei. */
+  function auftragKoppeln(aId, id) {
+    const a = state.auftraege.find(x => x.id === aId);
+    if (!a || state.ich !== "AG") { scan(id); return; }
+    if (a.traeger === id) { state.aktuellerAuftrag = a.id; schliesseAlles(); render(); toast(`Träger ${id} gehört schon zu diesem Auftrag`); return; }
+    const alt = state.auftraege.find(x => x !== a && x.traeger === id && !x.freigegeben);
+    if (alt) {
+      const laeuft = !alt.vorbereitung && !alt.zurueck && !alt.abgeschlossen;
+      if (laeuft && !window.confirm(`Träger ${id} ist noch bei „${alt.titel}“ (${alt.id}) unterwegs. Trotzdem für „${a.titel}“ koppeln?`)) { render(); return; }
+      if (alt.zurueck || alt.abgeschlossen) alt.freigegeben = jetztIso();
+      else alt.traeger = null;
+    }
+    a.traeger = id;
+    state.freieTraeger = state.freieTraeger.filter(t => t !== id);
+    state.aktuellerAuftrag = a.id;
+    schliesseAlles(); render();
+    toast(alt ? `Träger ${id} gekoppelt, bei ${alt.id} gelöst` : `Träger ${id} gekoppelt`);
+  }
   const stickerAdresse = id => new URL("handy.html#scan/" + id, location.href).href;
+  /* Wofür gerade gescannt wird, merkt sich das Gerät kurz: Der Sticker öffnet die App manchmal in einem neuen Tab */
+  const ABSICHT = "np-scanabsicht";
+  function absicht() {
+    try { const x = JSON.parse(localStorage.getItem(ABSICHT)); return x && Date.now() - x.zeit < 180000 ? x.zweck : null; } catch (e) { return null; }
+  }
+  function absichtSetzen(z) {
+    try { if (z && z !== "scan") localStorage.setItem(ABSICHT, JSON.stringify({ zweck: z, zeit: Date.now() })); else localStorage.removeItem(ABSICHT); } catch (e) { /* ohne Speicher */ }
+  }
   const Scanner = (function () {
     let zweck = null, abbruch = null;
     const kannNfc = "NDEFReader" in window;
@@ -4352,7 +4380,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     }
     async function oeffnen(z) {
       zweck = z;
-      zeigen(z === "koppeln" ? "Träger koppeln" : "Träger scannen");
+      absichtSetzen(z);
+      zeigen(z === "koppeln" || z.indexOf("koppeln:") === 0 ? "Träger koppeln" : "Träger scannen");
       // Ohne Web NFC (iPhone, Desktop) liest das Handy den Sticker selbst und öffnet die Adresse der App
       if (!kannNfc) return;
       try {
@@ -4370,8 +4399,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     }
     function schliessen() {
       if (abbruch) { abbruch.abort(); abbruch = null; }
+      if (!$("#scanner").hidden) absichtSetzen(null);
       $("#scanner").hidden = true;
+      zweck = null;
     }
+    const offen = () => ($("#scanner").hidden ? null : zweck);
     // Sticker beschreiben: mit Web NFC direkt, sonst die Adresse in die Zwischenablage (zum Beschreiben mit einer NFC-App)
     async function beschreiben(id) {
       const url = stickerAdresse(id);
@@ -4391,7 +4423,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (!$("#scanner").hidden) fuss(`<p class="scan-text">${e && e.name === "NotAllowedError" ? "NFC nicht erlaubt" : "Sticker nicht beschrieben"}</p>`);
       }
     }
-    return { oeffnen, schliessen, beschreiben };
+    return { oeffnen, schliessen, beschreiben, treffer, offen };
   })();
 
   /* =====================================================================
@@ -4539,7 +4571,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         render(); toast(`Zugestellt an ${ort(q, q.logistik.nach).name}`); break;
       }
       case "demo-auf": document.body.classList.add("demo-offen"); break;
-      case "scan-oeffnen": Scanner.oeffnen("scan"); break;
+      case "scan-oeffnen": {
+        // Für einen Auftrag ohne Träger: aus seiner Aufgabe, oder wenn genau einer darauf wartet
+        const warten = state.auftraege.filter(x => x.vorbereitung && !x.traeger && !x.abgeschlossen);
+        const ziel = el.dataset.auftrag ? state.auftraege.find(x => x.id === el.dataset.auftrag) : warten.length === 1 ? warten[0] : null;
+        Scanner.oeffnen(ziel && !ziel.traeger && state.ich === "AG" ? "koppeln:" + ziel.id : "scan");
+        break;
+      }
       case "scan-zu": Scanner.schliessen(); break;
       /* Projekt anlegen */
       case "projekt-neu": neuesProjekt(null); break;
@@ -5196,7 +5234,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const [was, wert] = h.split("/");
     if (was === "scan") {
       // Sticker oder Demo: die Adresse wird gleich wieder geleert, damit ein zweites Antippen desselben Stickers wieder auslöst
-      Scanner.schliessen(); scan(wert || null);
+      const z = Scanner.offen() || absicht();
+      Scanner.schliessen();
+      if (wert && z === "koppeln" && !ui.projekt) {
+        // Neues Projekt liegt in einem anderen Tab: dort koppeln
+        toast(`Träger ${wert} erkannt`);
+      } else if (wert && z) scanErgebnis(wert, z);
+      else scan(wert || null);
+      try { localStorage.setItem("np-gescannt", JSON.stringify({ id: wert, zeit: Date.now(), erledigt: !(wert && z === "koppeln" && !ui.projekt) })); } catch (e) { /* ohne Speicher */ }
       letzterScan = { hash: location.hash, zeit: Date.now() };
       history.replaceState(null, "", location.pathname + location.search);
       return true;
@@ -5209,7 +5254,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261209171231";
+  const BUILD = "20261209193708";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -5227,6 +5272,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   window.addEventListener("pageshow", pruefeFassung);
   window.addEventListener("hashchange", pruefeFassung);
   window.addEventListener("hashchange", hashAuswerten);
+  window.addEventListener("storage", e => {
+    if (e.key !== "np-gescannt" || !e.newValue || !Scanner.offen()) return;
+    try {
+      const g = JSON.parse(e.newValue);
+      if (Date.now() - g.zeit > 60000) return;
+      if (g.erledigt) Scanner.schliessen(); else Scanner.treffer(g.id);
+    } catch (err) { /* leer */ }
+  });
   window.addEventListener("online", () => {
     let n = 0;
     state.auftraege.forEach(a => a.anmerkungen.forEach(x => { if (x.wirdGesendet) { x.wirdGesendet = false; n++; } }));
@@ -5860,6 +5913,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         netzErgaenzen();
         netzGesehen();
         netzSenden();
+        if (!netz.fuehrt) netzBereitLos();
         if (m.folie) {
           vf.aktiv = m.aktiv;
           document.body.classList.toggle("vorfuehrung", vf.aktiv);
@@ -5995,9 +6049,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Gleicher Inhalt, egal in welcher Reihenfolge die Schlüssel stehen (der Server sortiert sie um) */
   const geordnet = v => (Array.isArray(v) ? "[" + v.map(geordnet).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + geordnet(v[k])).join(",") + "}" : JSON.stringify(v === undefined ? null : v));
   /* Was ein anderer Tab desselben Geräts schon gezeigt hat, muss vom Server nicht noch einmal (verspätet) übernommen werden */
-  function netzGesehen() {
+  function netzGesehen(stand) {
     if (!netz.an) return;
-    netz.gesehen.push(streuwert(geordnet(netzStand().stand), false));
+    const st = stand || netzStand().stand;
+    netz.gesehen.push({ h: streuwert(geordnet(st), false), json: JSON.stringify(st) });
     if (netz.gesehen.length > 12) netz.gesehen.shift();
   }
   async function netzAufloesen(stand) {
@@ -6017,8 +6072,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (!neu) return;
     NETZ_LOKAL.forEach(k => { neu[k] = state[k]; });
     if (!neu.ich) neu.ich = "AG";
-    const streu = streuwert(geordnet(zeile.stand), false);
-    if (netz.gesehen.includes(streu) && !hinweis) { netz.json = JSON.stringify(netzStand().stand); return; }
+    const streu = streuwert(geordnet(zeile.stand), false), schon = netz.gesehen.find(g => g.h === streu);
+    // Kennt dieses Gerät schon (über einen anderen Tab): nicht noch einmal zeigen, aber eigenes Neueres nachsenden
+    if (schon && !hinweis) { netz.json = schon.json; netzSenden(); return; }
     state = neu;
     HOLT.clear();
     netzErgaenzen();
@@ -6050,8 +6106,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const { stand, neu } = netzStand(), json = JSON.stringify(stand);
     if (json === netz.json) return;
     netz.schreibt = true;
-    netz.gesehen.push(streuwert(geordnet(stand), false));
-    if (netz.gesehen.length > 12) netz.gesehen.shift();
+    netzGesehen(stand);
     try {
       const ok = await Promise.all(neu.map(h => ablegen("t/" + h, ablage.texte.get(h), "text/plain; charset=utf-8")));
       if (ok.includes(false)) { netzSpaeter(); return; }
@@ -6069,33 +6124,61 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       if (netz.nochmal) { netz.nochmal = false; netzSenden(); }
     }
   }
-  /* Pro Gerät spricht nur ein Tab mit dem Server; die anderen hängen über den Tab-Kanal daran.
-     Schließt dieser Tab, übernimmt der nächste. Hochladen und Abholen von Dateien kann jeder Tab. */
+  /* Pro Gerät spricht nur ein Tab mit dem Server, und zwar der, der gerade zu sehen ist; die anderen hängen über
+     den Tab-Kanal daran. Hochladen und Abholen von Dateien kann jeder Tab. */
+  const SPERRE = "network-production-netz-" + RAUM;
+  let netzBereitLos = null;
+  const netzBereitP = new Promise(r => { netzBereitLos = r; });
+  /* Stand vom Server (oder vom führenden Tab) ist da; höchstens drei Sekunden warten */
+  const netzBereit = () => Promise.race([netzBereitP, new Promise(r => setTimeout(r, 3000))]);
   function netzStart() {
     if (!netz.an) return;
     netz.sb = window.supabase.createClient(NETZ.url, NETZ.key, { auth: { persistSession: false, autoRefreshToken: false } });
     (netz.warten || []).forEach(w => ablegen.apply(null, w)); netz.warten = null;
     netzStatus("verbindet");
-    if (navigator.locks && navigator.locks.request) navigator.locks.request("network-production-netz-" + RAUM, () => new Promise(() => { netzFuehren(); }));
+    const sperren = navigator.locks && navigator.locks.request;
+    if (sperren) netzSperre(document.visibilityState === "visible");
     else netzFuehren();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (sperren && !netz.fuehrt) netzSperre(true);
+      else if (netz.fuehrt) netzHolen();             // nach dem Aufwachen verpasste Änderungen holen
+    });
+    window.addEventListener("online", () => { if (netz.fuehrt) netzHolen().then(() => netzSenden()); });
+  }
+  function netzSperre(nehmen) {
+    if (!nehmen) { if (netz.wartet) return; netz.wartet = true; }
+    navigator.locks.request(SPERRE, nehmen ? { steal: true } : {}, () => { if (!nehmen) netz.wartet = false; return new Promise(() => { netzFuehren(); }); })
+      .catch(() => {                                 // ein anderer Tab ist nach vorn gekommen: abgeben und wieder anstellen
+        if (!nehmen) netz.wartet = false;
+        netzAbgeben();
+        netzSperre(false);
+      });
+  }
+  function netzAbgeben() {
+    if (!netz.fuehrt) return;
+    netz.fuehrt = false;
+    clearTimeout(netz.uhr);
+    if (netz.kanal) { netz.sb.removeChannel(netz.kanal); netz.kanal = null; }
+    netzStatus("verbunden");
   }
   async function netzFuehren() {
+    if (netz.fuehrt) return;
     netz.fuehrt = true;
     netzStatus("verbindet");
     const da = await netzHolen();
+    netzBereitLos();
+    if (!netz.fuehrt) return;
     if (da && !netz.version) netzSchreiben();      // erster Besuch im Raum: dieses Gerät legt den Stand an
     else if (da) netzSenden();                     // was in anderen Tabs inzwischen passiert ist
-    netz.sb.channel("raum-" + RAUM)
+    netz.kanal = netz.sb.channel("raum-" + RAUM + "-" + Math.random().toString(36).slice(2, 7))
       .on("postgres_changes", { event: "*", schema: "public", table: "raeume", filter: "id=eq." + RAUM }, p => {
         const z = p.new;
-        if (!z || !z.version || z.version <= netz.version) return;
+        if (!netz.fuehrt || !z || !z.version || z.version <= netz.version) return;
         if (!z.stand) { netzHolen(); return; }
         netzUebernehmen(z);
       })
-      .subscribe(s => { if (s === "SUBSCRIBED") netzStatus("verbunden"); else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") netzStatus("fehler"); });
-    // Nach dem Aufwachen des Handys oder wieder mit Netz: verpasste Änderungen holen, Liegengebliebenes senden
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") netzHolen(); });
-    window.addEventListener("online", () => { netzHolen().then(() => netzSenden()); });
+      .subscribe(s => { if (!netz.fuehrt) return; if (s === "SUBSCRIBED") netzStatus("verbunden"); else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") netzStatus("fehler"); });
   }
 
   function renderFolien() {
@@ -7151,7 +7234,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 
   orangeFilterAnlegen();
   render();
-  hashAuswerten();
+  if (netz.an && /^#scan\//.test(location.hash)) netzBereit().then(hashAuswerten);
+  else hashAuswerten();
   netzStart();
   setTimeout(zeigeEingang, 700);
 })();
