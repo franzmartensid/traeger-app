@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Präsentation</title>
+<meta name="theme-color" content="#E0E1DF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root {
+  --papier: #E0E1DF; --flaeche: #F4F5F3; --tinte: #1B1B1B; --grau: #5A5C58; --linie: #C6C8C4;
+  --violett: #81779E; --violett-hell: #D7D4E2; --oliv: #C4C96B;
+  --schrift: "Barlow", system-ui, sans-serif; --titel: "Barlow Semi Condensed", "Barlow", sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--papier); color: var(--tinte); font: 400 16px/1.45 var(--schrift); overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--violett); outline-offset: 2px; }
+
+/* Bühne 1600 × 900, auf das Fenster eingepasst */
+.buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+.kopf { position: absolute; left: 56px; top: 44px; right: 56px; display: flex; align-items: baseline; gap: 18px; }
+.kopf .nr { font: 600 20px/1 var(--schrift); color: var(--grau); font-variant-numeric: tabular-nums; }
+.kopf h1 { margin: 0; font: 700 44px/1 var(--titel); letter-spacing: -.01em; }
+
+/* Geräte: Laptop und Handy als Strichzeichnung, darin die laufende Anwendung */
+.geraet { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 700ms var(--ease), opacity 400ms var(--ease); }
+.laptop { width: 924px; }
+.laptop .schirm { position: relative; width: 924px; height: 592px; border: 2px solid var(--tinte); border-radius: 18px; padding: 15px; background: var(--flaeche); }
+.laptop .fenster { width: 890px; height: 556px; overflow: hidden; border-radius: 6px; position: relative; background: var(--flaeche); }
+.laptop iframe { width: 1440px; height: 900px; border: 0; transform: scale(.61806); transform-origin: 0 0; display: block; }
+.laptop .sockel { width: 968px; margin-left: -22px; height: 18px; border: 2px solid var(--tinte); border-top: 0; border-radius: 0 0 14px 14px; position: relative; }
+.laptop .sockel::before { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 7px; margin-left: -60px; border: 2px solid var(--tinte); border-top: 0; border-radius: 0 0 8px 8px; }
+.handy { width: 340px; }
+.handy .schirm { width: 340px; height: 704px; border: 2px solid var(--tinte); border-radius: 46px; padding: 12px; background: var(--flaeche); position: relative; }
+.handy .schirm::before { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; margin-left: -24px; border-radius: 2px; background: var(--tinte); }
+.handy .fenster { width: 312px; height: 676px; overflow: hidden; border-radius: 34px; background: var(--flaeche); }
+.handy iframe { width: 390px; height: 845px; border: 0; transform: scale(.8); transform-origin: 0 0; display: block; }
+.geraet.weg { opacity: 0; pointer-events: none; }
+
+/* Grafik rechts */
+.grafik { position: absolute; left: 1060px; top: 140px; width: 500px; transition: opacity 400ms var(--ease); }
+.grafik svg { width: 500px; height: 600px; display: block; overflow: visible; }
+.zeile { margin: 18px 0 0; font: 500 22px/1.3 var(--schrift); min-height: 58px; }
+.zeile small { display: block; font: 400 17px/1.35 var(--schrift); color: var(--grau); }
+svg text { font-family: var(--schrift); fill: var(--tinte); font-size: 15px; }
+.start svg text { font-size: 17px; }
+.start svg .gross { font-size: 20px; }
+svg .klein { font-size: 13px; fill: var(--grau); }
+svg .gross { font-size: 18px; font-weight: 600; }
+svg .s { fill: none; stroke: var(--tinte); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg .leise { stroke: var(--linie); }
+svg .grau { stroke: var(--grau); }
+svg .akzent { stroke: var(--violett); }
+svg .voll { fill: var(--tinte); stroke: none; }
+svg .flaeche { fill: var(--flaeche); }
+svg .ok { fill: var(--oliv); }
+svg .violett { fill: var(--violett); stroke: none; }
+svg .vhell { fill: var(--violett-hell); }
+svg text.hell { fill: var(--flaeche); }
+svg.ruhig .zeichnen { animation: none; stroke-dashoffset: 0; }
+svg.ruhig .auf, svg.ruhig .an { animation: none; opacity: 1; }
+svg .zeichnen { stroke-dasharray: 1; stroke-dashoffset: 1; animation: zeichnen 900ms var(--ease) forwards; animation-delay: var(--d, 0ms); }
+svg .auf { opacity: 0; animation: auf 500ms var(--ease) forwards; animation-delay: var(--d, 0ms); }
+svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay: var(--d, 0ms); }
+@keyframes zeichnen { to { stroke-dashoffset: 0; } }
+@keyframes auf { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { svg .zeichnen { animation: none; stroke-dashoffset: 0; } svg .auf, svg .an { animation: none; opacity: 1; } .geraet { transition: none; } }
+
+/* Mitteilung über der Bühne */
+.mitteilung { position: absolute; left: 1060px; top: 36px; width: 500px; transform: translateY(-12px); padding: 18px 24px; border-radius: 16px;
+  background: var(--tinte); color: var(--flaeche); opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease), transform 300ms var(--ease); z-index: 20; }
+.mitteilung.zeigen { opacity: 1; transform: none; }
+.mitteilung b { display: block; font: 600 24px/1.25 var(--schrift); }
+.mitteilung span { display: block; font: 400 17px/1.35 var(--schrift); color: #C9CAC7; margin-top: 2px; }
+
+/* Leiste unten rechts */
+.leiste { position: absolute; right: 48px; bottom: 30px; display: flex; align-items: center; gap: 6px; color: var(--grau); font: 500 15px var(--schrift); }
+.leiste button { border: 0; background: none; height: 36px; min-width: 36px; padding: 0 10px; border-radius: 8px; color: var(--tinte); font: 600 15px var(--schrift); }
+.leiste button:hover { background: var(--flaeche); }
+.leiste .zahl { font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
+
+/* Start und Vorbereitung */
+.start { position: absolute; inset: 0; background: var(--papier); display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 64px; padding: 96px 96px 72px; z-index: 30; }
+.start h1 { font: 700 64px/1 var(--titel); margin: 0 0 40px; letter-spacing: -.01em; }
+.start dl { display: grid; grid-template-columns: 220px 1fr; gap: 14px 24px; margin: 0; font-size: 19px; }
+.start dt { color: var(--grau); }
+.start dd { margin: 0; }
+.start .status { margin: 40px 0 0; color: var(--grau); font-size: 16px; }
+.start .kette { display: block; width: 760px; height: 120px; margin: 48px 0 0; overflow: visible; }
+.start .aktionen { display: grid; align-content: end; gap: 12px; }
+.knopf { height: 56px; padding: 0 24px; border-radius: 12px; border: 0; background: var(--flaeche); color: var(--tinte); font: 600 18px var(--schrift); text-align: left; }
+.knopf.pri { background: var(--tinte); color: var(--flaeche); }
+.knopf:disabled { opacity: .35; cursor: default; }
+.knopf small { display: block; font: 400 14px/1.2 var(--schrift); opacity: .7; }
+.start .fehlt { color: var(--grau); font-size: 15px; margin: 0; }
+.einrichten { position: absolute; left: 1040px; top: 120px; width: 512px; height: 740px; overflow-y: auto; padding-right: 8px; display: none; }
+.einrichten h2 { font: 600 20px/1.3 var(--schrift); margin: 0 0 10px; }
+.einrichten section { margin: 0 0 36px; }
+.wahl { display: grid; gap: 0; }
+.wahl label { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linie); cursor: pointer; }
+.wahl label:first-child { border-top: 0; }
+.wahl input { margin: 4px 0 0; accent-color: var(--violett); }
+.wahl small { display: block; color: var(--grau); font-size: 14px; }
+.notiz { display: grid; grid-template-columns: 1fr 1fr 32px; gap: 8px; padding: 12px 0; border-top: 1px solid var(--linie); }
+.notiz:first-of-type { border-top: 0; }
+.notiz textarea { grid-column: 1 / 3; }
+.notiz select, .notiz textarea { width: 100%; border: 1px solid var(--linie); border-radius: 8px; background: var(--flaeche); padding: 8px 10px; font-size: 15px; }
+.notiz textarea { resize: vertical; min-height: 64px; }
+.notiz .weg { grid-row: 1; grid-column: 3; border: 0; background: none; color: var(--grau); font-size: 20px; }
+.einrichten .leise-knopf { border: 0; background: none; padding: 6px 0; color: var(--tinte); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.einrichten .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 8px; }
+.einrichten .fertig { padding: 8px 0 24px; }
+
+body.modus-start .kopf, body.modus-start .grafik, body.modus-start .leiste, body.modus-start .geraet { visibility: hidden; }
+body:not(.modus-start) .start { display: none; }
+body.modus-einrichten .grafik, body.modus-einrichten .leiste { display: none; }
+body.modus-einrichten .einrichten { display: block; }
+</style>
+</head>
+<body class="modus-start">
+<div class="buehne" id="buehne">
+  <header class="kopf"><span class="nr" id="fNr"></span><h1 id="fTitel"></h1></header>
+  <div class="geraet laptop" id="laptop"><div class="schirm"><div class="fenster"><iframe id="web" title="Website"></iframe></div></div><div class="sockel"></div></div>
+  <div class="geraet handy weg" id="handy"><div class="schirm"><div class="fenster"><iframe id="app" title="Handy"></iframe></div></div></div>
+  <div class="grafik" id="grafikFeld"><svg id="grafik" viewBox="0 0 500 600" aria-hidden="true"></svg><p class="zeile" id="zeile" aria-live="polite"></p></div>
+  <div class="einrichten" id="einrichten"></div>
+  <div class="mitteilung" id="mitteilung" role="status"></div>
+  <nav class="leiste" aria-label="Folien">
+    <button type="button" id="zurStart">Startseite</button>
+    <button type="button" id="zurueck" aria-label="Vorige Folie">‹</button>
+    <span class="zahl" id="zahl"></span>
+    <button type="button" id="weiter" aria-label="Nächste Folie">›</button>
+  </nav>
+  <section class="start" id="start"></section>
+</div>
+<script>
+(function () {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* ---------- Bühne einpassen ---------- */
+  function einpassen() {
+    const k = Math.min(innerWidth / 1600, innerHeight / 900);
+    $("#buehne").style.transform = `translate(-50%, -50%) scale(${k})`;
+    $("#buehne").style.transformOrigin = "50% 50%";
+  }
+  addEventListener("resize", einpassen); einpassen();
+
+  /* ---------- Die Anwendung, eingebettet: Website und Handy, gleicher Raum wie diese Seite ---------- */
+  const such = new URLSearchParams(location.search), raum = such.get("raum");
+  const zusatz = "?praes" + (raum ? "&raum=" + encodeURIComponent(raum) : "");
+  const WEB = $("#web"), APP = $("#app");
+  WEB.src = "index.html" + zusatz;
+  APP.src = "handy.html" + zusatz;
+  const bereit = { web: false, app: false };
+  let stand = null;
+  let nId = 0;
+  const offen = new Map();
+  function befehl(fenster, was, d) {
+    return new Promise((res, rej) => {
+      const id = ++nId;
+      offen.set(id, { res, rej });
+      fenster.contentWindow.postMessage({ np: "befehl", id, was, d }, location.origin);
+      setTimeout(() => { if (offen.has(id)) { offen.delete(id); rej(new Error("Die Anwendung antwortet nicht")); } }, 20000);
+    });
+  }
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data) return;
+    const m = e.data;
+    if (m.np === "antwort" && offen.has(m.id)) { const o = offen.get(m.id); offen.delete(m.id); m.ok ? o.res(m.r) : o.rej(new Error(m.r)); return; }
+    if (m.np === "stand") {
+      if (e.source === WEB.contentWindow) bereit.web = true;
+      if (e.source === APP.contentWindow) bereit.app = true;
+      // Website und Handy zeigen denselben Stand; Quelle für Grafik und Ereignisse ist die Website
+      if (e.source === WEB.contentWindow) neuerStand(m.stand);
+    }
+  });
+  /* Tasten aus der Anwendung (auch vom Präsentationsklicker) an die Folien weiterreichen */
+  [WEB, APP].forEach(f => f.addEventListener("load", () => {
+    try { f.contentWindow.addEventListener("keydown", e => { if (taste(e)) { e.preventDefault(); e.stopPropagation(); } }, true); } catch (err) { /* leer */ }
+  }));
+
+  /* ---------- Vorbereitete Daten der Präsentation ---------- */
+  const KONFIG = "np-praesentation";
+  let konfig = (() => { try { return Object.assign({ kette: 0, station: 1, anmerkungen: [] }, JSON.parse(localStorage.getItem(KONFIG) || "{}")); } catch (e) { return { kette: 0, station: 1, anmerkungen: [] }; } })();
+  const konfigSpeichern = () => { try { localStorage.setItem(KONFIG, JSON.stringify(konfig)); } catch (e) { /* ohne Speicher */ } };
+  let vorb = null;   // Ketten, Stationen und Bauteile aus den Daten der Vorbereitung
+  async function vorbereitungHolen() {
+    try { vorb = await befehl(WEB, "vorbereitung"); } catch (e) { vorb = null; }
+    return vorb;
+  }
+  const laeuft = () => !!(stand && stand.praes && stand.praes.aktiv);
+  const auftrag = () => (stand && stand.auftraege[0]) || null;
+  const projekt = () => (stand && stand.projekte[0]) || null;
+  function hauptStation() {
+    const a = auftrag();
+    if (a) { const q = a.stationen.find(s => s.nr === konfig.station) || a.stationen[Math.min(1, a.stationen.length - 1)]; return q ? { nr: q.nr, w: q.w, name: q.name, verfahren: q.verfahren } : null; }
+    const K = vorb && vorb.ketten && vorb.ketten[konfig.kette];
+    const s = K && (K.stationen.find(x => x.nr === konfig.station) || K.stationen[0]);
+    return s || null;
+  }
+
+  /* ---------- Startseite ---------- */
+  function startZeigen() {
+    document.body.className = "modus-start";
+    const K = vorb && vorb.bereit ? vorb.ketten[konfig.kette] || vorb.ketten[0] : null;
+    const s = hauptStation();
+    const zeilen = vorb && vorb.bereit ? `<dl>
+        <dt>Projekt</dt><dd>${esc(vorb.titel)}, ${vorb.teile.length} Bestandteile</dd>
+        <dt>Kette</dt><dd>${K ? `${esc(K.name)}, ${K.stationen.length} Schritte` : "–"}</dd>
+        <dt>Gezeigter Schritt</dt><dd>${s ? `${s.nr} ${esc(s.verfahren)}, ${esc(s.name)}` : "–"}</dd>
+        <dt>Hinweise der Vorgänger</dt><dd>${konfig.anmerkungen.filter(m => (m.text || "").trim()).length}</dd>
+        <dt>Träger</dt><dd>PC-0007</dd></dl>${K ? ketteSvg(K, s) : ""}`
+      : `<p class="fehlt">${vorb === null ? "Die Anwendung lädt" : "Für die Präsentation fehlen noch Endmodell und Bestandteile"}</p>`;
+    $("#start").innerHTML = `<div><h1>Präsentation</h1>${zeilen}<p class="status" id="status"></p></div>
+      <div class="aktionen">
+        ${laeuft() ? `<button class="knopf pri" type="button" data-a="fortsetzen">Fortsetzen<small>Folie ${folie + 1}</small></button>
+          <button class="knopf" type="button" data-a="beenden">Präsentation beenden<small>Die Anwendung kehrt zum Stand davor zurück</small></button>`
+        : `<button class="knopf" type="button" data-a="einrichten">Vorbereiten<small>Projekt, Kette, gezeigter Schritt</small></button>
+          <button class="knopf pri" type="button" data-a="starten" ${vorb && vorb.bereit ? "" : "disabled"}>Präsentation starten</button>`}
+      </div>`;
+    statusZeigen();
+  }
+  /* Die gewählte Kette als Zeile, der gezeigte Schritt hervorgehoben */
+  function ketteSvg(K, s) {
+    const n = K.stationen.length, dx = 700 / Math.max(1, n - 1);
+    let g = `<line class="s leise" x1="20" y1="40" x2="${20 + dx * (n - 1)}" y2="40"/>`;
+    K.stationen.forEach((q, i) => {
+      const x = 20 + i * dx, hier = s && q.nr === s.nr;
+      g += `<circle class="s ${hier ? "akzent vhell" : "flaeche"}" cx="${x}" cy="40" r="${hier ? 20 : 15}"/><text x="${x}" y="46" text-anchor="middle" class="${hier ? "gross" : "klein"}">${q.nr}</text>`;
+      if (hier) g += `<text x="${x}" y="92" text-anchor="middle">${esc(q.name)}</text>`;
+    });
+    return `<svg class="kette" viewBox="0 0 760 120" aria-hidden="true">${g}</svg>`;
+  }
+  function statusZeigen() {
+    const el = $("#status");
+    if (!el) return;
+    let t = "";
+    try { const n = WEB.contentDocument.getElementById("netzStatus"); t = n ? n.textContent : ""; } catch (e) { /* leer */ }
+    el.textContent = t;
+  }
+  setInterval(statusZeigen, 2000);
+  $("#start").addEventListener("click", async e => {
+    const b = e.target.closest("[data-a]");
+    if (!b || b.disabled) return;
+    const a = b.dataset.a;
+    if (a === "einrichten") { einrichtenZeigen(); return; }
+    if (a === "fortsetzen") { folieZeigen(folie); return; }
+    b.disabled = true;
+    try {
+      if (a === "starten") {
+        await befehl(WEB, "sichern");
+        await befehl(WEB, "start", { konfig });
+        gesehen = null;
+        folieZeigen(0);
+      } else if (a === "beenden") {
+        await befehl(WEB, "ende");
+        startZeigen();
+      }
+    } catch (err) { b.disabled = false; mitteilen(err.message || "Fehler", ""); }
+  });
+
+  /* ---------- Vorbereitung: die Website zeigt „Vorführung vorbereiten“, rechts Kette, Schritt und Hinweise ---------- */
+  async function einrichtenZeigen() {
+    if (laeuft()) return;
+    document.body.className = "modus-einrichten";
+    $("#fNr").textContent = ""; $("#fTitel").textContent = "Vorbereiten";
+    setzeGeraete({ laptop: [48, 150, 1.05], handy: null });
+    await befehl(WEB, "ansicht", { konto: "AG", seite: "vorbereiten", angemeldet: true });
+    await vorbereitungHolen();
+    einrichtenZeichnen();
+  }
+  function einrichtenZeichnen() {
+    const el = $("#einrichten");
+    if (!vorb || !vorb.bereit) {
+      el.innerHTML = `<section><h2>Kette und Schritt</h2><p class="hinweis">Endmodell und Bestandteile links hochladen</p></section>${fertigKnopf()}`;
+      return;
+    }
+    konfig.kette = Math.min(konfig.kette, vorb.ketten.length - 1);
+    const K = vorb.ketten[konfig.kette];
+    if (!K.stationen.some(s => s.nr === konfig.station)) konfig.station = K.stationen[Math.min(1, K.stationen.length - 1)].nr;
+    konfigSpeichern();
+    const vorher = K.stationen.filter(s => s.nr < konfig.station);
+    el.innerHTML = `<section><h2>Kette</h2><div class="wahl">${vorb.ketten.map((k, i) => `<label><input type="radio" name="kette" value="${i}" ${i === konfig.kette ? "checked" : ""}>
+        <span>${esc(k.name)}<small>${k.stationen.length} Schritte, ${k.tage} Arbeitstage</small></span></label>`).join("")}</div></section>
+      <section><h2>Gezeigter Schritt</h2><div class="wahl">${K.stationen.map(s => `<label><input type="radio" name="station" value="${s.nr}" ${s.nr === konfig.station ? "checked" : ""}>
+        <span>${s.nr} ${esc(s.verfahren)}<small>${esc(s.name)}</small></span></label>`).join("")}</div></section>
+      <section><h2>Hinweise der Vorgänger</h2>
+        ${vorher.length ? konfig.anmerkungen.map((m, i) => `<div class="notiz" data-i="${i}">
+            <select data-f="von" aria-label="Von Station">${vorher.map(s => `<option value="${s.nr}" ${+m.von === s.nr ? "selected" : ""}>${s.nr} ${esc(s.name)}</option>`).join("")}</select>
+            <select data-f="teil" aria-label="Bauteil">${vorb.teile.map(t => `<option ${m.teil === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+            <button class="weg" type="button" data-a="weg" aria-label="Hinweis entfernen">×</button>
+            <textarea data-f="text" aria-label="Text">${esc(m.text || "")}</textarea></div>`).join("")
+          + `<button class="leise-knopf" type="button" data-a="neu">Hinweis hinzufügen</button>` : `<p class="hinweis">Der erste Schritt hat keine Vorgänger</p>`}
+      </section>${fertigKnopf()}`;
+  }
+  const fertigKnopf = () => `<div class="fertig"><button class="knopf pri" type="button" data-a="fertig">Fertig</button></div>`;
+  $("#einrichten").addEventListener("change", e => {
+    const t = e.target;
+    if (t.name === "kette") { konfig.kette = +t.value; einrichtenZeichnen(); return; }
+    if (t.name === "station") { konfig.station = +t.value; konfig.anmerkungen.forEach(m => { if (+m.von >= konfig.station) m.von = 1; }); einrichtenZeichnen(); return; }
+    const n = t.closest(".notiz");
+    if (n && t.dataset.f) { konfig.anmerkungen[+n.dataset.i][t.dataset.f] = t.dataset.f === "von" ? +t.value : t.value; konfigSpeichern(); }
+  });
+  $("#einrichten").addEventListener("input", e => {
+    const t = e.target, n = t.closest(".notiz");
+    if (n && t.dataset.f === "text") { konfig.anmerkungen[+n.dataset.i].text = t.value; konfigSpeichern(); }
+  });
+  $("#einrichten").addEventListener("click", async e => {
+    const b = e.target.closest("[data-a]");
+    if (!b) return;
+    if (b.dataset.a === "neu") { konfig.anmerkungen.push({ von: 1, teil: vorb.teile[0] || "", text: "" }); konfigSpeichern(); einrichtenZeichnen(); }
+    else if (b.dataset.a === "weg") { konfig.anmerkungen.splice(+b.closest(".notiz").dataset.i, 1); konfigSpeichern(); einrichtenZeichnen(); }
+    else if (b.dataset.a === "fertig") { await vorbereitungHolen(); startZeigen(); }
+  });
+  /* Ändert sich die Vorbereitung links, rechnet die rechte Seite neu */
+  let vorbUhr = null;
+  function vorbereitungGeaendert() {
+    if (!document.body.classList.contains("modus-einrichten")) return;
+    clearTimeout(vorbUhr);
+    vorbUhr = setTimeout(async () => { await vorbereitungHolen(); if (!document.activeElement || !document.activeElement.closest("#einrichten")) einrichtenZeichnen(); }, 400);
+  }
+
+  /* ---------- Geräte anordnen: [x, y, Maßstab] ---------- */
+  function setzeGeraete(o) {
+    const lap = $("#laptop"), han = $("#handy");
+    if (o.laptop) { lap.classList.remove("weg"); lap.style.transform = `translate(${o.laptop[0]}px, ${o.laptop[1]}px) scale(${o.laptop[2]})`; } else lap.classList.add("weg");
+    if (o.handy) { han.classList.remove("weg"); han.style.transform = `translate(${o.handy[0]}px, ${o.handy[1]}px) scale(${o.handy[2]})`; } else han.classList.add("weg");
+  }
+  const ANORDNUNG = {
+    laptop: { laptop: [48, 160, 1.03], handy: null },
+    laptopGross: { laptop: [40, 170, .86], handy: [836, 300, .62] },
+    handyGross: { laptop: [40, 330, .5], handy: [560, 128, 1.0] }
+  };
+
+  /* ---------- Folien ---------- */
+  const FOLIEN = [
+    { titel: "Die Plattform", ein: folie1 },
+    { titel: "Auftrag anlegen", ein: folie2 },
+    { titel: "Der Betrieb prüft seinen Schritt", ein: folie3 },
+    { titel: "Der Träger kommt an", ein: folie4 }
+  ];
+  let folie = 0, schritt = 0, betont = "laptop";
+  async function folieZeigen(n) {
+    folie = Math.max(0, Math.min(FOLIEN.length - 1, n)); schritt = 0;
+    document.body.className = "modus-folien";
+    $("#fNr").textContent = folie + 1;
+    $("#fTitel").textContent = FOLIEN[folie].titel;
+    $("#zahl").textContent = `${folie + 1} / ${FOLIEN.length}`;
+    try { await FOLIEN[folie].ein(); } catch (e) { mitteilen(e.message || "Fehler", ""); }
+    zeichnen(true);
+  }
+  async function folie1() {
+    betont = "laptop"; setzeGeraete(ANORDNUNG.laptop);
+    await befehl(WEB, "ansicht", { konto: "AG", seite: "start", angemeldet: false });
+    await befehl(WEB, "folie", { nr: 1, handy: { rolle: "AG" } });
+  }
+  async function folie2() {
+    betont = "laptop"; setzeGeraete(ANORDNUNG.laptopGross);
+    await befehl(WEB, "ansicht", { konto: "AG", seite: "projekt", projekt: (projekt() || {}).id || "P1", angemeldet: true });
+    await befehl(APP, "handy", { rolle: "AG", auftrag: (auftrag() || {}).id, ebene: "alle" });
+    await befehl(WEB, "folie", { nr: 2, handy: { rolle: "AG", auftrag: (auftrag() || {}).id } });
+  }
+  async function folie3() {
+    const a = auftrag(), s = hauptStation();
+    betont = a && a.anmerkungen.some(x => x.von === (s && s.nr) && x.rueckfrage && x.offen) ? "handy" : "laptop";
+    setzeGeraete(betont === "handy" ? ANORDNUNG.handyGross : ANORDNUNG.laptopGross);
+    if (a && s) await befehl(WEB, "ansicht", { konto: s.w, seite: "anfrage", anfrage: { a: a.id, nr: s.nr }, angemeldet: true });
+    else if (s) await befehl(WEB, "ansicht", { konto: s.w, seite: "anfragen", angemeldet: true });
+    await befehl(APP, "handy", { rolle: "AG", auftrag: a && a.id, ebene: "alle" });
+    await befehl(WEB, "folie", { nr: 3, handy: { rolle: "AG", auftrag: a && a.id } });
+  }
+  async function folie4() {
+    const a = auftrag(), s = hauptStation();
+    if (!a || !s) throw new Error("Noch kein Auftrag angelegt");
+    await befehl(WEB, "ankommen", { nr: s.nr, anmerkungen: konfig.anmerkungen });
+    const q = (auftrag() || a).stationen.find(x => x.nr === s.nr);
+    betont = q && q.status === "in-arbeit" ? "handy" : "laptop";
+    setzeGeraete(betont === "handy" ? ANORDNUNG.handyGross : ANORDNUNG.laptopGross);
+    await befehl(WEB, "ansicht", { konto: s.w, seite: "anfrage", anfrage: { a: a.id, nr: s.nr }, angemeldet: true });
+    await befehl(APP, "handy", { rolle: s.w, auftrag: a.id, ebene: betont === "handy" ? "traeger" : "alle" });
+    await befehl(WEB, "folie", { nr: 4, handy: { rolle: s.w, auftrag: a.id } });
+  }
+  /* Weiter: erst die Schritte innerhalb der Folie, dann die nächste Folie */
+  async function weiter() {
+    if (document.body.classList.contains("modus-start") || document.body.classList.contains("modus-einrichten")) return;
+    const s = hauptStation(), a = auftrag();
+    if (folie === 2 && schritt === 0 && a && a.vorbereitung) {
+      schritt = 1;
+      await befehl(WEB, "zusagenAndere", { nr: s ? s.nr : 0 });
+      betont = "handy"; setzeGeraete(ANORDNUNG.handyGross);
+      zeichnen(true);
+      return;
+    }
+    if (folie === 3 && schritt === 0) { schritt = 1; zeichnen(true); return; }
+    if (folie < FOLIEN.length - 1) folieZeigen(folie + 1);
+  }
+  function zurueck() {
+    if (document.body.classList.contains("modus-folien") && folie > 0) folieZeigen(folie - 1);
+  }
+  function taste(e) {
+    if (!document.body.classList.contains("modus-folien")) return false;
+    const feld = e.target && e.target.matches && e.target.matches("input, textarea, select, [contenteditable]");
+    if (e.key === "PageDown" || (!feld && (e.key === "ArrowRight" || e.key === " "))) { weiter(); return true; }
+    if (e.key === "PageUp" || (!feld && e.key === "ArrowLeft")) { zurueck(); return true; }
+    return false;
+  }
+  addEventListener("keydown", e => { if (taste(e)) e.preventDefault(); if (e.key === "Escape" && document.body.classList.contains("modus-folien")) startZeigen(); });
+  $("#weiter").addEventListener("click", weiter);
+  $("#zurueck").addEventListener("click", zurueck);
+  $("#zurStart").addEventListener("click", startZeigen);
+
+  /* ---------- Mitteilung ---------- */
+  let mUhr = null;
+  function mitteilen(titel, text) {
+    const m = $("#mitteilung");
+    m.innerHTML = `<b>${esc(titel)}</b>${text ? `<span>${esc(text)}</span>` : ""}`;
+    m.classList.add("zeigen");
+    clearTimeout(mUhr);
+    mUhr = setTimeout(() => m.classList.remove("zeigen"), 5200);
+  }
+
+  /* ---------- Stand der Anwendung: Ereignisse erkennen, Grafik und Geräte nachführen ---------- */
+  let gesehen = null, vorbGeholt = false;
+  function neuerStand(s) {
+    const vorher = stand;
+    stand = s;
+    if (document.body.classList.contains("modus-start")) {
+      if (bereit.web && !vorbGeholt) { vorbGeholt = true; vorbereitungHolen().then(startZeigen); }
+      else if (!vorher || !!(vorher.praes && vorher.praes.aktiv) !== laeuft()) startZeigen();
+      return;
+    }
+    if (document.body.classList.contains("modus-einrichten")) { vorbereitungGeaendert(); return; }
+    ereignisse(gesehen, s);
+    gesehen = JSON.parse(JSON.stringify(s));
+    zeichnen(false);
+  }
+  function ereignisse(alt, neu) {
+    if (!alt) return;
+    const a0 = alt.auftraege[0], a1 = neu.auftraege[0], s = hauptStation();
+    if (!a0 && a1) {
+      mitteilen(`Anfrage an ${new Set(a1.stationen.map(q => q.w)).size} Betriebe`, `Auftrag ${a1.id}, ${a1.titel}`);
+      animiere("verteilen");
+    }
+    if (!a1) return;
+    if (a0 && !a0.traeger && a1.traeger) { mitteilen(`Träger ${a1.traeger} gekoppelt`, `Auftrag ${a1.id}`); animiere("gekoppelt"); }
+    const alteIds = new Set((a0 ? a0.anmerkungen : []).map(x => x.id));
+    a1.anmerkungen.filter(x => !alteIds.has(x.id)).forEach(x => {
+      const von = a1.stationen.find(q => q.nr === x.von);
+      const zuAG = x.art === "stopp" || x.art === "entscheidung";
+      if (folie === 3 && s && x.von < s.nr && x.bezug === s.nr) return;   // vorbereitete Hinweise der Vorgänger
+      if (zuAG) mitteilen(x.rueckfrage ? "Rückfrage an den Auftraggeber" : "Meldung an den Auftraggeber", `${von ? von.name : "Station " + x.von}: ${x.text}`);
+      else if (x.art === "hinweis") { const an = a1.stationen.find(q => q.nr === x.bezug); mitteilen(`Hinweis an Station ${x.bezug}`, `${an ? an.name : ""}: ${x.text}`); }
+      else mitteilen("Für die Serie gesammelt", x.text);
+      letzteMeldung = { art: zuAG ? "ag" : "werk", zeit: Date.now() };
+      if (folie === 2 && x.rueckfrage && s && x.von === s.nr) { betont = "handy"; setzeGeraete(ANORDNUNG.handyGross); }
+      animiere("meldung");
+    });
+    if (a0) a1.anmerkungen.forEach(x => {
+      const y = a0.anmerkungen.find(z => z.id === x.id);
+      if (y && y.offen && !x.offen && (x.art === "stopp" || x.art === "entscheidung")) {
+        mitteilen(x.rueckfrage ? "Rückfrage geklärt" : "Meldung geklärt", "Antwort des Auftraggebers");
+        if (folie === 2) { betont = "laptop"; setzeGeraete(ANORDNUNG.laptopGross); }
+        animiere("antwort");
+      }
+    });
+    if (a0) a1.stationen.forEach(q => {
+      const p = a0.stationen.find(z => z.nr === q.nr);
+      if (p && !p.bestaetigt && q.bestaetigt && s && q.nr === s.nr) mitteilen(`${q.name} hat zugesagt`, `Station ${q.nr}, ${q.verfahren}`);
+      if (p && p.status !== "in-arbeit" && q.status === "in-arbeit" && s && q.nr === s.nr && folie === 3) {
+        mitteilen(`Angenommen von ${q.name}`, `Träger ${a1.traeger}, Station ${q.nr}`);
+        betont = "handy"; setzeGeraete(ANORDNUNG.handyGross);
+        befehl(APP, "handy", { rolle: q.w, auftrag: a1.id, ebene: "traeger" }).catch(() => {});
+        animiere("angenommen");
+      }
+    });
+    if (a0 && !a0.stationen.every(q => q.bestaetigt) && a1.stationen.every(q => q.bestaetigt)) mitteilen("Alle Betriebe haben zugesagt", `Auftrag ${a1.id}`);
+    if (a0 && a0.vorbereitung && !a1.vorbereitung && folie === 2) { mitteilen("Erstdurchlauf gestartet", `Träger ${a1.traeger} geht zu Station 1`); animiere("start"); }
+  }
+  let letzteMeldung = null;
+  /* Einmalige Animationen: werden beim nächsten Zeichnen abgespielt */
+  let anstehend = null;
+  function animiere(was) { anstehend = was; zeichnen(false); }
+
+  /* ---------- Strichgrafik ---------- */
+  /* Die Grafik zeichnet sich nur bei einem neuen Abschnitt ein (Folie oder Ereignis); kleine Änderungen erscheinen ruhig */
+  let letzteGrafik = "", letztePhase = "";
+  function zeichnen(neu) {
+    if (!document.body.classList.contains("modus-folien")) return;
+    const g = [grafik1, grafik2, grafik3, grafik4][folie](), svg = $("#grafik");
+    const phase = folie + ":" + (g.phase || "");
+    if (neu || g.svg !== letzteGrafik) {
+      svg.innerHTML = g.svg;
+      svg.classList.toggle("ruhig", !neu && phase === letztePhase);
+      letzteGrafik = g.svg; letztePhase = phase;
+    }
+    if (g.punkte) {
+      svg.insertAdjacentHTML("beforeend", `<g class="fluechtig">${g.punkte}</g>`);
+      const grp = svg.lastElementChild;
+      grp.querySelectorAll("[data-start]").forEach(el => { try { el.beginElementAt(+el.dataset.start); } catch (e) { /* leer */ } });
+      setTimeout(() => grp.remove(), 4000);
+    }
+    $("#zeile").innerHTML = g.zeile || "";
+    anstehend = null;
+  }
+  /* Bausteine */
+  const L = (x1, y1, x2, y2, k = "", d = 0) => `<line class="s ${k}" pathLength="1" style="--d:${d}ms" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const P = (d, k = "", v = 0) => `<path class="s ${k}" pathLength="1" style="--d:${v}ms" d="${d}"/>`;
+  const T = (x, y, t, k = "", a = "start", d = 0) => `<text class="${k}" style="--d:${d}ms" x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>`;
+  const K = (x, y, r, k = "s", d = 0) => `<circle class="${k}" style="--d:${d}ms" cx="${x}" cy="${y}" r="${r}"/>`;
+  const laptopG = (x, y, w = 96, k = "", d = 0) => { const h = w * .62; return `<g class="${k}" style="--d:${d}ms"><rect class="s flaeche" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><path class="s" d="M${x - 10} ${y + h + 8} h${w + 20}"/></g>`; };
+  const handyG = (x, y, h = 92, k = "", d = 0) => { const w = h * .5; return `<g class="${k}" style="--d:${d}ms"><rect class="s flaeche" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><path class="s" d="M${x + w / 2 - 6} ${y + 7} h12"/></g>`; };
+  const traegerG = (x, y, k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><rect class="s flaeche" x="${x}" y="${y}" width="120" height="70" rx="8"/><path class="s" d="M${x} ${y + 20} h120"/><rect class="s" x="${x + 86}" y="${y + 30}" width="22" height="22" rx="5"/><path class="s" d="M${x + 93} ${y + 37} a6 6 0 0 1 0 8 M${x + 97} ${y + 34} a10 10 0 0 1 0 14"/></g>`;
+  const dokG = (x, y, t = "", k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><path class="s flaeche" d="M${x} ${y} h38 l14 14 v52 h-52 Z M${x + 38} ${y} v14 h14"/>${t ? T(x + 26, y + 46, t, "klein", "middle") : ""}</g>`;
+  const wellen = (x, y, k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><path class="s akzent" d="M${x} ${y - 9} a12 12 0 0 1 0 18 M${x + 8} ${y - 17} a22 22 0 0 1 0 34 M${x + 16} ${y - 25} a32 32 0 0 1 0 50"/></g>`;
+  const haken = (x, y, k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><circle class="ok" cx="${x}" cy="${y}" r="11"/><path class="s" d="M${x - 5} ${y} l3.5 3.5 l6.5 -7"/></g>`;
+  const punkt = (pfad, start, dauer = 1.1, k = "violett", r = 6) => `<circle class="${k}" r="${r}" cx="0" cy="0" opacity="0"><set attributeName="opacity" to="1" begin="indefinite" data-start="${start}"/><animateMotion dur="${dauer}s" fill="freeze" begin="indefinite" data-start="${start}" path="${pfad}"/></circle>`;
+  function stationsKreis(x, y, q, s, d) {
+    const fertig = q.status === "abgeschlossen", hier = q.status === "in-arbeit", haupt = s && q.nr === s.nr;
+    return `<g class="auf" style="--d:${d}ms">${K(x, y, 15, `s ${hier ? "violett" : fertig ? "voll" : "flaeche"} ${haupt ? "akzent" : ""}`)}${T(x, y + 5, q.nr, fertig ? "hell" : hier ? "" : "klein", "middle")}${q.bestaetigt && !hier && !fertig ? `<circle class="ok" cx="${x + 12}" cy="${y - 12}" r="5"/>` : ""}</g>`;
+  }
+
+  function grafik1() {
+    const B = 8, pl = [230, 300];
+    let s = laptopG(28, 272, 96, "auf") + T(76, 360, "Auftraggeber", "", "middle") + L(132, 300, pl[0] - 54, pl[1], "zeichnen", 200);
+    s += K(pl[0], pl[1], 52, "s flaeche auf", 100) + T(pl[0], pl[1] + 5, "Plattform", "gross auf", "middle", 100);
+    for (let i = 0; i < B; i++) {
+      const w = (-62 + i * 124 / (B - 1)) * Math.PI / 180, x = pl[0] + 220 * Math.cos(w), y = pl[1] + 220 * Math.sin(w);
+      s += L(pl[0] + 56 * Math.cos(w), pl[1] + 56 * Math.sin(w), x - 15 * Math.cos(w), y - 15 * Math.sin(w), "leise zeichnen", 400 + i * 80) + K(x, y, 15, "s flaeche auf", 500 + i * 80);
+    }
+    s += T(pl[0] + 220, 560, "Produktionsbetriebe", "", "middle", 0);
+    return { svg: s, zeile: "Auftraggeber und Produktionsbetriebe<small>auf einer Plattform verbunden</small>", phase: "netz" };
+  }
+  function grafik2() {
+    const P1 = projekt(), a = auftrag(), st = P1 ? P1.status : "entwurf";
+    let s = "", zeile = "";
+    if (!a && (st === "entwurf" || st === "bestandteile")) {
+      s += laptopG(20, 250, 96, "auf") + T(68, 338, "Auftraggeber", "", "middle");
+      s += L(128, 280, 196, 280, "zeichnen", 200) + dokG(204, 246, "3D", "auf", 300) + T(230, 330, (P1 && P1.titel) || "Endmodell", "", "middle", 300);
+      if (st === "bestandteile") {
+        const teile = (P1 && P1.teile) || [];
+        teile.slice(0, 5).forEach((t, i) => {
+          const y = 140 + i * (320 / Math.max(1, Math.min(5, teile.length) - 1 || 1));
+          s += P(`M262 280 C 320 280, 320 ${y}, 360 ${y}`, "zeichnen", 300 + i * 120) + `<rect class="s flaeche auf" style="--d:${400 + i * 120}ms" x="364" y="${y - 16}" width="32" height="32" rx="${i % 2 ? 16 : 4}"/>`
+            + T(408, y - 2, t.name, "auf", "start", 450 + i * 120) + T(408, y + 16, t.stoff, "klein auf", "start", 450 + i * 120);
+        });
+        zeile = "Bestandteile und Werkstoffe<small>aus dem Endmodell</small>";
+      } else zeile = "Endmodell hochladen<small>Bezeichnung und Stückzahl</small>";
+      return { svg: s, zeile, phase: st };
+    }
+    if (!a && st === "suche") {
+      s += K(120, 300, 46, "s flaeche auf") + T(120, 305, "Plattform", "gross", "middle");
+      for (let i = 0; i < 14; i++) {
+        const w = (-70 + i * 140 / 13) * Math.PI / 180, x = 120 + 300 * Math.cos(w), y = 300 + 270 * Math.sin(w);
+        s += L(120 + 50 * Math.cos(w), 300 + 50 * Math.sin(w), x, y, "leise zeichnen", i * 220) + K(x, y, 8, "s flaeche an", i * 220 + 300);
+      }
+      return { svg: s, zeile: "Betriebe werden angefragt<small>für jeden Arbeitsgang, mit Werkstoff</small>", phase: "suche" };
+    }
+    if (!a) {
+      const V = (P1 && P1.varianten) || [];
+      V.slice(0, 3).forEach((k, r) => {
+        const y = 120 + r * 170, n = k.stationen.length, gew = P1.wahl === r, dx = 440 / Math.max(1, n - 1);
+        const leise = P1.wahl != null && !gew;
+        s += T(20, y - 30, k.name, leise ? "klein auf" : "gross auf", "start", r * 200);
+        s += L(30, y, 30 + dx * (n - 1), y, (leise ? "leise " : "") + "zeichnen", r * 200);
+        k.stationen.forEach((q, i) => { s += K(30 + i * dx, y, 9, `s ${gew ? "violett" : "flaeche"} ${leise ? "leise" : ""} auf`, r * 200 + i * 60); });
+        s += T(30, y + 32, `${n} Schritte`, "klein auf", "start", r * 200);
+      });
+      zeile = P1 && P1.wahl != null ? `Kette gewählt<small>${esc(V[P1.wahl].name)}, ${V[P1.wahl].stationen.length} Schritte</small>` : "Vorgeschlagene Ketten<small>verglichen nach Tagen, Kosten und Wegen</small>";
+      return { svg: s, zeile, phase: "ketten-" + (P1 && P1.wahl != null ? 1 : 0) };
+    }
+    /* Auftrag verteilt: an jede Station eine Anfrage; darunter der Träger zum Koppeln */
+    const n = a.stationen.length, dy = Math.min(40, 360 / Math.max(1, n - 1)), sx = 300, sy0 = 40;
+    const verteilen = anstehend === "verteilen", pk = [];
+    s += laptopG(22, 172, 96, "auf") + T(70, 262, "Auftraggeber", "", "middle");
+    a.stationen.forEach((q, i) => {
+      const y = sy0 + i * dy, pfad = `M120 200 C 210 200, 210 ${y}, ${sx - 18} ${y}`;
+      s += P(pfad, "leise zeichnen", 150 + i * 90) + stationsKreis(sx, y, q, null, 300 + i * 90) + T(sx + 26, y + 5, q.name, "klein auf", "start", 300 + i * 90);
+      if (verteilen) pk.push(punkt(pfad, .2 + i * .12, 1.0));
+    });
+    const tg = !!a.traeger, ty = 470;
+    s += traegerG(30, ty, "auf", 300) + T(90, ty + 96, tg ? `Träger ${a.traeger}` : "Träger", "", "middle");
+    if (tg) s += P(`M90 ${ty} C 90 380, 70 300, 70 270`, "akzent zeichnen", 0) + haken(150, ty - 4, "auf", 600);
+    else s += handyG(230, ty - 14, 92, "auf", 400) + wellen(205, ty + 32, "auf", 700);
+    zeile = tg ? `Träger ${esc(a.traeger)} gekoppelt<small>Auftrag ${esc(a.id)} ist mit dem Träger verbunden</small>` : `Anfrage an ${new Set(a.stationen.map(q => q.w)).size} Betriebe<small>jetzt den Träger mit dem Handy koppeln</small>`;
+    return { svg: s, zeile, phase: "auftrag-" + (tg ? 1 : 0), punkte: pk.join("") };
+  }
+  function grafik3() {
+    const a = auftrag(), sH = hauptStation();
+    if (!a || !sH) return { svg: T(250, 300, "Noch kein Auftrag", "klein", "middle"), zeile: "" };
+    const q = a.stationen.find(x => x.nr === sH.nr), rf = a.anmerkungen.filter(x => x.von === q.nr && (x.art === "stopp" || x.art === "entscheidung"));
+    const offenRF = rf.some(x => x.offen), geklaert = rf.length && !offenRF;
+    let s = "";
+    const pk = [];
+    s += handyG(40, 50, 100, "auf") + T(65, 180, "Auftraggeber", "", "middle");
+    s += laptopG(330, 66, 110, "auf", 100) + T(385, 168, q.name, "", "middle", 100) + T(385, 188, `Station ${q.nr}, ${q.verfahren}`, "klein", "middle", 100);
+    if (q.bestaetigt) s += haken(440, 70, "auf", 200);
+    // Unterlagen und 3D gehen an den Betrieb
+    s += dokG(196, 214, "3D", "auf", 200) + dokG(256, 214, "", "auf", 280) + T(252, 300, "Unterlagen und 3D-Modell", "klein", "middle", 280);
+    const hin = "M120 100 C 220 100, 260 110, 320 110", rueck = "M330 130 C 260 150, 200 150, 130 130";
+    s += P(hin, "leise zeichnen", 100);
+    if (rf.length) {
+      s += P(rueck, (offenRF ? "akzent " : "") + "zeichnen", 0) + T(230, 162, "Rückfrage", offenRF ? "auf" : "klein auf", "middle", 200);
+      if (anstehend === "meldung") pk.push(punkt(rueck, 0, 1.1));
+      if (geklaert) { s += T(230, 84, "Antwort", "auf", "middle", 200); if (anstehend === "antwort") pk.push(punkt(hin, 0, 1.1)); }
+    }
+    // Alle Stationen: Zusagen
+    const n = a.stationen.length, dx = 420 / Math.max(1, n - 1);
+    s += L(40, 460, 40 + dx * (n - 1), 460, "leise zeichnen", 300);
+    a.stationen.forEach((x, i) => { s += stationsKreis(40 + i * dx, 460, x, sH, 350 + i * 50); });
+    s += T(40, 510, `${a.stationen.filter(x => x.bestaetigt).length} von ${n} zugesagt`, "klein", "start");
+    if (!a.vorbereitung) { s += traegerG(20, 520, "auf", 0); if (anstehend === "start") pk.push(punkt(`M80 520 L 40 470`, 0, .8)); }
+    let zeile;
+    if (!a.vorbereitung) zeile = `Erstdurchlauf gestartet<small>Träger ${esc(a.traeger || "")} geht zu Station 1</small>`;
+    else if (offenRF) zeile = "Rückfrage an den Auftraggeber<small>der Betrieb wartet mit der Zusage</small>";
+    else if (a.stationen.every(x => x.bestaetigt)) zeile = "Alle Betriebe haben zugesagt<small>der Auftraggeber startet den Erstdurchlauf</small>";
+    else if (q.bestaetigt) zeile = `${esc(q.name)} hat zugesagt<small>${geklaert ? "nach geklärter Rückfrage" : "Unterlagen geprüft"}</small>`;
+    else zeile = `${esc(q.name)} prüft seinen Schritt<small>Unterlagen, 3D-Modell, Anmerkungen am Modell</small>`;
+    return { svg: s, zeile, phase: [rf.length, offenRF, !!q.bestaetigt, a.stationen.every(x => x.bestaetigt), !a.vorbereitung].join("-"), punkte: pk.join("") };
+  }
+  function grafik4() {
+    const a = auftrag(), sH = hauptStation();
+    if (!a || !sH) return { svg: "", zeile: "" };
+    const q = a.stationen.find(x => x.nr === sH.nr), n = a.stationen.length, dx = 440 / Math.max(1, n - 1);
+    const angenommen = q.status === "in-arbeit" || q.status === "abgeschlossen";
+    const hx = 30 + (q.nr - 1) * dx, mx = 250, my = 230, pk = [];
+    const hl = letzteMeldung && Date.now() - letzteMeldung.zeit < 15000 ? letzteMeldung.art : null;
+    let s = L(30, 40, 30 + dx * (n - 1), 40, "leise zeichnen");
+    a.stationen.forEach((x, i) => { s += stationsKreis(30 + i * dx, 40, x, sH, 100 + i * 40); });
+    // Hinweise der Vorgänger fließen in den Schritt
+    const vorg = a.anmerkungen.filter(x => x.bezug === q.nr && x.von < q.nr && x.art === "hinweis");
+    vorg.forEach((x, i) => { const vx = 30 + (x.von - 1) * dx; s += P(`M${vx} 58 C ${vx} 140, ${mx - 50} 150, ${mx - 26} ${my - 28}`, "akzent zeichnen", 300 + i * 150); });
+    s += P(`M${hx} 58 C ${hx} 120, ${mx} 130, ${mx} ${my - 36}`, "zeichnen", 200);
+    // Der Schritt mit dem Träger
+    s += K(mx, my, 34, `s ${angenommen ? "vhell" : "flaeche"} auf`, 200) + T(mx, my + 7, q.nr, "gross auf", "middle", 250)
+      + T(mx - 48, my - 4, q.name, "auf", "end", 250) + T(mx - 48, my + 16, q.verfahren, "klein auf", "end", 250);
+    if (vorg.length) s += T(mx - 48, my + 36, `${vorg.length} Hinweis${vorg.length > 1 ? "e" : ""} der Vorgänger`, "klein auf", "end", 300);
+    if (!angenommen) s += traegerG(mx + 56, my - 24, "auf", 600) + handyG(mx + 196, my - 46, 84, "auf", 800) + wellen(mx + 182, my - 4, "auf", 900);
+    else s += haken(mx + 28, my - 28, "auf", 0);
+    // Zwei Adressen für eine Anmerkung
+    if (angenommen) {
+      const wegAG = `M${mx - 24} ${my + 26} C ${mx - 70} ${my + 110}, 110 ${my + 100}, 108 ${my + 166}`, wegW = `M${mx + 24} ${my + 26} C ${mx + 70} ${my + 110}, 390 ${my + 100}, 390 ${my + 166}`;
+      s += P(wegAG, (hl === "ag" ? "akzent " : "") + "zeichnen", 300) + P(wegW, (hl === "werk" ? "akzent " : "") + "zeichnen", 450);
+      s += handyG(92, 404, 64, "auf", 500) + T(108, 492, "Auftraggeber", hl === "ag" ? "gross" : "", "middle");
+      s += K(372, 420, 11, "s flaeche auf", 600) + K(402, 436, 11, "s flaeche auf", 650) + K(376, 454, 11, "s flaeche auf", 700) + T(390, 492, "Werkstätten", hl === "werk" ? "gross" : "", "middle");
+      ["Mehrkosten", "Unklarheiten", "Änderungen an Gestaltung", "oder Konstruktion"].forEach((t, i) => { s += T(30, 524 + i * 19, t, "klein auf", "start", 600 + i * 60); });
+      ["Arbeitsvorbereitung", "Zustand", "Information für eine", "andere Werkstatt"].forEach((t, i) => { s += T(300, 524 + i * 19, t, "klein auf", "start", 650 + i * 60); });
+      if (anstehend === "meldung" && hl) pk.push(punkt(hl === "ag" ? wegAG : wegW, 0, 1.2));
+    }
+    let zeile;
+    if (!angenommen) zeile = `Träger bei ${esc(q.name)}<small>der Betrieb scannt den Träger und nimmt ihn an</small>`;
+    else if (schritt === 1 || letzteMeldung) zeile = "Zwei Adressen für eine Anmerkung<small>Werkstätten untereinander oder der Auftraggeber</small>";
+    else zeile = `Angenommen von ${esc(q.name)}<small>${vorg.length ? `${vorg.length} Hinweis${vorg.length > 1 ? "e" : ""} der Vorgänger am Bauteil` : "Arbeitsschritt geöffnet"}</small>`;
+    return { svg: s, zeile, phase: [angenommen, hl, schritt].join("-"), punkte: pk.join("") };
+  }
+
+  startZeigen();
+})();
+</script>
+</body>
+</html>
