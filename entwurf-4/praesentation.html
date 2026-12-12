@@ -338,9 +338,15 @@ body.modus-einrichten .einrichten { display: block; }
   function handyMeldung(titel, text) { fokus("handy"); befehl(APP, "mitteilung", { titel, text }).catch(() => {}); }
   function webMeldung(titel) { befehl(WEB, "mitteilung", { titel }).catch(() => {}); }
   /* Statusleiste über der App in der Farbe der App */
+  /* Oben und unten über der App die Farbe der nächsten Fläche, kein weißer Streifen */
   setInterval(() => {
-    try { const ph = APP.contentDocument.querySelector(".phone"); if (ph) $("#handy .schirm").style.background = getComputedStyle(ph).backgroundColor; } catch (e) { /* leer */ }
-  }, 600);
+    try {
+      const d = APP.contentDocument, w = APP.contentWindow;
+      const farbe = el => { while (el && el.nodeType === 1) { const c = w.getComputedStyle(el).backgroundColor; if (c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent") return c; el = el.parentElement; } return "#fff"; };
+      const oben = farbe(d.querySelector(".top") || d.body), unten = farbe(d.elementFromPoint(w.innerWidth / 2, w.innerHeight - 3));
+      $("#handy .schirm").style.background = `linear-gradient(${oben} 0 50%, ${unten} 50% 100%)`;
+    } catch (e) { /* leer */ }
+  }, 400);
 
   /* ---------- Folien ---------- */
   const FOLIEN = [
