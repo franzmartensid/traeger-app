@@ -12,16 +12,16 @@
 /* Suisse Int'l, wenn auf dem Gerät installiert; sonst Inter als nahe Ersatzschrift */
 @font-face { font-family: "Suisse"; font-weight: 300; src: local("Suisse Int'l Light"), local("SuisseIntl-Light"), local("Suisse Intl Light"); }
 @font-face { font-family: "Suisse"; font-weight: 400; src: local("Suisse Int'l"), local("Suisse Int'l Regular"), local("SuisseIntl-Regular"), local("Suisse Intl Regular"), local("Suisse Intl"); }
-@font-face { font-family: "Suisse"; font-weight: 500; src: local("Suisse Int'l Medium"), local("SuisseIntl-Medium"), local("Suisse Intl Medium"); }
+@font-face { font-family: "Suisse"; font-weight: 400; src: local("Suisse Int'l Medium"), local("SuisseIntl-Medium"), local("Suisse Intl Medium"); }
 :root {
   /* Unbunt: Weiß, #EEEEEE, #CECECE, #9A9A9A, Schrift fast schwarz; Akzente gezielt */
   --papier: #FFFFFF; --flaeche: #FFFFFF; --grund: #EEEEEE; --sekundaer: #9A9A9A; --tinte: #1F1F1F; --grau: #646464; --linie: #DEDEDE;
-  --akzent: #C4D600; --akzent-hell: #EEF3BF; --dunkel: #123B40;
+  --akzent: #E53E34; --akzent-hell: #DFE8DE; --dunkel: #646564; --mittel: #9A9A9A; --hell: #CECECE;
   --schrift: "Suisse", "Suisse Int'l", "Suisse Intl", "Inter", "Helvetica Neue", Arial, sans-serif; --titel: var(--schrift);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--papier); color: var(--tinte); font: 400 16px/1.45 var(--schrift); overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--papier); color: var(--tinte); font: 300 16px/1.45 var(--schrift); overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
@@ -29,7 +29,7 @@ button { cursor: pointer; }
 /* Bühne 1600 × 900, auf das Fenster eingepasst */
 .buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
 .kopf { position: absolute; left: 56px; top: 44px; right: 56px; display: flex; align-items: baseline; gap: 18px; }
-.kopf .nr { font: 500 20px/1 var(--schrift); color: var(--grau); font-variant-numeric: tabular-nums; }
+.kopf .nr { font: 400 20px/1 var(--schrift); color: var(--grau); font-variant-numeric: tabular-nums; }
 .kopf h1 { margin: 0; font: 300 44px/1 var(--titel); letter-spacing: -.01em; }
 
 /* Geräte: Vorlagen als Bild über der laufenden Anwendung; der Bildschirm im Bild ist durchsichtig */
@@ -51,7 +51,7 @@ svg text { font-family: var(--schrift); fill: var(--tinte); font-size: 18px; }
 .start svg text { font-size: 17px; }
 .start svg .gross { font-size: 20px; }
 svg .klein { font-size: 16px; fill: var(--grau); }
-svg .gross { font-size: 21px; font-weight: 500; }
+svg .gross { font-size: 21px; font-weight: 400; }
 svg .s { fill: none; stroke: var(--tinte); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 svg .leise { stroke: var(--sekundaer); }
 svg .grau { stroke: var(--grau); }
@@ -72,9 +72,9 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 @media (prefers-reduced-motion: reduce) { svg .zeichnen { animation: none; stroke-dashoffset: 0; } svg .auf, svg .an { animation: none; opacity: 1; } .geraet { transition: none; } }
 
 /* Leiste unten rechts */
-.leiste { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 6px; color: var(--grau); font: 500 15px var(--schrift); opacity: 0; transition: opacity 200ms var(--ease); z-index: 10; }
+.leiste { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 6px; color: var(--grau); font: 400 15px var(--schrift); opacity: 0; transition: opacity 200ms var(--ease); z-index: 10; }
 .leiste:hover, .leiste:focus-within { opacity: 1; }
-.leiste button { border: 0; background: none; height: 36px; min-width: 36px; padding: 0 10px; border-radius: 8px; color: var(--tinte); font: 500 15px var(--schrift); }
+.leiste button { border: 0; background: none; height: 36px; min-width: 36px; padding: 0 10px; border-radius: 0; color: var(--tinte); font: 300 15px var(--schrift); }
 .leiste button:hover { background: var(--grund); }
 .leiste .zahl { font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 
@@ -87,13 +87,13 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 .start .status { margin: 40px 0 0; color: var(--grau); font-size: 16px; }
 .start .kette { display: block; width: 760px; height: 120px; margin: 48px 0 0; overflow: visible; }
 .start .aktionen { display: grid; align-content: end; gap: 12px; }
-.knopf { height: 56px; padding: 0 24px; border-radius: 12px; border: 0; background: var(--grund); color: var(--tinte); font: 500 18px var(--schrift); text-align: left; }
-.knopf.pri { background: var(--akzent); color: var(--tinte); }
+.knopf { height: 56px; padding: 0 24px; border-radius: 0; border: 0; background: var(--grund); color: var(--tinte); font: 400 18px var(--schrift); text-align: left; }
+.knopf.pri { background: var(--dunkel); color: #fff; }
 .knopf:disabled { opacity: .35; cursor: default; }
-.knopf small { display: block; font: 400 14px/1.2 var(--schrift); opacity: .7; }
+.knopf small { display: block; font: 300 14px/1.2 var(--schrift); opacity: .7; }
 .start .fehlt { color: var(--grau); font-size: 15px; margin: 0; }
 .einrichten { position: absolute; left: 1040px; top: 120px; width: 512px; height: 740px; overflow-y: auto; padding-right: 8px; display: none; }
-.einrichten h2 { font: 500 20px/1.3 var(--schrift); margin: 0 0 10px; }
+.einrichten h2 { font: 400 20px/1.3 var(--schrift); margin: 0 0 10px; }
 .einrichten section { margin: 0 0 36px; }
 .wahl { display: grid; gap: 0; }
 .wahl label { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linie); cursor: pointer; }
@@ -103,10 +103,10 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 .notiz { display: grid; grid-template-columns: 1fr 1fr 32px; gap: 8px; padding: 12px 0; border-top: 1px solid var(--linie); }
 .notiz:first-of-type { border-top: 0; }
 .notiz textarea { grid-column: 1 / 3; }
-.notiz select, .notiz textarea { width: 100%; border: 0; border-radius: 8px; background: var(--grund); padding: 8px 10px; font-size: 15px; }
+.notiz select, .notiz textarea { width: 100%; border: 0; border-radius: 0; background: var(--grund); padding: 8px 10px; font-size: 15px; }
 .notiz textarea { resize: vertical; min-height: 64px; }
 .notiz .weg { grid-row: 1; grid-column: 3; border: 0; background: none; color: var(--grau); font-size: 20px; }
-.einrichten .leise-knopf { border: 0; background: none; padding: 6px 0; color: var(--tinte); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.einrichten .leise-knopf { border: 0; background: none; padding: 6px 0; color: var(--tinte); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 .einrichten .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 8px; }
 .einrichten .fertig { padding: 8px 0 24px; }
 
