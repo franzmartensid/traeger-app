@@ -1602,6 +1602,74 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .w-menue .pf-konto { margin: 0; display: block; }
 .w-menue .web-konto { gap: 6px; }
 .w-menue .web-konto { margin-left: 0; margin-right: 0; }
+
+/* =========================================================================
+   Fassung 8: Alles passt in die Breite, kein Querscrollen. Die aktuelle Spalte ist grau,
+   alle davor sind weiß und schmal, getrennt durch eine feine Linie.
+   Die Haupthandlung ist eine bündige Leiste unten in der Spalte, alles andere Text.
+   ========================================================================= */
+.pf-inhalt.spalten, html.ansicht-website .pf-inhalt.spalten { overflow-x: hidden; }
+.spalten > .spalte, .spalten > .spalte:nth-child(n) { display: flex; flex-direction: column; min-width: 0; width: auto; background: var(--paper); padding: 28px 24px 0; }
+.spalten > .spalte + .spalte { box-shadow: inset 1px 0 0 var(--line); }
+.spalten > .spalte:last-child { background: var(--main); box-shadow: none; }
+.spalten > .spalte > :last-child:not(.pf-fuss) { margin-bottom: 40px; }
+.s-liste { flex: 0 1 260px; min-width: 170px; }
+.s-liste:only-child { flex: 1 1 auto; }
+.s-zus { flex: 0 1 190px; min-width: 120px; padding: 0 !important; }
+.s-jetzt, .s-detail, .s-anfrage, .s-kette, .s-beispiel { flex: 1 1 0; min-width: 460px; }
+.s-voll { flex: 1 1 auto; }
+/* Fertige Schritte: schmal, klein gesetzt */
+.s-zurueck { padding: 28px 20px 40px; }
+.s-zurueck .pf-zt { font-size: 14px; }
+.s-zurueck .pf-neben, .s-teile .pf-neben { font-size: 12px; }
+.s-zurueck .pf-bild.zus { height: 110px; }
+/* Liste: neben der aktuellen Spalte nur Titel und Stand */
+.s-liste .pf-zeile.gewaehlt { background: var(--main); }
+.s-liste:not(:last-child) .pf-bild { display: none; }
+.s-liste:not(:last-child) .pf-zeile:has(.pf-bild) { grid-template-columns: minmax(0, 1fr); }
+.s-liste:not(:last-child) .pf-zeile:has(.pf-bild) > .pf-pill { grid-column: 1; }
+.pf-neu-zeile { color: var(--ink); }
+.s-liste .pf-zeile.pf-neu-zeile { grid-template-columns: 28px minmax(0, 1fr); }
+.pf-plus { width: 28px; height: 28px; display: grid; place-items: center; font: 300 24px/1 var(--font); color: var(--ink); }
+/* Zwei Bereiche in einer Spalte */
+.s-raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.s-raster-anfrage { grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); }
+.s-modell .pf-bild.gross { height: 360px; }
+
+/* Haupthandlung: Leiste bündig am unteren Rand der Spalte */
+.spalte > .pf-fuss:last-child { position: sticky; bottom: 0; margin: auto -24px 0; padding: 0; gap: 0; display: flex; z-index: 2; }
+.spalte > :has(+ .pf-fuss:last-child) { margin-bottom: 32px; }
+.spalte > .pf-fuss:last-child .pf-btn { flex: 1 1 0; height: 56px; font: 400 16px var(--font); }
+.pf-meldung-neu .pf-fuss { gap: 0; margin: 12px 0 0; }
+.pf-meldung-neu .pf-fuss .pf-btn { flex: 1 1 0; height: 48px; }
+.pf-meldung-neu .pf-fuss .pf-btn:not(.pri) { background: var(--mid); }
+/* Kette wählen: Leiste unten in jeder Kette, auf gleicher Höhe */
+.pf-ketten { align-items: stretch; }
+.pf-variante { display: flex; flex-direction: column; }
+.pf-variante .pf-btn.pri { margin-top: auto; width: 100%; height: 48px; font-size: 15px; }
+
+/* Nebenhandlungen als Text */
+.pf-link { border: 0; background: none; padding: 6px 0; font: 400 15px/1.3 var(--font); color: var(--ink); text-decoration: underline; text-decoration-color: var(--mittel); text-underline-offset: 4px; cursor: pointer; justify-self: start; text-align: left; }
+.pf-link:hover { text-decoration-color: var(--ink); }
+.pf-x { background: none; color: var(--grey); font-size: 18px; }
+.steuerung-knopf { background: none; }
+/* Felder: nur ein Unterstrich */
+.pf-feld input, .pf-feld select, .pf-teil input, .pf-teil select, .pf-zust select, .pf-paar select, .pf-gang select, .pf-zusammen select, .pf-paar input, .pf-feld.notiz input, .pf-suche input, .s-liste .pf-suche input {
+  background: transparent; border: 0; border-bottom: 1px solid var(--mittel); padding-left: 0; padding-right: 0; height: 36px; }
+.pf-feld input:focus, .pf-feld select:focus, .pf-teil input:focus, .pf-teil select:focus, .pf-suche input:focus, .pf-paar input:focus, .pf-feld.notiz input:focus { outline: none; border-bottom-color: var(--ink); }
+.pf-feld textarea { background: var(--paper); border: 0; }
+/* Auswahlen als Textreiter, Merkmale als Text */
+.pf-chip.waehlbar { background: none; padding: 4px 0; margin-right: 14px; color: var(--grey); }
+.pf-chip.waehlbar[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--rot); }
+.pf-chip:not(.waehlbar) { background: none; padding: 0; margin-right: 12px; }
+.pf-chips { gap: 4px 0; }
+.pf-adressen { background: none; padding: 0; gap: 24px; display: flex; }
+.pf-adresse { padding: 4px 0; }
+.pf-adresse[aria-pressed="true"] { background: none; box-shadow: inset 0 -2px 0 var(--rot); }
+/* Menüleiste: Registrieren als Leiste am unteren Rand */
+.w-menue .web-btn.pri { width: calc(100% + 40px); margin: 6px -20px -18px; height: 52px; }
+.s-liste .pf-liste > .pf-zeile.pf-neu-zeile { grid-template-columns: 28px minmax(0, 1fr) !important; }
+@media (min-width: 961px) { .steuerung-knopf { left: 150px; right: auto; top: 24px; bottom: auto; color: #fff; } }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -1942,6 +2010,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .s-beispiel .web-klein { margin-top: 32px; font-size: 12px; color: var(--grey); }
 .s-liste .pf-bild img { display: block; }
 @media (max-width: 960px) { .s-beispiel .web-beispiel.gross .web-beispiel-text { padding: 20px 0 0; } }
+/* Handlungen im Text als Verweis mit Pfeil, keine freien Rechtecke; Formulare behalten ihre Leiste */
+.pf-inhalt.web .web-btn:not(.block) { height: auto; padding: 4px 0; background: none; color: inherit; font: 400 16px var(--font); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 5px; }
+.pf-inhalt.web .web-btn:not(.block)::after { content: " →"; }
+.web-form-karte .web-btn.block { height: 52px; }
+.web-seg { background: none; padding: 0; gap: 24px; }
+.web-seg button { flex: 0 0 auto; padding: 4px 0; height: auto; color: var(--grey); }
+.web-seg button[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--rot); }
+.web-form-karte .pf-feld input, .web-form-karte .pf-feld select { background: transparent; border-bottom: 1px solid var(--mittel); padding-left: 0; }
 </style>
 </head>
 <body>
@@ -6107,7 +6183,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212153314";
+  const BUILD = "20261212162748";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6460,8 +6536,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <span class="pf-rest"><span class="pf-zt">${esc(P.titel)}</span><span class="pf-neben">${a ? `${a.id}, ${a.stationen.length} Schritte${a.traeger ? ", Träger " + a.traeger : ""}` : `${P.teile.length} Bestandteile`}</span></span>
         <span class="pf-pill">${esc(projektStand(P))}</span></button>`;
     }).join("");
-    return spalte("s-liste", `<div class="pf-titelzeile"><h1>Projekte</h1><button class="pf-btn pri" type="button" data-act="pf-neu">Neues Projekt</button></div>
-      ${L ? `<div class="pf-liste">${L}</div>` : ""}`) + (G ? seiteProjekt(G) : "");
+    return spalte("s-liste", `<div class="pf-titelzeile"><h1>Projekte</h1></div>
+      <div class="pf-liste"><button class="pf-zeile pf-neu-zeile" type="button" data-act="pf-neu"><span class="pf-plus" aria-hidden="true">+</span><span class="pf-rest"><span class="pf-zt">Neues Projekt</span></span></button>${L}</div>`) + (G ? seiteProjekt(G) : "");
   }
 
   const SCHRITTE = [["entwurf", "Endmodell"], ["bestandteile", "Werkstoffe"], ["ketten", "Kette"], ["gewaehlt", "Senden"]];
@@ -6490,7 +6566,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (P.status === "entwurf") {
       return kopf + `<div class="pf-spalten"><section class="pf-karte"><label class="pf-feld"><span>Bezeichnung</span><input data-pfp="titel" value="${esc(P.titel)}" autocomplete="off"></label>
           <label class="pf-feld"><span>Stückzahl</span><input data-pfp="stueckzahl" type="number" min="1" value="${P.stueckzahl}"></label>
-          <button class="pf-btn" type="button" data-act="pf-datei" data-ziel="projekt-ende">${P.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section>
+          <button class="pf-link" type="button" data-act="pf-datei" data-ziel="projekt-ende">${P.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section>
         <section class="pf-karte pf-buehne">${P.ende ? `${bildTag(P.ende, 520, 340, "gross")}<p class="pf-neben">${esc(P.ende.datei || P.ende.name)}</p>` : '<p class="pf-leer">Kein Endmodell</p>'}</section></div>
         <div class="pf-fuss"><button class="pf-btn pri" type="button" data-act="pf-weiter" ${P.ende ? "" : "disabled"}>Weiter</button></div>`;
     }
@@ -6511,7 +6587,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const stoffe = [...new Set(P.teile.filter(t => t.art !== "kaufteil").map(stoffVon))];
       const zusammen = P.gruppen.length ? `<section class="pf-karte"><h2>Baugruppen</h2>${P.gruppen.map(gruppe).join("")}</section>`
         : P.teile.length > 1 ? `<section class="pf-karte pf-zusammen"><h2>Zusammenbau</h2><select data-pfz="fuegen" aria-label="Zusammenbau">${Object.keys(FUEGEN).filter(a => machbar(a, stoffe)).map(a => `<option value="${a}" ${a === (P.fuegen || "montage") ? "selected" : ""}>${FUEGEN[a]}</option>`).join("")}</select></section>` : "";
-      return kopf + `<section class="pf-karte">${P.teile.map(teil).join("")}<button class="pf-btn" type="button" data-act="pf-t-neu">+ Werkstoff</button></section>
+      return kopf + `<section class="pf-karte">${P.teile.map(teil).join("")}<button class="pf-link" type="button" data-act="pf-t-neu">+ Werkstoff</button></section>
         ${zusammen}
         <section class="pf-karte pf-abschluss"><label><input type="checkbox" data-pfp="pruefen" ${P.pruefen ? "checked" : ""}> Qualitätskontrolle</label>
           <label><input type="checkbox" data-pfp="verpacken" ${P.verpacken ? "checked" : ""}> Verpackung und Versand</label></section>
@@ -6621,12 +6697,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     }).join("");
     const traeger = a.traeger ? `Träger ${a.traeger}` : "Koppeln in der App";
     return spalte("s-jetzt s-kette", `<div class="pf-titelzeile"><h1>${esc(P.titel)}</h1><span class="pf-pill gross">${esc(projektStand(P))}</span></div>
-      <section class="pf-karte"><h2>Kette</h2><ol class="pf-ketten-live">
+      <div class="s-raster"><section class="pf-karte"><h2>Kette</h2><ol class="pf-ketten-live">
           <li class="pf-station ${!a.vorbereitung ? "ok" : ""}">${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">${esc(AUFTRAGGEBER.name)}</span><span class="pf-neben">${traeger}</span></span></li>
           ${stat}
-          <li class="pf-station ${a.zurueck ? "ok" : ""}">${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">Rückkehr</span><span class="pf-neben">${esc(AUFTRAGGEBER.name)}</span></span></li></ol></section>`)
-      + spalte("s-detail s-modell", `<p class="s-nr">Endmodell</p>${bildTag(P.ende, 640, 460, "gross")}
-          <div class="pf-zahlen"><span><b>${a.id}</b> Auftrag</span><span><b>${a.auftrag.stueckzahl}</b> Stück</span>${offen ? `<span><b>${offen}</b> offene Meldung${offen === 1 ? "" : "en"}</span>` : ""}</div>`);
+          <li class="pf-station ${a.zurueck ? "ok" : ""}">${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">Rückkehr</span><span class="pf-neben">${esc(AUFTRAGGEBER.name)}</span></span></li></ol></section>
+        <section class="s-modell">${bildTag(P.ende, 640, 460, "gross")}
+          <div class="pf-zahlen"><span><b>${a.id}</b> Auftrag</span><span><b>${a.auftrag.stueckzahl}</b> Stück</span>${offen ? `<span><b>${offen}</b> offene Meldung${offen === 1 ? "" : "en"}</span>` : ""}</div></section></div>`);
   }
 
   function seiteAnfragen(w, mitAnfrage) {
@@ -6694,19 +6770,19 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       : "";
     return `<section class="spalte s-jetzt s-anfrage"><div class="pf-titelzeile"><h1>${esc(a.titel)}</h1><span class="pf-pill gross ${klasse}">${esc(stand)}</span></div>
       <div class="pf-zahlen pf-anfrage-zahlen"><span><b>${a.id}</b> Auftrag</span><span><b>${q.nr} von ${a.stationen.length}</b> Schritt</span><span><b>${esc(q.verfahren || WERK[w].verfahren)}</b> Verfahren</span><span><b>${a.auftrag.stueckzahl}</b> Stück</span>${a.traeger ? `<span><b>${a.traeger}</b> Träger</span>` : ""}</div>
-      <section class="pf-karte pf-modell"><div class="pf-chips">${teile.map(x => `<button class="pf-chip waehlbar" type="button" data-act="pf-teil" data-id="${x.id}" aria-pressed="${b && x.id === b.id}">${esc(x.name)}</button>`).join("")}</div>
+      <div class="s-raster s-raster-anfrage"><section class="pf-karte pf-modell"><div class="pf-chips">${teile.map(x => `<button class="pf-chip waehlbar" type="button" data-act="pf-teil" data-id="${x.id}" aria-pressed="${b && x.id === b.id}">${esc(x.name)}</button>`).join("")}</div>
           ${b ? `<div class="pf-3d" data-bt="${b.id}" data-bild="${bildIdx}" data-modell="${modell || ""}">${pins}${e && e.bauteil === b.id ? '<span class="pin pf-pin-neu" aria-hidden="true"></span>' : ""}</div>` : '<p class="pf-leer">Kein Bauteil</p>'}
           ${staende.length > 1 ? `<div class="pf-chips pf-staende">${staende.map((x, i) => `<button class="pf-chip waehlbar" type="button" data-act="pf-stufe" data-i="${i}" aria-pressed="${i === si}">${esc(x.name)}</button>`).join("")}</div>` : ""}
-          ${entwurf}</section></section>
-        <section class="spalte s-detail pf-seitenspalte">
+          ${entwurf}</section>
+        <div class="pf-seitenspalte">
           <section class="pf-karte"><h2>Arbeitsschritt</h2>
             ${(q.leistung || "").trim() ? `<p class="pf-text">${esc(q.leistung)}</p>` : ""}
             ${q.notiz ? `<p class="pf-text"><b>Notiz vom Auftraggeber:</b> ${esc(q.notiz)}</p>` : ""}
             <dl class="pf-aufgaben">${teile.map(x => `<dt>${esc(x.name)}</dt><dd>${esc(teilAufgabe(a, x, q) || "Liegt im Träger")}</dd>`).join("")}</dl></section>
           ${docs.length ? `<section class="pf-karte"><h2>Unterlagen</h2><div class="pf-liste">${docs.map(u => `<button class="pf-zeile pf-dok" type="button" data-act="pf-dok" data-id="${u.id}"><span class="pf-rest"><span class="pf-zt">${esc(u.name)}</span><span class="pf-neben">${esc(u.art)}, Index ${esc(u.index)}</span></span><span class="pf-pill">${u.modell ? "3D" : "Öffnen"}</span></button>`).join("")}</div></section>` : ""}
           ${meldungen.length ? `<section class="pf-karte"><h2>Meldungen</h2><div class="pf-liste">${meldungen.map(meldungZ).join("")}</div></section>` : ""}
-          ${zusage ? `<div class="pf-fuss">${zusage}</div>` : ""}
-        </section>`;
+        </div></div>
+        ${zusage ? `<div class="pf-fuss">${zusage}</div>` : ""}</section>`;
   }
   /* Anmerkung des Betriebs von der Website: an den Auftraggeber (Rückfrage vor dem Start, sonst Stop) oder als Hinweis an eine Werkstatt */
   function pfMeldungSenden() {
