@@ -353,7 +353,8 @@ body.modus-einrichten .einrichten { display: block; }
     if (ziel === null) { el.classList.add("weg"); return; }
     if (o.von) { el.classList.add("sofort"); el.style.transform = tf(pos(o.von)); void el.offsetWidth; el.classList.remove("sofort"); }
     const los = () => { el.classList.remove("weg"); el.style.transform = tf(pos(ziel)); };
-    if (o.nach) { el.classList.add("weg"); setTimeout(() => { if (stellung[name] === ziel) los(); }, o.nach); } else los();
+    /* Erst unsichtbar an den Platz, dann nur einblenden */
+    if (o.nach) { el.classList.add("sofort", "weg"); el.style.transform = tf(pos(ziel)); void el.offsetWidth; el.classList.remove("sofort"); setTimeout(() => { if (stellung[name] === ziel) los(); }, o.nach); } else los();
   }
   function setzeGeraete(o) { ["laptop", "a", "b"].forEach(k => setze(k, o[k] || null)); }
   const ANORDNUNG = { einrichten: { laptop: [30, 190, .98] } };
