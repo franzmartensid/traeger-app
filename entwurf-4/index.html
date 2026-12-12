@@ -1586,6 +1586,22 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 @media (max-width: 960px) { .w-karte { left: 0; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } }
 .pf-map-klein, .pf-map { isolation: isolate; }
 .w-karte { z-index: 1000; }
+/* OpenStreetMap in Graustufen, aufgehellt passend zur Palette */
+.pf-map .leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(.82); }
+
+/* Menüleiste: weiße Schrift auf Mittelgrau, schwarz nur auf der hellen Fläche des aktiven Punkts */
+.w-menue .web-logo img { height: 46px; filter: brightness(0) invert(1); }
+.w-gtitel { color: rgba(255, 255, 255, .82); font: 400 13px/1.3 var(--font); }
+.w-menue .w-link, .w-menue .pf-reiter .w-link { color: #fff; font: 400 16px/1.3 var(--font); }
+.w-menue .w-link[aria-current="page"], .w-menue .pf-reiter .w-link[aria-current="page"] { color: var(--ink); font-weight: 400; }
+.w-menue .web-konto .w-link[aria-current="page"] { color: #fff; }
+.w-menue .pf-konto, .w-menue .pf-abmelden { color: #fff; font-weight: 400; }
+.w-menue .pf-konto { font-size: 15px; }
+.w-menue .pf-abmelden { font-size: 14px; opacity: .85; }
+.w-menue .pf-reiter { display: grid; gap: 0; margin: 0; }
+.w-menue .pf-konto { margin: 0; display: block; }
+.w-menue .web-konto { gap: 6px; }
+.w-menue .web-konto { margin-left: 0; margin-right: 0; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -6091,7 +6107,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212132450";
+  const BUILD = "20261212153314";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6563,8 +6579,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const gross = el.dataset.gross === "1";
     const m = L.map(el, { zoomControl: gross, dragging: gross, scrollWheelZoom: gross, doubleClickZoom: gross, boxZoom: gross, keyboard: gross, touchZoom: gross, zoomSnap: .25 });
     el._karte = m;
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(m);
+    /* Standardkacheln von OpenStreetMap, ohne Schlüssel; die Graustufen macht ein Filter */
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende' }).addTo(m);
     m.attributionControl.setPrefix(false);
     const punkte = [["A", KARTE_MITTE, AUFTRAGGEBER.name]].concat(K.stationen.map((st, k) => [String(k + 1), karteOrt(st.w), WERK[st.w].name]));
     const weg = punkte.map(x => x[1]).concat([KARTE_MITTE]), d = gross ? 30 : 20;
