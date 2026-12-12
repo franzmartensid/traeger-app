@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E0E1DF">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Träger 4">
@@ -23,35 +23,38 @@
    Keine Labels in Großbuchstaben, keine Ketten mit Mittelpunkten: Abschnittstitel in normaler Schreibweise, Felder wie auf einer Laufkarte.
    Die Regeln dafür stehen gesammelt am Ende der Datei. */
 :root {
-  /* Palette nach dem Goldenen Schnitt: #E0E1DF Grundflächen 45 %, #A6B4BF sekundäre Flächen und Unterteilungen 28 %,
-     #344B56 Schrift, Kontraste, Funktionselemente 17 %, #C4CF58 Akzent für Interaktion, Bedienelemente, Hervorhebungen 11 % */
-  --paper: #E0E1DF;
-  --surface: #E0E1DF;
-  --ink: #344B56;
-  --grey: #5E6F78;
-  --soft-grey: #7F909A;
-  --line: #A6B4BF;
-  --placeholder: #A6B4BF;
-  --row: #A6B4BF;
-  --part: #E0E1DF;
-  --part-line: #5E6F78;
-  --twin: #E0E1DF;
-  --sekundaer: #A6B4BF;
-  --violett: #A6B4BF;
-  --oliv: #C4CF58;
-  --accent: #C4CF58;
-  --accent-soft: #D6DBB0;
-  --frage: #C4CF58;
-  --bedeutung: #A6B4BF;
-  --bedeutung-soft: #CDD5DB;
+  /* Palette: Weiß als Hintergrund; #E5E5DF Grundflächen 45 %, #007D83 sekundäre Farbe 28 %,
+     #123B40 Schrift, Kontraste, Funktion 17 %, #C4D600 Akzent für Interaktion und Hervorhebung 11 % */
+  --paper: #FFFFFF;
+  --surface: #FFFFFF;
+  --main: #E5E5DF;
+  --medium: #007D83;
+  --dark: #123B40;
+  --ink: #123B40;
+  --grey: #547275;
+  --soft-grey: #8A9C9E;
+  --line: #E5E5DF;
+  --placeholder: #E5E5DF;
+  --row: #E5E5DF;
+  --part: #FFFFFF;
+  --part-line: #547275;
+  --twin: #E5E5DF;
+  --sekundaer: #007D83;
+  --violett: #007D83;
+  --oliv: #C4D600;
+  --accent: #C4D600;
+  --accent-soft: #EEF3BF;
+  --frage: #C4D600;
+  --bedeutung: #007D83;
+  --bedeutung-soft: #DCEDEE;
   /* Namen aus Entwurf 2 */
-  --card: #E0E1DF;
-  --bg: #E0E1DF;
-  --well: #E0E1DF;
-  --track: #A6B4BF;
-  --pri: #C4CF58;
-  --alarm: #344B56;
-  --scrim: rgba(52, 75, 86, .35);
+  --card: #FFFFFF;
+  --bg: #FFFFFF;
+  --well: #E5E5DF;
+  --track: #E5E5DF;
+  --pri: #C4D600;
+  --alarm: #123B40;
+  --scrim: rgba(18, 59, 64, .35);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --font: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --r-flaeche: 14px;
@@ -854,16 +857,13 @@ body { font-variant-numeric: tabular-nums; }
 .mpfeil { color: var(--grey); font: 600 14px/1 var(--font); }
 .z-text .mfluss .mk { width: 20px; height: 20px; font-size: 11px; }
 /* Grundfarbe: Auftraggeber kühl, Werkstätten warm, beides gedämpft */
-body[data-sicht="ag"] .phone { --paper: #D2D6D7; }
-body[data-sicht="werk"] .phone { --paper: #DBDEC7; }
+
 /* Auf dem Desktop ist die Seite weiß; die Farbe der Rolle hat nur der Bildschirm */
 body { background: var(--surface); }
 .demo .dbtn { box-shadow: inset 0 0 0 1px var(--line); }
 .demo .dbtn[aria-pressed="true"] { box-shadow: none; }
 @media (max-width: 720px) {
-  body[data-sicht="ag"] { background: #D2D6D7; }
-  body[data-sicht="werk"] { background: #DBDEC7; }
-  body[data-sicht="log"] { background: var(--paper); }
+  body[data-sicht] { background: var(--paper); }
 }
 /* Schilder der Werkstatt: nur Text, unten im Träger, mittig im Fach */
 .teil-marke { display: block; transform: translate(-50%, -50%); padding: 0 2px; background: none; box-shadow: none; border-radius: 0;
@@ -878,6 +878,97 @@ body { background: var(--surface); }
 
 /* In der Präsentation eingebettet: ohne Steuerung, die Folien steuern */
 .praes-eingebettet .steuerung-knopf, .praes-eingebettet .demo-auf { display: none !important; }
+
+/* =========================================================================
+   Fassung 5: Weiß, neue Palette, ohne Kästchen und Punkte.
+   Inhalte stehen frei auf Weiß, getrennt durch Abstand. Fläche (#E5E5DF) haben nur
+   der Träger, Eingaben, Nebentasten und das Blatt. Zustände sind Text, keine Pillen.
+   ========================================================================= */
+body, .phone { background: var(--paper); }
+.notch { background: var(--main); }
+.dot, .f-punkt { display: none !important; }
+
+/* Reiter als Text: die Auswahl trägt eine grüne Linie */
+.seg { height: 40px; padding: 0; gap: 22px; background: none; border-radius: 0; }
+.seg button { min-width: 0; padding: 0 1px; border-radius: 0; color: var(--grey); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: none; color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent); }
+.zw-ebene, .stufen-seg { height: 36px; margin: 0 0 12px; }
+
+/* Zustände als Text */
+.pill, .st-lieferung, .st-arbeit, .st-fertig, .st-ende, .st-wartet, .st-geplant, .pill.m-offen, .pill.m-zu, .pill.sb-neu, .bglied .pill.st-arbeit {
+  height: auto; padding: 0; gap: 4px; background: none; box-shadow: none; border-radius: 0; font: 600 13px/1.3 var(--font); color: var(--grey); }
+.st-arbeit, .pill.m-offen { color: var(--medium); }
+.st-wartet { color: var(--ink); }
+.kopf-r { padding-top: 8px; }
+.tl-jetzt { color: var(--medium); }
+
+/* Zusagen: ein Kreis, so weit gefüllt, wie Betriebe zugesagt haben */
+.zusage { display: flex; align-items: center; gap: 16px; margin: 4px 4px 22px; }
+.zusage .z-titel { font: 600 19px/1.25 var(--font); color: var(--ink); }
+.ring { position: relative; display: inline-grid; place-items: center; width: 60px; height: 60px; flex: 0 0 auto; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring-spur { fill: none; stroke: var(--main); stroke-width: 3.6; }
+.ring-wert { fill: none; stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; }
+.ring b { position: relative; font: 600 15px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.zeile .ring { width: 38px; height: 38px; margin-left: 8px; }
+.zeile .ring b { font-size: 11px; }
+
+/* Zustand ohne Rahmen */
+.zustand { border: 0; padding: 0; margin: 2px 4px 22px; }
+
+/* Tasten: Haupttaste grün, Nebentasten als Fläche ohne Linie, Textknöpfe in Petrol */
+.btn, .btn.umriss { background: var(--main); box-shadow: none; }
+.btn.pri { background: var(--accent); }
+.btn.dunkel { background: var(--ink); color: var(--paper); }
+.textbtn, .modus-leiste button { color: var(--medium); text-decoration: none; }
+.modus-leiste button { color: var(--accent); }
+
+/* Eingaben: Fläche statt Rahmen */
+.feld textarea, .feld input, .feld select, .klein-feld select, .dokzeile select, .dokzeile input, .modellzeile input, .sb-leistung, .pdatei input, .pdatei select {
+  border: 0; background: var(--main); }
+.feld input:focus, .feld textarea:focus, .feld select:focus, .modellzeile input:focus, .sb-leistung:focus, .pdatei input:focus, .pdatei select:focus {
+  border: 0; box-shadow: 0 0 0 2px var(--ink); }
+
+/* Der Träger: eine ruhige Fläche, die Kennung klein darunter */
+.twin { background: var(--twin); border-radius: 16px; box-shadow: none; }
+.twin.traeger-sel, .screen.stellenwahl .twin { box-shadow: 0 0 0 2.5px var(--ink); }
+.twin[data-kennung] { margin-bottom: 30px; }
+.twin[data-kennung]::after { left: 2px; right: auto; top: calc(100% + 6px); height: auto; border-radius: 0; background: none; text-align: left;
+  color: var(--grey); font: 600 13px/18px "Barlow Semi Condensed", var(--font); letter-spacing: .04em; }
+.twin .trenner { stroke: rgba(18, 59, 64, .14); }
+.mini { border: 0; background: var(--twin); }
+.bwell { background: var(--twin); }
+
+/* Zeitleiste */
+.tl-track { background: var(--main); }
+.n-lieferung span, .knoten.n-lieferung, .schritt-kreis.n-lieferung { border-color: var(--medium); }
+.schritt-kreis.n-jetzt, .stationsblock .knoten.n-jetzt, .bglied.gewaehlt .knoten { color: var(--ink); }
+
+/* Blatt: abgesetzt durch Schatten statt Linie */
+.sheet { border-top: 0; background: var(--paper); box-shadow: 0 -10px 32px rgba(18, 59, 64, .10); }
+.griff { background: var(--main); }
+
+/* Listen und Hinweise ohne Kästen */
+.flaeche > .karte, .sheet .karte { border-top-color: var(--main); }
+.zeile + .zeile, .modellzeile + .modellzeile, .dokzeile, .p-werkstaetten .stationsblock + .stationsblock, .scanliste li { border-top-color: var(--main); }
+.hinweiszeile { background: none; padding: 0; border-radius: 0; color: var(--grey); }
+.hinweiszeile.frage { background: none; color: var(--ink); }
+.stufe-knopf { border: 0; background: var(--main); }
+.drei div { box-shadow: none; background: none; }
+.drei .war { background: var(--main); }
+.drei .an { background: var(--accent); box-shadow: none; }
+.bglied.gewaehlt { background: var(--main); box-shadow: none; }
+.dok-laden::before { display: none; }
+.dok-pdf { border: 0; }
+.tcard { background: none; }
+.tcard.mein { box-shadow: none; }
+.tcard.neu { border: 0; background: var(--main); }
+.kachel.rec { box-shadow: none; animation: none; }
+
+/* Benachrichtigung wie im Telefon: eine Fläche ohne Linie */
+.notif { background: var(--main); border: 0; box-shadow: 0 10px 28px rgba(18, 59, 64, .14); }
+.notif .q { background: var(--ink); }
+.offline { background: var(--paper); }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -1072,6 +1163,46 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .pf-kopf { background: var(--sekundaer); border-bottom: 0; }
 .pf-3d, .pf-karte.pf-buehne, .pf-bild { background: var(--sekundaer); }
 .pf-reiter button[aria-pressed="true"] { background: var(--paper); }
+
+/* =========================================================================
+   Fassung 5: Weiß, Kopfleiste in Petrol mit weißer Schrift, Modellbühnen als Grundfläche,
+   Zustände als Text, Eingaben als Fläche ohne Rahmen
+   ========================================================================= */
+.plattform, .pf-inhalt { background: var(--paper); }
+.pf-kopf { background: var(--medium); }
+.pf-logo, .web-kopf .web-logo img { filter: brightness(0) invert(1); }
+.pf-reiter button { color: rgba(255, 255, 255, .72); border-radius: 0; padding: 8px 2px; margin: 0 10px; }
+.pf-reiter button:hover { color: #fff; }
+.pf-reiter button[aria-pressed="true"] { background: none; color: #fff; box-shadow: inset 0 -2px 0 var(--accent); }
+.pf-konto, .pf-kopf .pf-abmelden { color: #fff; }
+.pf-kopf .pf-abmelden { opacity: .8; }
+.pf-avatar { background: rgba(255, 255, 255, .16); color: #fff; }
+.pf-3d, .pf-karte.pf-buehne, .pf-bild, .pf-bild.gross { background: var(--main); }
+.steuerung-knopf { background: var(--main); }
+
+/* Zustände als Text */
+.pf-pill, .pf-pill.ok, .pf-pill.wartet, .pf-pill.arbeit, .pf-pill.lieferung, .pf-pill.gross { padding: 0; background: none; box-shadow: none; border-radius: 0; font: 600 14px/1.3 var(--font); color: var(--grey); }
+.pf-pill.arbeit { color: var(--medium); }
+.pf-pill.wartet { color: var(--ink); }
+.pf-dok .pf-pill { color: var(--medium); }
+
+/* Tasten und Eingaben */
+.pf-btn { border: 0; background: var(--main); }
+.pf-btn.pri { background: var(--accent); }
+.dsel { box-shadow: none; background: var(--main); }
+.pf-feld input, .pf-feld textarea, .pf-feld select, .pf-teil input, .pf-teil select, .pf-zust select, .pf-suche input, .pf-paar select, .pf-gang select, .pf-zusammen select, .pf-paar input {
+  border: 0; background: var(--main); }
+.pf-gang select.pf-plus { border: 0; background: none; color: var(--medium); padding-left: 0; }
+.pf-chip { background: var(--main); }
+.pf-zurueck { color: var(--medium); text-decoration: none; }
+.pf-adressen { background: var(--main); }
+.pf-k { box-shadow: inset 0 0 0 1.5px var(--soft-grey); }
+.pf-stepper li.jetzt .pf-k, .pf-k.jetzt { background: var(--accent); color: var(--ink); }
+.pf-meldung.gewaehlt { box-shadow: inset 3px 0 0 var(--accent); }
+.pf-antwort { border-left-color: var(--accent); }
+.pf-zeile, .pf-meldung, .pf-teil, .pf-station, .pf-schritte.gross li, .pf-karte.pf-meldung-neu { border-top-color: var(--main); }
+.folien { box-shadow: none; background: rgba(255, 255, 255, .94); }
+.pf-pin-neu::after { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -1301,6 +1432,46 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 /* Palette: Kopfleiste und Fuß als sekundäre Flächen */
 .web-kopf { background: var(--sekundaer); border-bottom: 0; }
 .web-fuss { background: var(--sekundaer); border-top: 0; }
+
+/* =========================================================================
+   Fassung 5: Weiß, Kopf in Petrol, Fuß als Grundfläche, keine Punkte, keine Rahmen um Inhalte
+   ========================================================================= */
+.pf-inhalt.web, .film__buehne { background: var(--paper); }
+.web-kopf { background: var(--medium); }
+.web-kopf .web-link { color: rgba(255, 255, 255, .78); }
+.web-kopf .web-link:hover, .web-kopf .web-link[aria-current="page"] { color: #fff; }
+.web-nav .web-link[aria-current="page"] { background: none; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.web-kopf .web-btn:not(.pri) { background: none; border-color: rgba(255, 255, 255, .7); color: #fff; }
+.web-fuss, .web-abschnitt.grau + .web-fuss, .web-formular + .web-fuss { background: var(--main); }
+.web-fuss-logo { mix-blend-mode: normal; }
+.web-abschnitt.grau, .web-formular { background: var(--main); }
+.web-abschnitt.dunkel { background: var(--ink); color: #fff; }
+.web-btn { border: 0; background: var(--main); }
+.web-btn.pri { background: var(--accent); }
+.web-btn.hell { border: 1.5px solid rgba(255, 255, 255, .7); background: transparent; }
+.web-btn.hellvoll { background: #fff; }
+.web-link.pfeil { color: var(--medium); text-decoration: none; }
+.web-seg { background: var(--main); }
+.web-seg button[aria-pressed="true"] { background: var(--paper); box-shadow: none; }
+.web-bildfeld { background: var(--main); }
+/* Keine Punkte vor den Zielgruppen */
+.web-tuer__wer::before { display: none; }
+/* Inhalte ohne Rahmen: Karten tragen sich über Abstand, Bilder über ihre Fläche */
+.web-karte { border: 0; padding: 0; background: none; }
+.web-seite, .web-beispiel, .web-beispiel.gross { border: 0; border-radius: 0; background: none; }
+.web-seite.ag, .web-seite.werk { border-top: 0; }
+.web-zielbild { border-bottom: 0; border-radius: 16px; background: var(--main); }
+.web-seite__text, .web-beispiel-text, .web-beispiel.gross .web-beispiel-text { padding: 24px 0 0; }
+.web-foto { border-radius: 16px; background: var(--main); }
+.web-k { box-shadow: inset 0 0 0 1.6px var(--ink); }
+.film__punkt { border-color: var(--ink); }
+.film__punkt.an { box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px var(--ink); }
+.film__leiste i { background: var(--main); }
+@media (max-width: 440px) { .web-konto .web-link { border-color: #fff; color: #fff; } }
+/* Zwei Türen im Kopf als Text über dem Video, die Auswahl mit grüner Linie */
+.web-tuer { padding: 0 0 10px; border: 0; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .45); transition: box-shadow 200ms var(--ease); }
+.web-tuer:hover { background: none; color: #fff; box-shadow: inset 0 -3px 0 var(--accent); }
+.web-tueren { gap: 40px; }
 </style>
 </head>
 <body>
@@ -1714,13 +1885,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Symbole der Anmerkungsarten aus Entwurf 1 („Icons Art der Information“), Mittelpunkt im Ursprung, Außenradius 51,8 */
   const Q_PATH = "M-5.94 8.2V6.01Q-5.94 2.6 -4.2 0.51Q-2.46 -1.57 0.82 -3.89Q3.48 -5.74 4.78 -7.17Q6.08 -8.61 6.08 -10.66Q6.08 -12.84 4.44 -14.17Q2.8 -15.51 0.14 -15.51Q-2.73 -15.51 -4.47 -14.07Q-6.22 -12.64 -6.22 -10.38V-9.29Q-6.22 -8.54 -7.04 -8.54L-15.03 -8.88Q-15.37 -8.88 -15.61 -9.12Q-15.85 -9.36 -15.85 -9.7V-10.38Q-15.85 -14.48 -13.8 -17.66Q-11.75 -20.83 -8.09 -22.58Q-4.44 -24.32 0.34 -24.32Q4.99 -24.32 8.5 -22.64Q12.02 -20.97 13.94 -17.97Q15.85 -14.96 15.85 -11Q15.85 -7.99 14.79 -5.84Q13.73 -3.69 12.23 -2.32Q10.72 -0.96 8.4 0.68Q5.94 2.39 4.78 3.62Q3.62 4.85 3.62 6.63V8.2Q3.62 8.54 3.38 8.78Q3.14 9.02 2.8 9.02H-5.12Q-5.46 9.02 -5.7 8.78Q-5.94 8.54 -5.94 8.2ZM-6.83 18.92Q-6.83 16.6 -5.33 15.1Q-3.83 13.59 -1.43 13.59Q0.96 13.59 2.43 15.06Q3.89 16.53 3.89 18.92Q3.89 21.24 2.39 22.78Q0.89 24.32 -1.43 24.32Q-3.76 24.32 -5.29 22.78Q-6.83 21.24 -6.83 18.92Z";
   const EX_PATH = "M-3.45 6.73 -4.34 -23.05Q-4.34 -23.4 -4.1 -23.64Q-3.86 -23.87 -3.52 -23.87H4.47Q4.82 -23.87 5.05 -23.64Q5.29 -23.4 5.29 -23.05L4.27 6.73Q4.27 7.07 4.03 7.31Q3.79 7.55 3.45 7.55H-2.63Q-2.97 7.55 -3.21 7.31Q-3.45 7.07 -3.45 6.73ZM-5.36 18.48Q-5.36 16.09 -3.86 14.58Q-2.36 13.08 0.03 13.08Q2.43 13.08 3.89 14.58Q5.36 16.09 5.36 18.48Q5.36 20.8 3.86 22.34Q2.36 23.87 0.03 23.87Q-2.29 23.87 -3.83 22.34Q-5.36 20.8 -5.36 18.48Z";
-  const LINIE = w => `fill="none" stroke="#344B56" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  const LINIE = w => `fill="none" stroke="#123B40" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
   /* Farben der Stufen aus Entwurf 1: Stopp Rot, Entscheidung Gelb, Hinweis Tusche, Für die Serie Grau */
   const SYMBOL = {
-    stopp: `<circle r="51.8" fill="#C4CF58"/><path d="${Q_PATH}" fill="#344B56"/>`,
-    entscheidung: `<circle r="51.8" fill="#A6B4BF"/><path d="M-21.7 -9.35h43.47M-21.7 9.35h43.47M11.9 -25.35l-23.82 50.7" ${LINIE(7.23)}/>`,
-    hinweis: `<circle r="51.8" fill="#344B56"/><path d="${EX_PATH}" fill="#E0E1DF"/>`,
-    serie: `<circle r="51.8" fill="#8E908C"/><path d="M-21.7 0h43.47M6.21 -15.57l15.56 15.56-15.56 15.56" ${LINIE(7.74)}/>`
+    stopp: `<circle r="51.8" fill="#C4D600"/><path d="${Q_PATH}" fill="#123B40"/>`,
+    entscheidung: `<circle r="51.8" fill="#007D83"/><path d="M-21.7 -9.35h43.47M-21.7 9.35h43.47M11.9 -25.35l-23.82 50.7" ${LINIE(7.23).replace("#123B40", "#FFFFFF")}/>`,
+    hinweis: `<circle r="51.8" fill="#123B40"/><path d="${EX_PATH}" fill="#FFFFFF"/>`,
+    serie: `<circle r="51.8" fill="#E5E5DF"/><path d="M-21.7 0h43.47M6.21 -15.57l15.56 15.56-15.56 15.56" ${LINIE(7.74)}/>`
   };
   const punkt = art => `<span class="punkt s-${art}" aria-hidden="true"></span>`;
   const chip = (art, g = "m") => `<span class="chip ${g} a-${art}" aria-hidden="true"><svg viewBox="-52 -52 104 104">${SYMBOL[art]}</svg></span>`;
@@ -1736,18 +1907,26 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   const memoZeile = (sek, quelle) => `<div class="memozeile"><button class="play" type="button" data-act="abspielen" data-q="${quelle}" aria-label="Memo abspielen, ${dauer(sek)}">${ICO.abspielen}</button><span class="welle" aria-hidden="true">${welle(26, sek)}</span><span class="dauer">${dauer(sek)}</span></div>`;
 
-  function pillAuftrag(a) {
+  /* Zusagen als Kreis: so weit gefüllt, wie Betriebe zugesagt haben */
+  function zusageRing(a) {
+    const n = a.stationen.filter(q => q.bestaetigt).length, N = Math.max(1, anzahl(a)), anteil = Math.min(1, n / N);
+    const wert = !n ? "" : anteil >= 1 ? '<circle class="ring-wert" cx="18" cy="18" r="15.9155"/>'
+      : `<circle class="ring-wert" cx="18" cy="18" r="15.9155" stroke-dasharray="${(anteil * 100).toFixed(2)} 100" transform="rotate(-90 18 18)"/>`;
+    return `<span class="ring" role="img" aria-label="${n} von ${N} zugesagt"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-spur" cx="18" cy="18" r="15.9155"/>${wert}</svg><b>${n}/${N}</b></span>`;
+  }
+  function pillAuftrag(a, kopf) {
     if (a.vorbereitung) {
       if (offeneStopps(a).length) return `<span class="pill st-wartet">Rückfrage offen</span>`;
       const n = a.stationen.filter(q => q.bestaetigt).length;
-      return n < anzahl(a) ? `<span class="pill st-geplant">${n} von ${anzahl(a)} zugesagt</span>` : `<span class="pill st-fertig">${a.traeger ? "Startbereit" : "Träger koppeln"}</span>`;
+      if (n < anzahl(a)) return kopf ? "" : zusageRing(a);
+      return `<span class="pill st-fertig">${a.traeger ? "Startklar" : "Träger koppeln"}</span>`;
     }
     if (a.abgeschlossen) return `<span class="pill st-ende">Abgeschlossen</span>`;
     if (a.logistik) return `<span class="pill st-lieferung">Lieferung</span>`;
     if (a.zurueck) return `<span class="pill st-fertig">Zurück</span>`;
     const j = jetzt(a);
     if (j >= 1 && j <= anzahl(a)) {
-      if (wartet(a, j)) return `<span class="pill st-wartet">Wartet auf Antwort</span>`;
+      if (wartet(a, j)) return `<span class="pill st-wartet">Rückfrage offen</span>`;
       return statusPill(st(a, j).status);
     }
     return `<span class="pill st-geplant">Geplant</span>`;
@@ -1824,6 +2003,21 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       linien += `<line class="trenner" x1="${(r + l) / 2}" y1="4" x2="${(r + l) / 2}" y2="${TH - 4}"/>`;
     }
     return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${linien}${teile}</svg>`;
+  }
+  /* Endmodell des Projekts, aus dem der Auftrag entstand */
+  function endmodellVon(a) {
+    const P = ((state.plattform && state.plattform.projekte) || []).find(p => p.id === a.projekt);
+    return P && P.ende && P.ende.id ? P.ende : null;
+  }
+  /* Der Träger des Auftraggebers zeigt das Endmodell, solange noch nichts darin liegt */
+  function zeigtEndmodell(a, v) {
+    if (state.ich !== "AG" || ui.kreismenue || ui.modus || !endmodellVon(a)) return false;
+    return !!a.vorbereitung || !zwillingTeile(a, v).some(b => vorhanden(a, b, v));
+  }
+  function endmodellSvg(a) {
+    const m = endmodellVon(a), x = 8, y = 6, w = 84, h = TH - 12;
+    const bild = standbildVon(m.id, Math.round(w * PXU), Math.round(h * PXU), "neutral") || "";
+    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}"/>` : ""}</svg>`;
   }
   /* Bauteil ohne Modell: ein schlichter Körper, Quader oder Zylinder, in der Grundfläche des Platzhalters */
   function koerperId(b, w, h) {
@@ -1911,7 +2105,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function eigeneZeile(a, x) {
     let text;
     if (x.art === "stopp") text = rolleVon(a, x.von) !== state.ich ? `${artName(x)} von Station ${x.von}` : x.offen ? `${artName(x)} offen` : `Antwort zu ${artName(x)}`;
-    else if (x.art === "entscheidung") text = x.offen ? `Entscheidung ausstehend, Station ${x.von} → ${x.bezug}` : `Entschieden: ${entscheidungText(x)}`;
+    else if (x.art === "entscheidung") text = x.offen ? `Entscheidung offen, Station ${x.von} → ${x.bezug}` : `Entschieden: ${entscheidungText(x)}`;
     else text = `Hinweis von Station ${x.von}`;
     return meldungZeile(a, x, text, meldungInhalt(a, x));
   }
@@ -2026,8 +2220,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         /* Der Träger wird in der App gekoppelt, per Scan; der Durchlauf startet, wenn alle zugesagt haben */
         if (!a.traeger) t(3, { titel: "Träger koppeln", act: "scan-oeffnen" });
         if (!fehlen.length && !offeneStopps(a).length && a.traeger) t(3, { titel: "Durchlauf starten", act: "durchlauf-starten" });
-        else if (fehlen.length) t(6, { zustand: true, titel: "Start wartet auf Zusagen", kontext: "",
-          zeilen: a.stationen.map(q => [`Station ${q.nr}, ${WERK[q.werkstatt].name}`, wartet(a, q.nr) ? "Rückfrage offen" : q.bestaetigt ? "zugesagt" : "ausstehend"]) });
+        else if (fehlen.length) t(6, { zustand: true, ring: true, titel: "Bald startklar" });
       }
       if (a.zurueck && !a.abgeschlossen) t(4, { fluss: "Von allen Stationen",
         titel: "Auswerten", kontext: `${a.anmerkungen.length} Meldungen, davon ${a.anmerkungen.filter(x => x.art === "serie").length} Serie`, knopf: "Auswerten", act: "unterlagen-auf" });
@@ -2040,12 +2233,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const s = st(a, me), w = werkVon(a, me), Lg = a.logistik;
     a.anmerkungen.forEach(x => {
       if (x.art === "stopp" && rolleVon(a, x.von) === ich) {
-        if (x.offen) t(2, { zustand: true, art: "stopp", titel: artName(x), kontext: "Wartet auf Antwort des Auftraggebers", mk: x, act: "pin", id: x.id });
+        if (x.offen) t(2, { zustand: true, art: "stopp", titel: artName(x), kontext: "Beim Auftraggeber", mk: x, act: "pin", id: x.id });
         else if (antwortUngelesen(a, x)) t(1, { art: "stopp", fluss: "Vom Auftraggeber", titel: "Antwort lesen", kontext: meldungInhalt(a, x),
           inhalt: (x.antworten[x.antworten.length - 1] || {}).abschrift || "", knopf: "Öffnen", act: "pin", id: x.id });
       }
       if (x.art === "entscheidung" && beteiligt(a, x, ich)) {
-        if (x.offen) t(4, { zustand: true, art: "entscheidung", titel: "Entscheidung", kontext: "Wartet auf den Auftraggeber", mk: x, act: "pin", id: x.id });
+        if (x.offen) t(4, { zustand: true, art: "entscheidung", titel: "Entscheidung", kontext: "Beim Auftraggeber", mk: x, act: "pin", id: x.id });
         else if (anmUngelesen(a, x) || antwortUngelesen(a, x)) t(1, { art: "entscheidung", fluss: "Vom Auftraggeber", titel: "Entscheidung lesen", kontext: entscheidungText(x), knopf: "Öffnen", act: "pin", id: x.id });
       }
     });
@@ -2054,11 +2247,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       kontext: `Von Station ${hinweise[0].von}, ${werkVon(a, hinweise[0].von).name}`, inhalt: meldungInhalt(a, hinweise[0]), knopf: "Öffnen", act: "pin", id: hinweise[0].id });
     if (a.vorbereitung) {
       if (!meineStationen(a).every(q => q.bestaetigt)) { if (!wartet(a, me)) t(5, { titel: "Unterlagen prüfen", act: "unterlagen-auf" }); }
-      else t(7, { zustand: true, titel: "Zugesagt", kontext: "Wartet auf Start durch den Auftraggeber" });
+      else t(7, { zustand: true, titel: "Zugesagt", kontext: "" });
     }
     else if (s.status === "lieferung") {
       if (Lg && Lg.nach === me && Lg.status === "zugestellt") t(0, { fluss: vonMit(a, Lg.von), titel: "Träger annehmen", kontext: `Zugestellt um ${fmtUhr(Lg.zugestellt)}`, knopf: "Scannen", act: "scan-oeffnen" });
-      else t(6, { zustand: true, titel: "Träger unterwegs zu Ihnen", kontext: Lg && Lg.nach === me ? logistikStand(Lg) : "Wartet auf Abholung durch die Logistik" });
+      else t(6, { zustand: true, titel: "Träger unterwegs zu Ihnen", kontext: Lg && Lg.nach === me ? logistikStand(Lg) : "Abholung geplant" });
     } else if (s.status === "in-arbeit") t(6, { titel: "Schritt abschließen", kontext: `${w.verfahren}, Station ${me} von ${anzahl(a)}`, knopf: "Abschließen", act: "fertigstellen" });
     else if (s.status === "geplant") t(7, { zustand: true, titel: "Arbeitsschritt geplant", kontext: `Träger zurzeit ${traegerOrt(a)}` });
     else t(8, { zustand: true, titel: "Arbeitsschritt abgeschlossen", kontext: Lg && Lg.von === me ? `${logistikStand(Lg)}, Ziel: ${ort(a, Lg.nach).name}` : "" });
@@ -2069,13 +2262,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const vonMit = (a, nr) => (nr === 0 || nr === ende(a) ? "Vom Auftraggeber" : `Von Station ${nr}, ${werkVon(a, nr).name}`);
   /* Fokus: die eine Übergabe, die jetzt ansteht. Eine Zeile, wer beteiligt ist, darunter die Handlung als Hauptknopf. */
   function fokusHtml(t, mitAuftrag) {
+    if (t.ring) return `<div class="zusage">${zusageRing(t.a)}<span class="z-titel">${esc(t.titel)}</span></div>`;
     if (t.zustand) {
       const zeilen = t.zeilen ? `<span class="z-zeilen">${t.zeilen.map(([n, w]) => `<span class="z-zeile"><span>${esc(n)}</span><span class="${w === "bestätigt" ? "z-ok" : w === "ausstehend" ? "z-offen" : "z-frage"}">${w}</span></span>`).join("")}</span>` : "";
       const innen = `${t.art ? chip(t.art, "s") : ""}<span class="z-rest"><span class="z-titel">${esc(t.titel)}</span>${t.kontext ? `<span class="z-text">${t.mk ? schrittFluss(t.a, t.mk) : ""}${esc(t.kontext)}</span>` : ""}${zeilen}</span>${t.mk ? '<span class="pill m-offen">Offen</span>' : ""}`;
       return t.act ? `<button class="zustand" type="button" ${datenVon(t)}>${innen}</button>` : `<div class="zustand">${innen}</div>`;
     }
     const zeile = [mitAuftrag && t.a ? t.a.id : "", richtung(t)].filter(Boolean).join(", ");
-    return `<section class="fokus">${zeile ? `<p class="f-fluss">${t.art ? chip(t.art, "s") : '<i class="f-punkt"></i>'}<span>${esc(zeile)}</span></p>` : ""}
+    return `<section class="fokus">${zeile ? `<p class="f-fluss">${t.art ? chip(t.art, "s") : ""}<span>${esc(zeile)}</span></p>` : ""}
       <button class="btn pri block f-knopf" type="button" ${datenVon(t)}>${esc(t.titel)}</button>
       ${t.knopf2 ? `<button class="textbtn f-zweit" type="button" data-act="${t.act2}"${t.a ? ` data-auftrag="${t.a.id}"` : ""}>${t.knopf2}</button>` : ""}</section>`;
   }
@@ -2119,7 +2313,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const hinter = (zeilenErst || neu ? `<section class="karte hintergrund" data-gruppe="erst"><h2 class="ktitel">Erstdurchlauf</h2>${zeilenErst}${neu}</section>` : "")
       + (zeilenSerie ? `<section class="karte hintergrund" data-gruppe="serie"><h2 class="ktitel">Serie</h2>${zeilenSerie}</section>` : "");
     const mehrere = liste.length > 1;
-    return `<div class="head"><div class="kopf-l"><h1 class="titel">Aufgaben</h1>${tun.length ? "" : '<p class="neben">Keine offenen Aufgaben</p>'}</div></div>
+    return `<div class="head"><div class="kopf-l"><h1 class="titel">Aufgaben</h1>${tun.length ? "" : '<p class="neben">Alles erledigt</p>'}</div></div>
       ${tun.filter(t => t.rang === tun[0].rang).map(t => fokusHtml(t, mehrere)).join("")}
       ${abschnitt("Weitere Aufgaben", tun.filter(t => t.rang !== tun[0].rang).map(t => aufgabeZeile(t, mehrere)), "weitere")}
       ${offeneMeldungen(meld, mehrere)}
@@ -2129,7 +2323,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Kopf auf „Träger, jetzt“. Änderung 7: Name der Werkstatt steht oben. */
   function kopfTraeger(a) {
     if (state.ich === "AG") {
-      return `<div class="head"><div class="kopf-l"><h1 class="titel">${esc(a.titel)}</h1><p class="neben">${feld("Auftrag", a.id)}</p></div><div class="kopf-r">${pillAuftrag(a)}</div></div>`;
+      return `<div class="head"><div class="kopf-l"><h1 class="titel">${esc(a.titel)}</h1><p class="neben">${feld("Auftrag", a.id)}</p></div><div class="kopf-r">${pillAuftrag(a, true)}</div></div>`;
     }
     const me = meinNr(a), s = st(a, me), w = werkVon(a, me);
     const z = schrittStand(a, me);
@@ -2162,7 +2356,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const pins = pinL.map(e => pinHtml(a, e.m, e)).join("");
     const traegerSel = ui.kreismenue && !ui.kreismenue.bauteil ? " traeger-sel" : "";
     const kennung = a.traeger ? a.traeger + (vz !== v ? ", Stand bei Ankunft" : "") : "";
-    const twin = ebenen + `<div class="twin${traegerSel}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}">${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j, zeigen)}${teilMarken(a, vz)}${beilageNamen(a, vz, zeigen)}${pins}</div>`;
+    const ende = !rueck && zeigtEndmodell(a, vz);
+    const inhalt = ende ? endmodellSvg(a) : `${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j, zeigen)}${teilMarken(a, vz)}${beilageNamen(a, vz, zeigen)}${pins}`;
+    const twin = ebenen + `<div class="twin${traegerSel}${ende ? " zeigt-ende" : ""}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="${ende ? `Endmodell ${esc(a.titel)}` : `Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}`}">${inhalt}</div>`;
     let unten;
     if (ui.kreismenue) {
       unten = "";
@@ -2229,8 +2425,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       <div class="tl-track"><i style="width:${(Math.min(ziel != null ? ziel : j, E) / E) * 100}%"></i></div>
       <span class="tl-view" style="left:${pos(ziel != null ? ziel : v)}"></span>
       ${knoten}
-      ${ziel != null ? `<span class="tl-knob" style="left:${pos(ziel)}">${knotenText(a, ziel)}</span>` : ""}
-      <span class="tl-jetzt" style="left:${pos(j)}">jetzt</span></div>`;
+      ${ziel != null ? `<span class="tl-knob" style="left:${pos(ziel)}">${knotenText(a, ziel)}</span>` : ""}</div>`;
   }
 
   /* 5 · Bauteil */
@@ -2290,7 +2485,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         ? `<div class="bwell-rahmen"><div class="bwell b3d${ziel ? " ziel-sicht" : ""}" id="slot3d" data-twin="bauteil3d" data-bt="${b.id}" data-modell="${gezeigt.modell}" data-bild="${gk}" role="group" aria-label="3D-Modell ${esc(b.name)}${ziel ? ", " + namen[zs - 1] : ""}">${pins3d}</div>${anmKnopf}</div>`
         : `<div class="bwell-rahmen"><div class="bwell"><div class="bpart${b.form === "rund" ? " rund" : ""}" id="bpart" data-twin="bauteil" style="aspect-ratio:${verhaeltnis};${groesse}">${pins}</div></div>${anmKnopf}</div>`}
       <section class="karte"><h2 class="ktitel">Verlauf</h2><div class="verlauf">${zeilen}</div></section>
-      ${mitDoks ? `<section class="karte"><h2 class="ktitel">Unterlagen</h2>${dokZeilen(doks) || '<p class="leer">Keine Unterlagen</p>'}</section>` : ""}
+      ${mitDoks && dokZeilen(doks) ? `<section class="karte"><h2 class="ktitel">Unterlagen</h2>${dokZeilen(doks)}</section>` : ""}
       <div class="platz"></div>`;
   }
 
@@ -2298,7 +2493,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function viewLogistik() {
     const aktiv = state.auftraege.filter(a => a.logistik);
     const a = state.auftraege.find(q => q.id === ui.logAuftrag) || aktiv[0] || cur();
-    if (!a) return `<div class="head"><div class="kopf-l"><h1 class="titel">Abholungen</h1><p class="neben">Keine Abholungen</p></div></div>`;
+    if (!a) return `<div class="head"><div class="kopf-l"><h1 class="titel">Abholungen</h1><p class="neben">Alles abgeholt</p></div></div>`;
     const L = a.logistik;
     let inhalt;
     if (!L) {
@@ -2359,7 +2554,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const w0 = nr >= 1 && nr <= anzahl(a) ? werkVon(a, nr) : null;
     const arbeitsgang = istWerk() && !nurLesen;
     const kopf = `<div class="blatt-kopf"><p class="neben">${feld("Auftrag", a.id)}${w0 ? feld("Station", `${nr}, ${w0.verfahren}`) : ""}${nurLesen && state.ich !== "AG" ? "nur lesen" : ""}</p><h2 class="btitel">Unterlagen</h2></div>`;
-    if (!w0) return { kopf, body: `<section class="karte">${dokZeilen(a.unterlagen.filter(u => u.station == null)) || '<p class="leer">Keine Unterlagen</p>'}</section>` };
+    if (!w0) return { kopf, body: (dokZeilen(a.unterlagen.filter(u => u.station == null)) ? `<section class="karte">${dokZeilen(a.unterlagen.filter(u => u.station == null))}</section>` : "") };
     // Unterlagen, zuerst der Auftragstext dieser Station. Eine Werkstatt sieht nur ihren eigenen.
     const docs = a.unterlagen.filter(u => u.station == null || u.station === nr);
     const textZeile = (st(a, nr).leistung || "").trim() && (state.ich === "AG" || rolleVon(a, nr) === state.ich)
@@ -2367,7 +2562,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
           <span class="rest"><span class="text">Auftragstext</span><span class="neben">Leistung für ${kurzName(a, nr)}</span></span></button></div>` : "";
     const qn = st(a, nr), notizKarteAG = qn && qn.notiz && (state.ich === "AG" || rolleVon(a, nr) === state.ich)
       ? `<section class="karte"><h2 class="ktitel">${state.ich === "AG" ? "Notiz an die Werkstatt" : "Notiz vom Auftraggeber"}</h2><p class="text notiz-ag">${esc(qn.notiz)}</p></section>` : "";
-    const unterlagen = notizKarteAG + `<section class="karte">${textZeile}${dokZeilen(docs) || (textZeile ? "" : '<p class="leer">Keine Unterlagen</p>')}</section>`;
+    const unterlagen = notizKarteAG + (textZeile || dokZeilen(docs) ? `<section class="karte">${textZeile}${dokZeilen(docs)}</section>` : "");
     // Stops: Der Auftraggeber sieht alle offenen, eine Werkstatt ihre eigenen
     const stopps = (state.ich === "AG" ? offeneStopps(a) : a.anmerkungen.filter(x => x.art === "stopp" && rolleVon(a, x.von) === state.ich))
       .map(x => (state.ich === "AG" ? meldungZeile(a, x, `${artName(x)}, Station ${x.von}`, meldungInhalt(a, x)) : eigeneZeile(a, x)));
@@ -4030,7 +4225,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (x.rueckfrage) meineStationen(a).forEach(q => { q.bestaetigt = null; });
     let meldung;
     if (d.art === "stopp") {
-      post("AG", a, { anm: x.id, titel: x.rueckfrage ? `Rückfrage zu Auftrag ${a.id}` : `Stop bei Station ${me}`, text: `${w.name} wartet auf Ihre Antwort` }, true);
+      post("AG", a, { anm: x.id, titel: x.rueckfrage ? `Rückfrage zu Auftrag ${a.id}` : `Stop bei Station ${me}`, text: `Von ${w.name}` }, true);
       meldung = "Gesendet an Auftraggeber";
     } else if (d.art === "entscheidung") {
       post("AG", a, { anm: x.id, titel: `Entscheidung zu Auftrag ${a.id}`, text: `Station ${me} meldet eine Anpassung, die Station ${d.bezug} betrifft` }, true);
@@ -4113,8 +4308,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (nach < E) post("AG", a, { titel: `Station ${me} abgeschlossen`, text: `Auftrag ${a.id}, Träger abholbereit` }, false);
     ui.blatt = "zu"; ui.blattHoehe = "peek"; ui.ansicht = null;
     render();
-    grosseMeldung("Logistik benachrichtigt", `${LOGISTIK.name} holt den Träger bei Ihnen ab und bringt ihn ${zu.titel === "Auftraggeber" ? "zum Auftraggeber" : "zu " + zu.titel}, ${zu.name}.`,
-      `Station ${me} abgeschlossen um ${fmtUhr(s.fertig)}`);
+    grosseMeldung("Abholung kommt", zu.titel === "Auftraggeber" ? "Zurück zum Auftraggeber" : `Weiter zu ${zu.name}`);
   }
 
   /* Scan: Änderung 2. Ein Code für alle, die Sicht richtet sich nach der Rolle. */
@@ -4444,7 +4638,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     post(st(a, 1).werkstatt, a, { titel: "Der Träger kommt zu Ihnen", text: `Auftrag ${a.id}: ${a.titel}` }, true);
     schliesseAlles(); ui.ansicht = null;
     render();
-    grosseMeldung("Logistik benachrichtigt", `${LOGISTIK.name} holt den Träger bei Ihnen ab und bringt ihn zu Station 1, ${werkVon(a, 1).name}.`, `Der Durchlauf von ${a.id} beginnt`);
+    grosseMeldung("Durchlauf gestartet", `Weiter zu ${werkVon(a, 1).name}`);
   }
 
   /* =====================================================================
@@ -5432,7 +5626,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212102421";
+  const BUILD = "20261212110200";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -5762,7 +5956,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <span class="pf-pill">${esc(projektStand(P))}</span></button>`;
     }).join("");
     return `<div class="pf-titelzeile"><h1>Projekte</h1><button class="pf-btn pri" type="button" data-act="pf-neu">Neues Projekt</button></div>
-      ${L ? `<div class="pf-liste">${L}</div>` : '<p class="pf-leer">Noch keine Projekte</p>'}`;
+      ${L ? `<div class="pf-liste">${L}</div>` : ""}`;
   }
 
   const SCHRITTE = [["entwurf", "Endmodell"], ["bestandteile", "Werkstoffe"], ["ketten", "Kette"], ["gewaehlt", "Senden"]];
@@ -5849,7 +6043,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <span class="pf-neben">${esc(q.verfahren || WERK[q.werkstatt].verfahren)}</span>${q.ersatz ? `<span class="pf-neben abgesagt">${esc(WERK[q.ersatz.von].name)} hat abgesagt</span>` : ""}</span>
         <span class="pf-pill ${k}">${t}</span></li>`;
     }).join("");
-    const traeger = a.traeger ? `Träger ${a.traeger}` : "Träger noch nicht gekoppelt";
+    const traeger = a.traeger ? `Träger ${a.traeger}` : "Koppeln in der App";
     return `<div class="pf-titelzeile"><button class="pf-zurueck" type="button" data-act="pf-seite" data-s="projekte">‹ Projekte</button></div>
       <div class="pf-titelzeile"><h1>${esc(P.titel)}</h1><span class="pf-pill gross">${esc(projektStand(P))}</span></div>
       <div class="pf-spalten"><section class="pf-karte"><h2>Kette</h2><ol class="pf-ketten-live">
@@ -5857,7 +6051,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
           ${stat}
           <li class="pf-station ${a.zurueck ? "ok" : ""}">${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">Rückkehr</span><span class="pf-neben">${esc(AUFTRAGGEBER.name)}</span></span></li></ol></section>
         <section class="pf-karte pf-buehne">${bildTag(P.ende, 420, 300, "gross")}
-          <div class="pf-zahlen"><span><b>${a.id}</b> Auftrag</span><span><b>${a.auftrag.stueckzahl}</b> Stück</span><span><b>${offen}</b> offene Meldung${offen === 1 ? "" : "en"}</span></div></section></div>`;
+          <div class="pf-zahlen"><span><b>${a.id}</b> Auftrag</span><span><b>${a.auftrag.stueckzahl}</b> Stück</span>${offen ? `<span><b>${offen}</b> offene Meldung${offen === 1 ? "" : "en"}</span>` : ""}</div></section></div>`;
   }
 
   function seiteAnfragen(w) {
@@ -5866,7 +6060,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const weg = q.werkstatt !== w, [t, k] = weg ? ["Abgesagt", "wartet"] : stationStand(a, q);
       return `<${weg ? "div" : `button type="button" data-act="pf-anfrage" data-id="${a.id}" data-nr="${q.nr}"`} class="pf-zeile">${kreisNr(q.nr)}<span class="pf-rest"><span class="pf-zt">${esc(a.titel)}</span><span class="pf-neben">${a.id}, ${esc(q.verfahren || WERK[w].verfahren)}</span></span><span class="pf-pill ${k}">${t}</span></${weg ? "div" : "button"}>`;
     }).join("")).join("");
-    return `<div class="pf-titelzeile"><h1>Anfragen</h1><span class="pf-zahl">${esc(WERK[w].name)}</span></div>${zeilen ? `<div class="pf-liste">${zeilen}</div>` : '<p class="pf-leer">Keine Anfragen</p>'}`;
+    return `<div class="pf-titelzeile"><h1>Anfragen</h1><span class="pf-zahl">${esc(WERK[w].name)}</span></div>${zeilen ? `<div class="pf-liste">${zeilen}</div>` : ""}`;
   }
   /* ---------- Anfrage beim Betrieb: sein Arbeitsschritt mit Unterlagen, 3D-Modell, Meldungen und Zusage ---------- */
   const pfAnfrage = () => { const r = pf.anfrage, a = r && state.auftraege.find(x => x.id === r.a); return a ? { a, q: st(a, r.nr) } : {}; };
@@ -5934,8 +6128,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
             ${(q.leistung || "").trim() ? `<p class="pf-text">${esc(q.leistung)}</p>` : ""}
             ${q.notiz ? `<p class="pf-text"><b>Notiz vom Auftraggeber:</b> ${esc(q.notiz)}</p>` : ""}
             <dl class="pf-aufgaben">${teile.map(x => `<dt>${esc(x.name)}</dt><dd>${esc(teilAufgabe(a, x, q) || "Liegt im Träger")}</dd>`).join("")}</dl></section>
-          <section class="pf-karte"><h2>Unterlagen</h2>${docs.length ? `<div class="pf-liste">${docs.map(u => `<button class="pf-zeile pf-dok" type="button" data-act="pf-dok" data-id="${u.id}"><span class="pf-rest"><span class="pf-zt">${esc(u.name)}</span><span class="pf-neben">${esc(u.art)}, Index ${esc(u.index)}</span></span><span class="pf-pill">${u.modell ? "3D" : "Öffnen"}</span></button>`).join("")}</div>` : '<p class="pf-leer">Keine Unterlagen</p>'}</section>
-          <section class="pf-karte"><h2>Meldungen</h2>${meldungen.length ? `<div class="pf-liste">${meldungen.map(meldungZ).join("")}</div>` : '<p class="pf-leer">Keine Meldungen</p>'}</section>
+          ${docs.length ? `<section class="pf-karte"><h2>Unterlagen</h2><div class="pf-liste">${docs.map(u => `<button class="pf-zeile pf-dok" type="button" data-act="pf-dok" data-id="${u.id}"><span class="pf-rest"><span class="pf-zt">${esc(u.name)}</span><span class="pf-neben">${esc(u.art)}, Index ${esc(u.index)}</span></span><span class="pf-pill">${u.modell ? "3D" : "Öffnen"}</span></button>`).join("")}</div></section>` : ""}
+          ${meldungen.length ? `<section class="pf-karte"><h2>Meldungen</h2><div class="pf-liste">${meldungen.map(meldungZ).join("")}</div></section>` : ""}
           ${zusage ? `<div class="pf-fuss">${zusage}</div>` : ""}
         </div></div>`;
   }
@@ -5948,7 +6142,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       stelle: e.stelle, punkt: e.punkt, normal: e.normal, modell: e.modell, abschrift: e.text.trim(), zeit: jetztIso(), gelesenVon: [q.werkstatt], offen: zuAG });
     a.anmerkungen.push(x);
     if (x.rueckfrage) a.stationen.filter(s => s.werkstatt === q.werkstatt).forEach(s => { s.bestaetigt = null; });
-    if (zuAG) post("AG", a, { anm: x.id, titel: x.rueckfrage ? `Rückfrage zu Auftrag ${a.id}` : `Stop bei Station ${q.nr}`, text: `${WERK[q.werkstatt].name} wartet auf Ihre Antwort` }, true);
+    if (zuAG) post("AG", a, { anm: x.id, titel: x.rueckfrage ? `Rückfrage zu Auftrag ${a.id}` : `Stop bei Station ${q.nr}`, text: `Von ${WERK[q.werkstatt].name}` }, true);
     else post(st(a, bezug).werkstatt, a, { anm: x.id, titel: `Hinweis von Station ${q.nr}`, text: `Auftrag ${a.id}, ${WERK[q.werkstatt].name}` }, false);
     pf.entwurf = null; pf.meldung = x.id;
     render();
@@ -6816,7 +7010,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      zwei Glieder (Kosinussatz). Die Box bleibt in der Mitte, die Kamera fährt mit.
      FILM.bild(P) zeichnet den Zustand bei P (0 bis 10, ein Kapitel je Einheit). */
   const FILM = (() => {
-    const BODEN = 530, GRUND = "#E0E1DF", TINTE = "#344B56", GRAU = "#5E6F78", DUNKEL = "#5E6F78", LW = 1.7;
+    const BODEN = 530, GRUND = "#FFFFFF", TINTE = "#123B40", GRAU = "#547275", DUNKEL = "#547275", LW = 1.7;
     const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
     const mix = (a, b, t) => a + (b - a) * t;
     const glatt = t => t * t * (3 - 2 * t);
