@@ -1152,6 +1152,33 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .sheet-body > .fusszeile:last-child { margin: 8px -20px 0; padding: 0; background: none; }
 .sheet-body > .fusszeile:last-child .btn, .sheet-body > .fusszeile:last-child .tasten .btn { height: 60px; min-height: 60px; }
 .sheet-body > .fusszeile:last-child > .btn.block { width: 100%; }
+
+/* =========================================================================
+   Fassung 9: Unterlagen aufgeräumt; kein weißer Streifen am Ende
+   ========================================================================= */
+.flaeche { background: var(--main); }
+.flaeche > .platz { background: transparent; }
+.b-unterlagen { padding-top: 22px; padding-bottom: 0; }
+.b-unterlagen .blatt-kopf { padding-bottom: 6px; }
+.b-unterlagen .btitel { font: 300 20px/1.2 var(--font); }
+.b-unterlagen .karte { border-top: 0; padding: 2px 0 14px; }
+.b-unterlagen .karte > .ktitel { font: 400 13px/1.3 var(--font); color: var(--grey); margin: 8px 0 2px; }
+.b-unterlagen .zeile + .zeile { border-top: 1px solid rgba(0, 0, 0, .07); }
+.b-unterlagen .dokzeile-a { padding: 0; }
+.b-unterlagen .dokzeile-a .dokic { display: none; }
+.b-unterlagen .dok-auf { min-height: 50px; gap: 0; }
+.b-unterlagen .dok-laden { color: var(--grey); }
+.k-notiz .feld { margin: 0; }
+.k-notiz textarea { min-height: 52px; background: var(--paper); }
+#notizSpeichern { margin-top: 8px; }
+#notizSpeichern:disabled { display: none; }
+.fusszeile.entscheiden { display: grid; grid-template-columns: 1fr 1fr 1.3fr; margin: 0 -20px; padding: 0; position: static; background: none; }
+.fusszeile.entscheiden .btn { height: 60px; min-height: 60px; padding: 0 8px; }
+.fusszeile.entscheiden .btn:not(.pri) { background: var(--mid); }
+.fusszeile.entscheiden .btn + .btn:not(.pri) { box-shadow: inset 1px 0 0 rgba(0, 0, 0, .08); }
+.b-unterlagen .karte > h2.ktitel:first-child { font: 400 13px/1.3 var(--font); color: var(--grey); margin: 8px 0 2px; }
+.flaeche > .b-tasten { padding: 0; background: var(--main); }
+.b-tasten .btn { height: 56px; min-height: 56px; background: var(--mid); }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -1530,6 +1557,35 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .pf-inhalt .spalte .pf-karte h2 { font: 400 15px/1.3 var(--font); color: var(--grey); margin: 0 0 10px; letter-spacing: 0; }
 .pf-inhalt .spalte .pf-titelzeile h1 { font: 300 30px/1.1 var(--font); letter-spacing: -.012em; margin: 0; }
 .pf-inhalt .spalte .pf-titelzeile { flex-wrap: wrap; row-gap: 8px; }
+
+/* =========================================================================
+   Karte der Kette: kleine Karte unter jeder Kette, groß beim Klick; Graustufen
+   ========================================================================= */
+.plattform { position: relative; }
+.pf-map-klein { position: relative; height: 150px; background: var(--main); cursor: zoom-in; }
+.pf-map-klein:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pf-map { position: absolute; inset: 0; background: var(--main); }
+.pf-map.leaflet-container { background: var(--main); font-family: var(--font); }
+.pf-map .leaflet-tile-pane { filter: grayscale(1); }
+.pf-map .leaflet-control-attribution { font: 300 9px/1.5 var(--font); background: rgba(255, 255, 255, .75); color: var(--grey); padding: 0 5px; }
+.pf-map .leaflet-control-attribution a { color: inherit; }
+.km-marke span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50% !important; background: var(--dunkel); color: #fff; font: 400 11px/1 var(--font); box-shadow: 0 0 0 2px #fff; }
+.km-marke.km-a span { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 2px #fff; }
+.km-marke.km-gross span { font-size: 14px; }
+.km-marke b { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; font: 400 13px/1.2 var(--font); color: var(--ink); background: rgba(255, 255, 255, .85); padding: 3px 7px; }
+.w-karte { position: absolute; top: 0; right: 0; bottom: 0; left: 200px; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) 320px; background: var(--main); }
+.w-karte > .pf-map { position: relative; inset: auto; height: 100%; }
+.w-karte-liste { background: var(--mid); padding: 28px; overflow-y: auto; }
+.w-karte-liste .pf-titelzeile { flex-wrap: nowrap; align-items: flex-start; }
+.w-karte-liste .s-teile li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.w-karte-liste .pf-neben { color: #4D4D4D; }
+.w-zu { margin-left: auto; flex: 0 0 auto; width: 40px; height: 40px; border: 0; background: rgba(0, 0, 0, .08); font: 300 24px/1 var(--font); color: var(--ink); cursor: pointer; }
+.w-zu:hover { background: rgba(0, 0, 0, .14); }
+.pf-variante .pf-map-klein { margin-top: 2px; }
+.pf-karte > .pf-map-klein { height: 200px; margin: 18px 0 0; }
+@media (max-width: 960px) { .w-karte { left: 0; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } }
+.pf-map-klein, .pf-map { isolation: isolate; }
+.w-karte { z-index: 1000; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -2986,11 +3042,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         || (x.art === "entscheidung" && beteiligt(a, x, state.ich))).map(x => eigeneZeile(a, x));
       const notizen = (a.notizen || []).filter(n => n.werkstatt === state.ich).map(n => `<div class="zeile notiz"><span class="rest"><span class="text">${esc(n.text)}</span><span class="neben">${fmt(n.zeit)}</span></span>
           <button class="mini-btn" type="button" data-act="notiz-weg" data-id="${n.id}" aria-label="Notiz löschen">×</button></div>`).join("");
-      const notizKarte = `<section class="karte"><h2 class="ktitel">Notizen zum Arbeitsgang</h2>${notizen}
-        <label class="feld" style="margin:8px 0 8px"><span class="sr">Neue Notiz</span><textarea data-bind="notiz.text" rows="2">${esc(ui.notiz.text)}</textarea></label>
+      const notizKarte = `<section class="karte k-notiz">${notizen}
+        <label class="feld"><span class="sr">Neue Notiz</span><textarea data-bind="notiz.text" rows="2" placeholder="Notiz">${esc(ui.notiz.text)}</textarea></label>
         <button class="btn umriss block" type="button" data-act="notiz-speichern" id="notizSpeichern" ${ui.notiz.text.trim() ? "" : "disabled"}>Notiz speichern</button></section>`;
       const bestaetigung = a.vorbereitung && !meineStationen(a).every(q => q.bestaetigt)
-        ? `<div class="fusszeile"><div class="tasten"><button class="btn umriss" type="button" data-act="rueckfrage">Rückfrage</button><button class="btn umriss" type="button" data-act="absagen">Absagen</button></div><button class="btn pri block" type="button" data-act="bestaetigen" style="margin-top:10px">Zusagen</button></div>` : "";
+        ? `<div class="fusszeile entscheiden"><button class="btn" type="button" data-act="rueckfrage">Rückfrage</button><button class="btn" type="button" data-act="absagen">Absagen</button><button class="btn pri" type="button" data-act="bestaetigen">Zusagen</button></div>` : "";
       return { kopf, body: unterlagen + adressKarte(a, nr) + abschnitt("Hinweise zum Arbeitsgang", hinweise, "ag-hinweise-" + a.id) + notizKarte + abholung + bestaetigung };
     }
     return { kopf, body: unterlagen + adressKarte(a, nr) + stoppKarte + agTeil + abholung + uebernehmen };
@@ -3056,7 +3112,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const DATEIEN = new Map();
   const dokZeilen = docs => docs.map(u => `<div class="zeile dokzeile-a">
       <button class="dok-auf" type="button" data-act="dok" data-id="${u.id}"><span class="dokic${u.modell ? " d3" : ""}">${u.modell ? ICO.modell : ICO.dok}</span>
-        <span class="rest"><span class="text">${esc(u.name)}</span><span class="neben">${esc(u.art)}, Index ${esc(u.index)}${u.groesse ? ", " + groesse(u.groesse) : ""}</span></span></button>
+        <span class="rest"><span class="text">${esc(u.name)}</span><span class="neben">${esc(u.art)}${u.index && u.index !== "A" ? ", Index " + esc(u.index) : ""}</span></span></button>
       ${ladenKnopf(u)}</div>`).join("");
   /* Herunterladen: alle Beteiligten können jede Unterlage als Datei sichern, auch 3D-Modelle.
      Die Datei wird vorab aus dem Speicher geholt, damit der Link beim Antippen sofort bereitsteht. */
@@ -6035,7 +6091,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212125150";
+  const BUILD = "20261212132450";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6073,7 +6129,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      Sie teilt den Zustand mit der App: Was hier passiert, sieht die App sofort, und umgekehrt.
      ===================================================================== */
   const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ4LjkgNTkuMiA4Ni40IDQ1LjkiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFGMUYxRiIgc3Ryb2tlLXdpZHRoPSIxLjE1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSI+PGNpcmNsZSBjeD0iNTEuODQiIGN5PSIxMDIuMTkiIHI9IjEuOTMiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9IjYzLjI2IiBjeT0iODUuMTQiIHI9IjIuMzIiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9Ijc2LjY2IiBjeT0iOTYuMDMiIHI9IjMuMDQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9IjkyLjA3IiBjeT0iNzYuMTMiIHI9IjMuOCIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIi8+PGNpcmNsZSBjeD0iMTI4LjgzIiBjeT0iNjUuNzEiIHI9IjUuNDciIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9IjEwOS40NiIgY3k9Ijg4LjQ1IiByPSI0LjQ1IiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiLz48bGluZSB4MT0iNjAuNjIiIHkxPSI4OS4wOCIgeDI9IjU0LjE5IiB5Mj0iOTguNjkiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxsaW5lIHgxPSI3Mi4zNCIgeTE9IjkyLjUyIiB4Mj0iNjYuODYiIHkyPSI4OC4wNyIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIi8+PGxpbmUgeDE9IjgwLjM1IiB5MT0iOTEuMzQiIHgyPSI4OC4wOCIgeTI9IjgxLjQ5IiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiLz48bGluZSB4MT0iMTAzLjQ1IiB5MT0iODQuMjkiIHgyPSI5Ny40MyIgeTI9IjgwLjEyIiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiLz48bGluZSB4MT0iMTE0LjI2IiB5MT0iODIuODIiIHgyPSIxMjMuMTUiIHkyPSI3Mi4zOCIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIi8+PGNpcmNsZSBjeD0iMTI4LjgzIiBjeT0iNjUuNzEiIHI9IjMuMjkiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjwvZz48L3N2Zz4K";
-  const pf = { konto: "AG", seite: "projekte", projekt: null, netzSuche: "", anfrage: null, teil: null, stufe: null, entwurf: null, meldung: null, betrieb: null, beispiel: 0 };
+  const pf = { konto: "AG", seite: "projekte", projekt: null, netzSuche: "", anfrage: null, teil: null, stufe: null, entwurf: null, meldung: null, betrieb: null, beispiel: 0, karte: null };
   let pfDateiZiel = null, pfUhr = null;
 
   /* Arbeitsgänge und die Verfahren, mit denen sie gemacht werden können. t: Tage, k: Richtpreis in Euro je Stück */
@@ -6339,11 +6395,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     else if (ag) seite = seiteProjekte(pf.seite === "projekt" ? pfProjekt() : null);
     else if (pf.seite === "profil") seite = spalte("s-voll", seiteProfil(pf.konto));
     else seite = seiteAnfragen(pf.konto, pf.seite === "anfrage");
-    const html = menueHtml(seite === null) + (seite === null ? webSeite() : `<main class="pf-inhalt spalten">${seite}</main>`);
+    const html = menueHtml(seite === null) + (seite === null ? webSeite() : `<main class="pf-inhalt spalten">${seite}</main>${ag && pf.seite === "projekt" ? karteGross(pfProjekt()) : ""}`);
     /* Nur neu zeichnen, wenn sich etwas geändert hat; das Video wird umgehängt statt neu geladen */
     if (html !== el._html) {
       const vid = el.querySelector("video.web-video"), gleich = el._seite === pf.seite, vorher = el._spalten || 0;
       const spY = [...el.querySelectorAll(".spalte")].map(x => x.scrollTop);
+      el.querySelectorAll(".pf-map").forEach(x => { if (x._karte) { x._karte.remove(); x._karte = null; } });
       el.innerHTML = html; el._html = html; el._seite = pf.seite;
       const platz = el.querySelector(".web-video-platz");
       if (platz) { platz.replaceWith(vid || webVideo()); const v = el.querySelector("video.web-video"); if (v && v.paused && v.autoplay) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
@@ -6362,6 +6419,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     }
     if (seite === null) storyUpdate();
     if (pf.seite === "anfrage") pf3dBinden();
+    kartenZeichnen();
     const P = pfProjekt();
     clearTimeout(pfUhr);
     if (P && P.status === "suche" && pf.seite === "projekt" && Date.now() - (P.sucheStart || 0) < SUCHE_MS + 200) pfUhr = setTimeout(renderPlattform, 160);
@@ -6449,6 +6507,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
           <h2>${esc(K.name)}</h2>
           <div class="pf-zahlen"><span><b>${K.tage}</b> Arbeitstage</span><span><b>${K.kosten.toLocaleString("de-DE")} €</b> je Stück</span><span><b>${K.transporte}</b> Transporte, ${K.km} km</span></div>
           <ol class="pf-schritte">${K.stationen.map((s, k) => `<li>${kreisNr(k + 1)}<span class="pf-rest"><span class="pf-zt">${esc(s.verfahren)}</span><span class="pf-neben">${esc(WERK[s.w].name)}</span></span></li>`).join("")}</ol>
+          ${karteKlein(i, K)}
           <button class="pf-btn pri block" type="button" data-act="pf-waehlen" data-i="${i}">Diese Kette wählen</button></article>`).join("")}</div>`;
     }
     const K = P.varianten[P.wahl];
@@ -6457,7 +6516,62 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <ol class="pf-schritte gross">${K.stationen.map((s, k) => `<li>${kreisNr(k + 1)}<span class="pf-rest"><span class="pf-zt">${esc(WERK[s.w].name)}</span><span class="pf-neben">${esc(s.verfahren)}</span>
           <span class="pf-bilder">${s.ops.filter(o => o.m).map(o => bildTag(o.m, 84, 60, "klein")).join("")}</span></span>
           <label class="pf-feld notiz"><span class="sr">Notiz an ${esc(WERK[s.w].name)}</span><input data-pfn="${k}" value="${esc(s.notiz || "")}" placeholder="Notiz" autocomplete="off"></label></li>`).join("")}</ol></section>
+      ${karteKlein(P.wahl, K)}
       <div class="pf-fuss"><button class="pf-btn pri" type="button" data-act="pf-senden">An Betriebe senden</button></div>`;
+  }
+  /* ---------- Karte der Kette: wo die Betriebe liegen, in Graustufen ---------- */
+  /* Die Betriebe des Prototyps haben keine echten Koordinaten: Sie liegen in ihrer Entfernung und
+     in der Himmelsrichtung ihres Namens rund um den Auftraggeber (Hamburg als Beispielort). */
+  const KARTE_MITTE = [53.5511, 9.9937];
+  const RICHTUNG = { Nordost: 45, Nordwest: 315, Südost: 135, Südwest: 225, Nord: 0, Süd: 180, Ost: 90, West: 270 };
+  function karteOrt(w) {
+    const W = WERK[w];
+    if (!W) return KARTE_MITTE;
+    const wort = (W.name || "").split(" ").pop(), r = RICHTUNG[wort];
+    let h = 7;
+    for (const c of String(w)) h = (h * 31 + c.charCodeAt(0)) % 9973;
+    const winkel = ((r != null ? r : h % 360) + (h % 41) - 20) * Math.PI / 180, km = (W.km || 10) * (r != null ? 1 : .45);
+    return [KARTE_MITTE[0] + km * Math.cos(winkel) / 111, KARTE_MITTE[1] + km * Math.sin(winkel) / (111 * Math.cos(KARTE_MITTE[0] * Math.PI / 180))];
+  }
+  const karteKlein = (i, K) => (K ? `<div class="pf-map-klein" data-act="pf-karte" data-i="${i}" role="button" tabindex="0" aria-label="Karte ${esc(K.name)} vergrößern"><div class="pf-map" data-kette="${i}"></div></div>` : "");
+  function karteGross(P) {
+    const K = P && pf.karte != null ? P.varianten[pf.karte] : null;
+    if (!K || !["ketten", "gewaehlt"].includes(P.status)) return "";
+    return `<section class="w-karte" role="dialog" aria-label="Karte ${esc(K.name)}"><div class="pf-map" data-kette="${pf.karte}" data-gross="1"></div>
+      <aside class="w-karte-liste"><div class="pf-titelzeile"><h1>${esc(K.name)}</h1><button class="w-zu" type="button" data-act="pf-karte-zu" aria-label="Karte schließen">×</button></div>
+        <p class="pf-neben">${K.transporte} Transporte, ${K.km} km</p>
+        <ol class="s-teile"><li>${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">${esc(AUFTRAGGEBER.name)}</span><span class="pf-neben">Start und Rückkehr</span></span></li>
+          ${K.stationen.map((st, k) => `<li>${kreisNr(k + 1)}<span class="pf-rest"><span class="pf-zt">${esc(WERK[st.w].name)}</span><span class="pf-neben">${esc(st.verfahren)}, ${WERK[st.w].km} km</span></span></li>`).join("")}</ol></aside></section>`;
+  }
+  let leafletP = null;
+  function leafletLaden() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (!leafletP) leafletP = new Promise((ok, nein) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "medien/leaflet/leaflet.css"; document.head.appendChild(css);
+      const js = document.createElement("script"); js.src = "medien/leaflet/leaflet.js"; js.onload = () => ok(window.L); js.onerror = () => { leafletP = null; nein(); };
+      document.head.appendChild(js);
+    });
+    return leafletP;
+  }
+  function kartenZeichnen() {
+    const els = [...document.querySelectorAll("#plattform .pf-map")].filter(el => !el._karte);
+    if (els.length) leafletLaden().then(L => els.forEach(el => { if (!el._karte && el.isConnected) karteBauen(L, el); })).catch(() => {});
+  }
+  function karteBauen(L, el) {
+    const P = pfProjekt(), K = P && P.varianten[+el.dataset.kette];
+    if (!K) return;
+    const gross = el.dataset.gross === "1";
+    const m = L.map(el, { zoomControl: gross, dragging: gross, scrollWheelZoom: gross, doubleClickZoom: gross, boxZoom: gross, keyboard: gross, touchZoom: gross, zoomSnap: .25 });
+    el._karte = m;
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    const punkte = [["A", KARTE_MITTE, AUFTRAGGEBER.name]].concat(K.stationen.map((st, k) => [String(k + 1), karteOrt(st.w), WERK[st.w].name]));
+    const weg = punkte.map(x => x[1]).concat([KARTE_MITTE]), d = gross ? 30 : 20;
+    L.polyline(weg, { color: "#646564", weight: gross ? 2 : 1.5, opacity: .9, interactive: false }).addTo(m);
+    punkte.forEach(([n, ll, name]) => L.marker(ll, { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "km-marke" + (n === "A" ? " km-a" : "") + (gross ? " km-gross" : ""), html: `<span>${n}</span>${gross ? `<b>${esc(name)}</b>` : ""}`, iconSize: [d, d], iconAnchor: [d / 2, d / 2] }) }).addTo(m));
+    m.fitBounds(L.latLngBounds(weg), gross ? { paddingTopLeft: [70, 70], paddingBottomRight: [240, 70] } : { padding: [18, 18] });
   }
   const teilName = (P, id) => ((P.teile.find(t => t.id === id) || P.gruppen.find(g => g.id === id) || {}).name || "");
 
@@ -6698,7 +6812,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const act = el.dataset.act, P = pfProjekt();
     if (act.indexOf("web-") === 0 && webKlick(act, el)) return;
     switch (act) {
-      case "pf-seite": pf.seite = el.dataset.s; pf.entwurf = null; render(); break;
+      case "pf-seite": pf.seite = el.dataset.s; pf.entwurf = null; pf.karte = null; render(); break;
       case "pf-anfrage": pf.seite = "anfrage"; pf.anfrage = { a: el.dataset.id, nr: +el.dataset.nr }; pf.teil = null; pf.stufe = null; pf.entwurf = null; pf.meldung = null; render(); break;
       case "pf-teil": pf.teil = el.dataset.id; pf.stufe = null; pf.entwurf = null; render(); break;
       case "pf-stufe": pf.stufe = +el.dataset.i; pf.entwurf = null; render(); break;
@@ -6719,10 +6833,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       case "pf-weiter": if (P) { P.status = "bestandteile"; render(); } break;
       case "pf-schritt": if (P && el.dataset.z) { P.status = el.dataset.z; render(); } break;
       case "pf-betrieb": pf.betrieb = el.dataset.id; render(); break;
+      case "pf-karte": pf.karte = +el.dataset.i; render(); break;
+      case "pf-karte-zu": pf.karte = null; render(); break;
       case "pf-zurueck-schritt": if (P) { P.status = P.status === "gewaehlt" ? "ketten" : "entwurf"; render(); } break;
       case "pf-suche": if (P) { P.varianten = kettenVarianten(P); P.status = "suche"; P.sucheStart = Date.now(); render(); } break;
       case "pf-ketten-zeigen": if (P) { P.status = "ketten"; render(); } break;
-      case "pf-waehlen": if (P) { P.wahl = +el.dataset.i; P.status = "gewaehlt"; render(); } break;
+      case "pf-waehlen": if (P) { P.wahl = +el.dataset.i; P.status = "gewaehlt"; pf.karte = null; render(); } break;
       case "pf-senden": if (P && P.status === "gewaehlt") { const a = auftragAusKette(P, P.varianten[P.wahl]); P.status = "gesendet"; P.auftrag = a.id; render(); toast(`${a.stationen.length} Betriebe angefragt`); } break;
       case "pf-vorfuehrung": vorfuehrungStarten(); break;
       case "pf-t-neu": if (P) { P.teile.push({ id: neueId("T"), name: "", werkstoff: "Stahl", art: "trennen", m: null, zust: [] }); render(); } break;
@@ -7292,6 +7408,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       <button type="button" data-act="pf-folie-weiter" ${vf.nr < FOLIEN.length - 1 ? "" : "disabled"} aria-label="Nächste Folie">›</button>
       <button type="button" data-act="pf-folie-ende" aria-label="Vorführung beenden">×</button>`;
   }
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && pf.karte != null) { pf.karte = null; render(); return; }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".pf-map-klein")) { e.preventDefault(); pf.karte = +e.target.dataset.i; render(); }
+  });
   document.addEventListener("keydown", e => {
     /* Pfeiltasten nicht in Textfeldern; Bild-Tasten (Präsentations-Klicker) immer */
     if (!vf.aktiv) return;
