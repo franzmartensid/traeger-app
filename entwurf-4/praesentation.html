@@ -10,8 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
 :root {
-  --papier: #E0E1DF; --flaeche: #F4F5F3; --tinte: #1B1B1B; --grau: #5A5C58; --linie: #C6C8C4;
-  --violett: #81779E; --violett-hell: #D7D4E2; --oliv: #C4C96B;
+  /* Palette: #E0E1DF Grundflächen, #A6B4BF sekundäre Flächen und Unterteilungen, #344B56 Schrift und Funktion, #C4CF58 Akzent */
+  --papier: #E0E1DF; --flaeche: #E0E1DF; --sekundaer: #A6B4BF; --tinte: #344B56; --grau: #5E6F78; --linie: #A6B4BF;
+  --akzent: #C4CF58; --akzent-hell: #D6DBB0;
   --schrift: "Barlow", system-ui, sans-serif; --titel: "Barlow Semi Condensed", "Barlow", sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
@@ -19,7 +20,7 @@
 html, body { margin: 0; height: 100%; background: var(--papier); color: var(--tinte); font: 400 16px/1.45 var(--schrift); overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--violett); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
 
 /* Bühne 1600 × 900, auf das Fenster eingepasst */
 .buehne { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
@@ -27,40 +28,35 @@ button { cursor: pointer; }
 .kopf .nr { font: 600 20px/1 var(--schrift); color: var(--grau); font-variant-numeric: tabular-nums; }
 .kopf h1 { margin: 0; font: 700 44px/1 var(--titel); letter-spacing: -.01em; }
 
-/* Geräte: Laptop und Handy als Strichzeichnung, darin die laufende Anwendung */
+/* Geräte: Vorlagen als Bild über der laufenden Anwendung; der Bildschirm im Bild ist durchsichtig */
 .geraet { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 700ms var(--ease), opacity 400ms var(--ease); }
-.laptop { width: 924px; }
-.laptop .schirm { position: relative; width: 924px; height: 592px; border: 2px solid var(--tinte); border-radius: 18px; padding: 15px; background: var(--flaeche); }
-.laptop .fenster { width: 890px; height: 556px; overflow: hidden; border-radius: 6px; position: relative; background: var(--flaeche); }
-.laptop iframe { width: 1440px; height: 900px; border: 0; transform: scale(.61806); transform-origin: 0 0; display: block; }
-.laptop .sockel { width: 968px; margin-left: -22px; height: 18px; border: 2px solid var(--tinte); border-top: 0; border-radius: 0 0 14px 14px; position: relative; }
-.laptop .sockel::before { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 7px; margin-left: -60px; border: 2px solid var(--tinte); border-top: 0; border-radius: 0 0 8px 8px; }
-.handy { width: 340px; }
-.handy .schirm { width: 340px; height: 704px; border: 2px solid var(--tinte); border-radius: 46px; padding: 12px; background: var(--flaeche); position: relative; }
-.handy .schirm::before { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; margin-left: -24px; border-radius: 2px; background: var(--tinte); }
-.handy .fenster { width: 312px; height: 676px; overflow: hidden; border-radius: 34px; background: var(--flaeche); }
-.handy iframe { width: 390px; height: 845px; border: 0; transform: scale(.8); transform-origin: 0 0; display: block; }
+.geraet .rahmen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; display: block; }
+.geraet .schirm { position: absolute; overflow: hidden; background: var(--papier); z-index: 1; }
+.laptop { width: 1000px; height: 576.25px; }
+.laptop .schirm { left: 119.4px; top: 38.45px; width: 761.19px; height: 474.09px; }
+.laptop iframe { width: 1440px; height: 900px; border: 0; transform: scale(.52861); transform-origin: 0 0; display: block; }
+.handy { width: 367.38px; height: 740px; }
+.handy .schirm { left: 21.48px; top: 18.48px; width: 324.41px; height: 703.47px; border-radius: 34.37px; }
+.handy iframe { width: 390px; height: 798px; border: 0; margin-top: 40px; transform: scale(.83182); transform-origin: 0 0; display: block; }
 .geraet.weg { opacity: 0; pointer-events: none; }
 
 /* Grafik rechts */
-.grafik { position: absolute; left: 1060px; top: 140px; width: 500px; transition: opacity 400ms var(--ease); }
-.grafik svg { width: 500px; height: 600px; display: block; overflow: visible; }
-.zeile { margin: 18px 0 0; font: 500 22px/1.3 var(--schrift); min-height: 58px; }
-.zeile small { display: block; font: 400 17px/1.35 var(--schrift); color: var(--grau); }
+.grafik { position: absolute; left: 1170px; top: 200px; width: 390px; transition: opacity 400ms var(--ease); }
+.grafik svg { width: 390px; height: 468px; display: block; overflow: visible; }
 svg text { font-family: var(--schrift); fill: var(--tinte); font-size: 15px; }
 .start svg text { font-size: 17px; }
 .start svg .gross { font-size: 20px; }
 svg .klein { font-size: 13px; fill: var(--grau); }
 svg .gross { font-size: 18px; font-weight: 600; }
 svg .s { fill: none; stroke: var(--tinte); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-svg .leise { stroke: var(--linie); }
+svg .leise { stroke: var(--sekundaer); }
 svg .grau { stroke: var(--grau); }
-svg .akzent { stroke: var(--violett); }
+svg .akzent { stroke: var(--tinte); stroke-width: 2.8; }
 svg .voll { fill: var(--tinte); stroke: none; }
 svg .flaeche { fill: var(--flaeche); }
-svg .ok { fill: var(--oliv); }
-svg .violett { fill: var(--violett); stroke: none; }
-svg .vhell { fill: var(--violett-hell); }
+svg .ok { fill: var(--akzent); }
+svg .violett { fill: var(--akzent); stroke: none; }
+svg .vhell { fill: var(--akzent-hell); }
 svg text.hell { fill: var(--flaeche); }
 svg.ruhig .zeichnen { animation: none; stroke-dashoffset: 0; }
 svg.ruhig .auf, svg.ruhig .an { animation: none; opacity: 1; }
@@ -71,17 +67,11 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 @keyframes auf { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { svg .zeichnen { animation: none; stroke-dashoffset: 0; } svg .auf, svg .an { animation: none; opacity: 1; } .geraet { transition: none; } }
 
-/* Mitteilung über der Bühne */
-.mitteilung { position: absolute; left: 1060px; top: 36px; width: 500px; transform: translateY(-12px); padding: 18px 24px; border-radius: 16px;
-  background: var(--tinte); color: var(--flaeche); opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease), transform 300ms var(--ease); z-index: 20; }
-.mitteilung.zeigen { opacity: 1; transform: none; }
-.mitteilung b { display: block; font: 600 24px/1.25 var(--schrift); }
-.mitteilung span { display: block; font: 400 17px/1.35 var(--schrift); color: #C9CAC7; margin-top: 2px; }
-
 /* Leiste unten rechts */
-.leiste { position: absolute; right: 48px; bottom: 30px; display: flex; align-items: center; gap: 6px; color: var(--grau); font: 500 15px var(--schrift); }
+.leiste { position: absolute; right: 24px; bottom: 16px; display: flex; align-items: center; gap: 6px; color: var(--grau); font: 500 15px var(--schrift); opacity: 0; transition: opacity 200ms var(--ease); z-index: 10; }
+.leiste:hover, .leiste:focus-within { opacity: 1; }
 .leiste button { border: 0; background: none; height: 36px; min-width: 36px; padding: 0 10px; border-radius: 8px; color: var(--tinte); font: 600 15px var(--schrift); }
-.leiste button:hover { background: var(--flaeche); }
+.leiste button:hover { background: var(--sekundaer); }
 .leiste .zahl { font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
 
 /* Start und Vorbereitung */
@@ -93,8 +83,8 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 .start .status { margin: 40px 0 0; color: var(--grau); font-size: 16px; }
 .start .kette { display: block; width: 760px; height: 120px; margin: 48px 0 0; overflow: visible; }
 .start .aktionen { display: grid; align-content: end; gap: 12px; }
-.knopf { height: 56px; padding: 0 24px; border-radius: 12px; border: 0; background: var(--flaeche); color: var(--tinte); font: 600 18px var(--schrift); text-align: left; }
-.knopf.pri { background: var(--tinte); color: var(--flaeche); }
+.knopf { height: 56px; padding: 0 24px; border-radius: 12px; border: 0; background: var(--sekundaer); color: var(--tinte); font: 600 18px var(--schrift); text-align: left; }
+.knopf.pri { background: var(--akzent); color: var(--tinte); }
 .knopf:disabled { opacity: .35; cursor: default; }
 .knopf small { display: block; font: 400 14px/1.2 var(--schrift); opacity: .7; }
 .start .fehlt { color: var(--grau); font-size: 15px; margin: 0; }
@@ -104,7 +94,7 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 .wahl { display: grid; gap: 0; }
 .wahl label { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linie); cursor: pointer; }
 .wahl label:first-child { border-top: 0; }
-.wahl input { margin: 4px 0 0; accent-color: var(--violett); }
+.wahl input { margin: 4px 0 0; accent-color: var(--tinte); }
 .wahl small { display: block; color: var(--grau); font-size: 14px; }
 .notiz { display: grid; grid-template-columns: 1fr 1fr 32px; gap: 8px; padding: 12px 0; border-top: 1px solid var(--linie); }
 .notiz:first-of-type { border-top: 0; }
@@ -117,6 +107,7 @@ svg .an { opacity: 0; animation: auf 300ms var(--ease) forwards; animation-delay
 .einrichten .fertig { padding: 8px 0 24px; }
 
 body.modus-start .kopf, body.modus-start .grafik, body.modus-start .leiste, body.modus-start .geraet { visibility: hidden; }
+body.modus-folien .kopf { display: none; }
 body:not(.modus-start) .start { display: none; }
 body.modus-einrichten .grafik, body.modus-einrichten .leiste { display: none; }
 body.modus-einrichten .einrichten { display: block; }
@@ -125,11 +116,10 @@ body.modus-einrichten .einrichten { display: block; }
 <body class="modus-start">
 <div class="buehne" id="buehne">
   <header class="kopf"><span class="nr" id="fNr"></span><h1 id="fTitel"></h1></header>
-  <div class="geraet laptop" id="laptop"><div class="schirm"><div class="fenster"><iframe id="web" title="Website"></iframe></div></div><div class="sockel"></div></div>
-  <div class="geraet handy weg" id="handy"><div class="schirm"><div class="fenster"><iframe id="app" title="Handy"></iframe></div></div></div>
-  <div class="grafik" id="grafikFeld"><svg id="grafik" viewBox="0 0 500 600" aria-hidden="true"></svg><p class="zeile" id="zeile" aria-live="polite"></p></div>
+  <div class="geraet laptop" id="laptop"><div class="schirm"><iframe id="web" title="Website"></iframe></div><img class="rahmen" src="medien/praes-laptop.png" alt=""></div>
+  <div class="geraet handy weg" id="handy"><div class="schirm"><iframe id="app" title="Handy"></iframe></div><img class="rahmen" src="medien/praes-iphone.png" alt=""></div>
+  <div class="grafik" id="grafikFeld"><svg id="grafik" viewBox="0 0 500 600" aria-hidden="true"></svg></div>
   <div class="einrichten" id="einrichten"></div>
-  <div class="mitteilung" id="mitteilung" role="status"></div>
   <nav class="leiste" aria-label="Folien">
     <button type="button" id="zurStart">Startseite</button>
     <button type="button" id="zurueck" aria-label="Vorige Folie">‹</button>
@@ -263,7 +253,7 @@ body.modus-einrichten .einrichten { display: block; }
         await befehl(WEB, "ende");
         startZeigen();
       }
-    } catch (err) { b.disabled = false; mitteilen(err.message || "Fehler", ""); }
+    } catch (err) { b.disabled = false; console.warn(err); }
   });
 
   /* ---------- Vorbereitung: die Website zeigt „Vorführung vorbereiten“, rechts Kette, Schritt und Hinweise ---------- */
@@ -271,7 +261,7 @@ body.modus-einrichten .einrichten { display: block; }
     if (laeuft()) return;
     document.body.className = "modus-einrichten";
     $("#fNr").textContent = ""; $("#fTitel").textContent = "Vorbereiten";
-    setzeGeraete({ laptop: [48, 150, 1.05], handy: null });
+    setzeGeraete(ANORDNUNG.einrichten);
     await befehl(WEB, "ansicht", { konto: "AG", seite: "vorbereiten", angemeldet: true });
     await vorbereitungHolen();
     einrichtenZeichnen();
@@ -334,10 +324,19 @@ body.modus-einrichten .einrichten { display: block; }
     if (o.handy) { han.classList.remove("weg"); han.style.transform = `translate(${o.handy[0]}px, ${o.handy[1]}px) scale(${o.handy[2]})`; } else han.classList.add("weg");
   }
   const ANORDNUNG = {
-    laptop: { laptop: [48, 160, 1.03], handy: null },
-    laptopGross: { laptop: [40, 170, .86], handy: [836, 300, .62] },
-    handyGross: { laptop: [40, 330, .5], handy: [560, 128, 1.0] }
+    laptop: { laptop: [40, 228, 1.08], handy: null },
+    laptopFokus: { laptop: [190, 303, .95], handy: [28, 613, .32] },
+    handyFokus: { laptop: [28, 677, .30], handy: [560, 110, 1] },
+    einrichten: { laptop: [30, 190, .98], handy: null }
   };
+  function fokus(was) { betont = was; setzeGeraete(was === "handy" ? ANORDNUNG.handyFokus : ANORDNUNG.laptopFokus); }
+  /* Benachrichtigung im Handy (die App zeigt sie selbst); die Website zeigt ihre eigene kurze Meldung */
+  function handyMeldung(titel, text) { fokus("handy"); befehl(APP, "mitteilung", { titel, text }).catch(() => {}); }
+  function webMeldung(titel) { befehl(WEB, "mitteilung", { titel }).catch(() => {}); }
+  /* Statusleiste über der App in der Farbe der App */
+  setInterval(() => {
+    try { const ph = APP.contentDocument.querySelector(".phone"); if (ph) $("#handy .schirm").style.background = getComputedStyle(ph).backgroundColor; } catch (e) { /* leer */ }
+  }, 600);
 
   /* ---------- Folien ---------- */
   const FOLIEN = [
@@ -350,10 +349,8 @@ body.modus-einrichten .einrichten { display: block; }
   async function folieZeigen(n) {
     folie = Math.max(0, Math.min(FOLIEN.length - 1, n)); schritt = 0;
     document.body.className = "modus-folien";
-    $("#fNr").textContent = folie + 1;
-    $("#fTitel").textContent = FOLIEN[folie].titel;
     $("#zahl").textContent = `${folie + 1} / ${FOLIEN.length}`;
-    try { await FOLIEN[folie].ein(); } catch (e) { mitteilen(e.message || "Fehler", ""); }
+    try { await FOLIEN[folie].ein(); } catch (e) { console.warn(e); }
     zeichnen(true);
   }
   async function folie1() {
@@ -362,7 +359,7 @@ body.modus-einrichten .einrichten { display: block; }
     await befehl(WEB, "folie", { nr: 1, handy: { rolle: "AG" } });
   }
   async function folie2() {
-    betont = "laptop"; setzeGeraete(ANORDNUNG.laptopGross);
+    fokus("laptop");
     await befehl(WEB, "ansicht", { konto: "AG", seite: "projekt", projekt: (projekt() || {}).id || "P1", angemeldet: true });
     await befehl(APP, "handy", { rolle: "AG", auftrag: (auftrag() || {}).id, ebene: "alle" });
     await befehl(WEB, "folie", { nr: 2, handy: { rolle: "AG", auftrag: (auftrag() || {}).id } });
@@ -370,7 +367,7 @@ body.modus-einrichten .einrichten { display: block; }
   async function folie3() {
     const a = auftrag(), s = hauptStation();
     betont = a && a.anmerkungen.some(x => x.von === (s && s.nr) && x.rueckfrage && x.offen) ? "handy" : "laptop";
-    setzeGeraete(betont === "handy" ? ANORDNUNG.handyGross : ANORDNUNG.laptopGross);
+    fokus(betont);
     if (a && s) await befehl(WEB, "ansicht", { konto: s.w, seite: "anfrage", anfrage: { a: a.id, nr: s.nr }, angemeldet: true });
     else if (s) await befehl(WEB, "ansicht", { konto: s.w, seite: "anfragen", angemeldet: true });
     await befehl(APP, "handy", { rolle: "AG", auftrag: a && a.id, ebene: "alle" });
@@ -382,7 +379,7 @@ body.modus-einrichten .einrichten { display: block; }
     await befehl(WEB, "ankommen", { nr: s.nr, anmerkungen: konfig.anmerkungen });
     const q = (auftrag() || a).stationen.find(x => x.nr === s.nr);
     betont = q && q.status === "in-arbeit" ? "handy" : "laptop";
-    setzeGeraete(betont === "handy" ? ANORDNUNG.handyGross : ANORDNUNG.laptopGross);
+    fokus(betont);
     await befehl(WEB, "ansicht", { konto: s.w, seite: "anfrage", anfrage: { a: a.id, nr: s.nr }, angemeldet: true });
     await befehl(APP, "handy", { rolle: s.w, auftrag: a.id, ebene: betont === "handy" ? "traeger" : "alle" });
     await befehl(WEB, "folie", { nr: 4, handy: { rolle: s.w, auftrag: a.id } });
@@ -394,7 +391,7 @@ body.modus-einrichten .einrichten { display: block; }
     if (folie === 2 && schritt === 0 && a && a.vorbereitung) {
       schritt = 1;
       await befehl(WEB, "zusagenAndere", { nr: s ? s.nr : 0 });
-      betont = "handy"; setzeGeraete(ANORDNUNG.handyGross);
+      fokus("handy");
       zeichnen(true);
       return;
     }
@@ -416,16 +413,6 @@ body.modus-einrichten .einrichten { display: block; }
   $("#zurueck").addEventListener("click", zurueck);
   $("#zurStart").addEventListener("click", startZeigen);
 
-  /* ---------- Mitteilung ---------- */
-  let mUhr = null;
-  function mitteilen(titel, text) {
-    const m = $("#mitteilung");
-    m.innerHTML = `<b>${esc(titel)}</b>${text ? `<span>${esc(text)}</span>` : ""}`;
-    m.classList.add("zeigen");
-    clearTimeout(mUhr);
-    mUhr = setTimeout(() => m.classList.remove("zeigen"), 5200);
-  }
-
   /* ---------- Stand der Anwendung: Ereignisse erkennen, Grafik und Geräte nachführen ---------- */
   let gesehen = null, vorbGeholt = false;
   function neuerStand(s) {
@@ -444,44 +431,36 @@ body.modus-einrichten .einrichten { display: block; }
   function ereignisse(alt, neu) {
     if (!alt) return;
     const a0 = alt.auftraege[0], a1 = neu.auftraege[0], s = hauptStation();
-    if (!a0 && a1) {
-      mitteilen(`Anfrage an ${new Set(a1.stationen.map(q => q.w)).size} Betriebe`, `Auftrag ${a1.id}, ${a1.titel}`);
-      animiere("verteilen");
-    }
+    // Auftrag verteilt; danach wartet der Auftraggeber am Handy auf das Koppeln
+    if (!a0 && a1) { animiere("verteilen"); if (folie === 1) setTimeout(() => { if (folie === 1) fokus("handy"); }, 2600); }
     if (!a1) return;
-    if (a0 && !a0.traeger && a1.traeger) { mitteilen(`Träger ${a1.traeger} gekoppelt`, `Auftrag ${a1.id}`); animiere("gekoppelt"); }
+    if (a0 && !a0.traeger && a1.traeger) { animiere("gekoppelt"); handyMeldung(`Träger ${a1.traeger} gekoppelt`, `Auftrag ${a1.id}, ${a1.titel}`); }
     const alteIds = new Set((a0 ? a0.anmerkungen : []).map(x => x.id));
     a1.anmerkungen.filter(x => !alteIds.has(x.id)).forEach(x => {
-      const von = a1.stationen.find(q => q.nr === x.von);
       const zuAG = x.art === "stopp" || x.art === "entscheidung";
       if (folie === 3 && s && x.von < s.nr && x.bezug === s.nr) return;   // vorbereitete Hinweise der Vorgänger
-      if (zuAG) mitteilen(x.rueckfrage ? "Rückfrage an den Auftraggeber" : "Meldung an den Auftraggeber", `${von ? von.name : "Station " + x.von}: ${x.text}`);
-      else if (x.art === "hinweis") { const an = a1.stationen.find(q => q.nr === x.bezug); mitteilen(`Hinweis an Station ${x.bezug}`, `${an ? an.name : ""}: ${x.text}`); }
-      else mitteilen("Für die Serie gesammelt", x.text);
       letzteMeldung = { art: zuAG ? "ag" : "werk", zeit: Date.now() };
-      if (folie === 2 && x.rueckfrage && s && x.von === s.nr) { betont = "handy"; setzeGeraete(ANORDNUNG.handyGross); }
+      // Rückfrage an den Auftraggeber: sein Handy wird groß, die App meldet sie selbst
+      if (folie === 2 && zuAG && s && x.von === s.nr) fokus("handy");
       animiere("meldung");
     });
     if (a0) a1.anmerkungen.forEach(x => {
       const y = a0.anmerkungen.find(z => z.id === x.id);
-      if (y && y.offen && !x.offen && (x.art === "stopp" || x.art === "entscheidung")) {
-        mitteilen(x.rueckfrage ? "Rückfrage geklärt" : "Meldung geklärt", "Antwort des Auftraggebers");
-        if (folie === 2) { betont = "laptop"; setzeGeraete(ANORDNUNG.laptopGross); }
-        animiere("antwort");
-      }
+      if (y && y.offen && !x.offen && (x.art === "stopp" || x.art === "entscheidung")) { if (folie === 2) fokus("laptop"); animiere("antwort"); }
     });
+    const alleJetzt = a1.stationen.every(q => q.bestaetigt), alleVorher = a0 && a0.stationen.every(q => q.bestaetigt);
     if (a0) a1.stationen.forEach(q => {
       const p = a0.stationen.find(z => z.nr === q.nr);
-      if (p && !p.bestaetigt && q.bestaetigt && s && q.nr === s.nr) mitteilen(`${q.name} hat zugesagt`, `Station ${q.nr}, ${q.verfahren}`);
+      if (p && !p.bestaetigt && q.bestaetigt && s && q.nr === s.nr && folie === 2 && !alleJetzt) handyMeldung(`${q.name} hat zugesagt`, `Auftrag ${a1.id}`);
       if (p && p.status !== "in-arbeit" && q.status === "in-arbeit" && s && q.nr === s.nr && folie === 3) {
-        mitteilen(`Angenommen von ${q.name}`, `Träger ${a1.traeger}, Station ${q.nr}`);
-        betont = "handy"; setzeGeraete(ANORDNUNG.handyGross);
-        befehl(APP, "handy", { rolle: q.w, auftrag: a1.id, ebene: "traeger" }).catch(() => {});
+        // Angenommen: zuerst auf der Website, dann der Arbeitsschritt im Handy
+        webMeldung(`Träger ${a1.traeger} angenommen`);
         animiere("angenommen");
+        setTimeout(() => { if (folie !== 3) return; fokus("handy"); befehl(APP, "handy", { rolle: q.w, auftrag: a1.id, ebene: "traeger" }).catch(() => {}); }, 2200);
       }
     });
-    if (a0 && !a0.stationen.every(q => q.bestaetigt) && a1.stationen.every(q => q.bestaetigt)) mitteilen("Alle Betriebe haben zugesagt", `Auftrag ${a1.id}`);
-    if (a0 && a0.vorbereitung && !a1.vorbereitung && folie === 2) { mitteilen("Erstdurchlauf gestartet", `Träger ${a1.traeger} geht zu Station 1`); animiere("start"); }
+    if (a0 && !alleVorher && alleJetzt && folie === 2) fokus("handy");
+    if (a0 && a0.vorbereitung && !a1.vorbereitung && folie === 2) animiere("start");
   }
   let letzteMeldung = null;
   /* Einmalige Animationen: werden beim nächsten Zeichnen abgespielt */
@@ -506,7 +485,6 @@ body.modus-einrichten .einrichten { display: block; }
       grp.querySelectorAll("[data-start]").forEach(el => { try { el.beginElementAt(+el.dataset.start); } catch (e) { /* leer */ } });
       setTimeout(() => grp.remove(), 4000);
     }
-    $("#zeile").innerHTML = g.zeile || "";
     anstehend = null;
   }
   /* Bausteine */
@@ -542,13 +520,13 @@ body.modus-einrichten .einrichten { display: block; }
     let s = "", zeile = "";
     if (!a && (st === "entwurf" || st === "bestandteile")) {
       s += laptopG(20, 250, 96, "auf") + T(68, 338, "Auftraggeber", "", "middle");
-      s += L(128, 280, 196, 280, "zeichnen", 200) + dokG(204, 246, "3D", "auf", 300) + T(230, 330, (P1 && P1.titel) || "Endmodell", "", "middle", 300);
+      s += L(128, 280, 196, 280, "zeichnen", 200) + dokG(204, 246, "", "auf", 300) + T(230, 330, (P1 && P1.titel) || "Endmodell", "", "middle", 300);
       if (st === "bestandteile") {
         const teile = (P1 && P1.teile) || [];
         teile.slice(0, 5).forEach((t, i) => {
           const y = 140 + i * (320 / Math.max(1, Math.min(5, teile.length) - 1 || 1));
           s += P(`M262 280 C 320 280, 320 ${y}, 360 ${y}`, "zeichnen", 300 + i * 120) + `<rect class="s flaeche auf" style="--d:${400 + i * 120}ms" x="364" y="${y - 16}" width="32" height="32" rx="${i % 2 ? 16 : 4}"/>`
-            + T(408, y - 2, t.name, "auf", "start", 450 + i * 120) + T(408, y + 16, t.stoff, "klein auf", "start", 450 + i * 120);
+            + T(408, y - 2, t.name, "auf", "start", 450 + i * 120);
         });
         zeile = "Bestandteile und Werkstoffe<small>aus dem Endmodell</small>";
       } else zeile = "Endmodell hochladen<small>Bezeichnung und Stückzahl</small>";
@@ -570,7 +548,6 @@ body.modus-einrichten .einrichten { display: block; }
         s += T(20, y - 30, k.name, leise ? "klein auf" : "gross auf", "start", r * 200);
         s += L(30, y, 30 + dx * (n - 1), y, (leise ? "leise " : "") + "zeichnen", r * 200);
         k.stationen.forEach((q, i) => { s += K(30 + i * dx, y, 9, `s ${gew ? "violett" : "flaeche"} ${leise ? "leise" : ""} auf`, r * 200 + i * 60); });
-        s += T(30, y + 32, `${n} Schritte`, "klein auf", "start", r * 200);
       });
       zeile = P1 && P1.wahl != null ? `Kette gewählt<small>${esc(V[P1.wahl].name)}, ${V[P1.wahl].stationen.length} Schritte</small>` : "Vorgeschlagene Ketten<small>verglichen nach Tagen, Kosten und Wegen</small>";
       return { svg: s, zeile, phase: "ketten-" + (P1 && P1.wahl != null ? 1 : 0) };
@@ -593,28 +570,27 @@ body.modus-einrichten .einrichten { display: block; }
   }
   function grafik3() {
     const a = auftrag(), sH = hauptStation();
-    if (!a || !sH) return { svg: T(250, 300, "Noch kein Auftrag", "klein", "middle"), zeile: "" };
+    if (!a || !sH) return { svg: "", zeile: "" };
     const q = a.stationen.find(x => x.nr === sH.nr), rf = a.anmerkungen.filter(x => x.von === q.nr && (x.art === "stopp" || x.art === "entscheidung"));
     const offenRF = rf.some(x => x.offen), geklaert = rf.length && !offenRF;
     let s = "";
     const pk = [];
     s += handyG(40, 50, 100, "auf") + T(65, 180, "Auftraggeber", "", "middle");
-    s += laptopG(330, 66, 110, "auf", 100) + T(385, 168, q.name, "", "middle", 100) + T(385, 188, `Station ${q.nr}, ${q.verfahren}`, "klein", "middle", 100);
+    s += laptopG(330, 66, 110, "auf", 100) + T(385, 168, q.name, "", "middle", 100);
     if (q.bestaetigt) s += haken(440, 70, "auf", 200);
     // Unterlagen und 3D gehen an den Betrieb
-    s += dokG(196, 214, "3D", "auf", 200) + dokG(256, 214, "", "auf", 280) + T(252, 300, "Unterlagen und 3D-Modell", "klein", "middle", 280);
+    s += dokG(196, 214, "", "auf", 200) + dokG(256, 214, "", "auf", 280);
     const hin = "M120 100 C 220 100, 260 110, 320 110", rueck = "M330 130 C 260 150, 200 150, 130 130";
     s += P(hin, "leise zeichnen", 100);
     if (rf.length) {
-      s += P(rueck, (offenRF ? "akzent " : "") + "zeichnen", 0) + T(230, 162, "Rückfrage", offenRF ? "auf" : "klein auf", "middle", 200);
+      s += P(rueck, (offenRF ? "akzent " : "") + "zeichnen", 0);
       if (anstehend === "meldung") pk.push(punkt(rueck, 0, 1.1));
-      if (geklaert) { s += T(230, 84, "Antwort", "auf", "middle", 200); if (anstehend === "antwort") pk.push(punkt(hin, 0, 1.1)); }
+      if (geklaert) { s += P(hin, "akzent zeichnen", 0); if (anstehend === "antwort") pk.push(punkt(hin, 0, 1.1)); }
     }
     // Alle Stationen: Zusagen
     const n = a.stationen.length, dx = 420 / Math.max(1, n - 1);
     s += L(40, 460, 40 + dx * (n - 1), 460, "leise zeichnen", 300);
     a.stationen.forEach((x, i) => { s += stationsKreis(40 + i * dx, 460, x, sH, 350 + i * 50); });
-    s += T(40, 510, `${a.stationen.filter(x => x.bestaetigt).length} von ${n} zugesagt`, "klein", "start");
     if (!a.vorbereitung) { s += traegerG(20, 520, "auf", 0); if (anstehend === "start") pk.push(punkt(`M80 520 L 40 470`, 0, .8)); }
     let zeile;
     if (!a.vorbereitung) zeile = `Erstdurchlauf gestartet<small>Träger ${esc(a.traeger || "")} geht zu Station 1</small>`;
@@ -639,8 +615,7 @@ body.modus-einrichten .einrichten { display: block; }
     s += P(`M${hx} 58 C ${hx} 120, ${mx} 130, ${mx} ${my - 36}`, "zeichnen", 200);
     // Der Schritt mit dem Träger
     s += K(mx, my, 34, `s ${angenommen ? "vhell" : "flaeche"} auf`, 200) + T(mx, my + 7, q.nr, "gross auf", "middle", 250)
-      + T(mx - 48, my - 4, q.name, "auf", "end", 250) + T(mx - 48, my + 16, q.verfahren, "klein auf", "end", 250);
-    if (vorg.length) s += T(mx - 48, my + 36, `${vorg.length} Hinweis${vorg.length > 1 ? "e" : ""} der Vorgänger`, "klein auf", "end", 300);
+      + T(mx - 48, my + 5, q.name, "auf", "end", 250);
     if (!angenommen) s += traegerG(mx + 56, my - 24, "auf", 600) + handyG(mx + 196, my - 46, 84, "auf", 800) + wellen(mx + 182, my - 4, "auf", 900);
     else s += haken(mx + 28, my - 28, "auf", 0);
     // Zwei Adressen für eine Anmerkung
@@ -649,8 +624,6 @@ body.modus-einrichten .einrichten { display: block; }
       s += P(wegAG, (hl === "ag" ? "akzent " : "") + "zeichnen", 300) + P(wegW, (hl === "werk" ? "akzent " : "") + "zeichnen", 450);
       s += handyG(92, 404, 64, "auf", 500) + T(108, 492, "Auftraggeber", hl === "ag" ? "gross" : "", "middle");
       s += K(372, 420, 11, "s flaeche auf", 600) + K(402, 436, 11, "s flaeche auf", 650) + K(376, 454, 11, "s flaeche auf", 700) + T(390, 492, "Werkstätten", hl === "werk" ? "gross" : "", "middle");
-      ["Mehrkosten", "Unklarheiten", "Änderungen an Gestaltung", "oder Konstruktion"].forEach((t, i) => { s += T(30, 524 + i * 19, t, "klein auf", "start", 600 + i * 60); });
-      ["Arbeitsvorbereitung", "Zustand", "Information für eine", "andere Werkstatt"].forEach((t, i) => { s += T(300, 524 + i * 19, t, "klein auf", "start", 650 + i * 60); });
       if (anstehend === "meldung" && hl) pk.push(punkt(hl === "ag" ? wegAG : wegW, 0, 1.2));
     }
     let zeile;

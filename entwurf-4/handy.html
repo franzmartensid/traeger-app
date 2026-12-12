@@ -23,33 +23,35 @@
    Keine Labels in Großbuchstaben, keine Ketten mit Mittelpunkten: Abschnittstitel in normaler Schreibweise, Felder wie auf einer Laufkarte.
    Die Regeln dafür stehen gesammelt am Ende der Datei. */
 :root {
-  /* Palette: #E0E1DF Grundton, #81779E und #C4C96B sparsam als Akzente, Schwarz für Schrift und Handlungen */
+  /* Palette nach dem Goldenen Schnitt: #E0E1DF Grundflächen 45 %, #A6B4BF sekundäre Flächen und Unterteilungen 28 %,
+     #344B56 Schrift, Kontraste, Funktionselemente 17 %, #C4CF58 Akzent für Interaktion, Bedienelemente, Hervorhebungen 11 % */
   --paper: #E0E1DF;
-  --surface: #F4F5F3;
-  --ink: #141414;
-  --grey: #5A5C58;
-  --soft-grey: #8E908C;
-  --line: #C6C8C4;
-  --placeholder: #D3D5D1;
-  --row: #EAEBE9;
-  --part: #E7E8E6;
-  --part-line: #868884;
-  --twin: #FAFBF9;
-  --violett: #81779E;
-  --oliv: #C4C96B;
-  --accent: #81779E;
-  --accent-soft: #D7D4E2;
-  --frage: #5B4F7D;
-  --bedeutung: #C4C96B;
-  --bedeutung-soft: #E9EBCF;
+  --surface: #E0E1DF;
+  --ink: #344B56;
+  --grey: #5E6F78;
+  --soft-grey: #7F909A;
+  --line: #A6B4BF;
+  --placeholder: #A6B4BF;
+  --row: #A6B4BF;
+  --part: #E0E1DF;
+  --part-line: #5E6F78;
+  --twin: #E0E1DF;
+  --sekundaer: #A6B4BF;
+  --violett: #A6B4BF;
+  --oliv: #C4CF58;
+  --accent: #C4CF58;
+  --accent-soft: #D6DBB0;
+  --frage: #C4CF58;
+  --bedeutung: #A6B4BF;
+  --bedeutung-soft: #CDD5DB;
   /* Namen aus Entwurf 2 */
-  --card: #F4F5F3;
+  --card: #E0E1DF;
   --bg: #E0E1DF;
-  --well: #F4F5F3;
-  --track: #D3D5D1;
-  --pri: #81779E;
-  --alarm: #5B4F7D;
-  --scrim: rgba(20, 20, 20, .35);
+  --well: #E0E1DF;
+  --track: #A6B4BF;
+  --pri: #C4CF58;
+  --alarm: #344B56;
+  --scrim: rgba(52, 75, 86, .35);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --font: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --r-flaeche: 14px;
@@ -76,7 +78,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dbtn { min-height: 46px; padding: 5px 16px; border-radius: 12px; border: 0; background: var(--surface);
   text-align: left; display: grid; align-content: center; font: 600 14px/1.25 var(--font); color: var(--ink); }
 .dbtn small { font: 400 12px/1.3 var(--font); color: var(--grey); }
-.dbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.dbtn[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .dbtn[aria-pressed="true"] small { color: var(--soft-grey); }
 .codekarte { background: var(--surface); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
 .demo .demo-zu { display: none; }
@@ -144,11 +146,11 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .st-arbeit { background: var(--accent-soft); color: var(--ink); }
 .st-arbeit::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .st-fertig, .st-ende { background: var(--placeholder); color: var(--grey); }
-.st-wartet { background: var(--frage); color: var(--surface); }
+.st-wartet { background: var(--frage); color: var(--ink); }
 .st-geplant { background: transparent; color: var(--grey); box-shadow: inset 0 0 0 1px var(--line); }
-.zaehler { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--frage); color: var(--surface);
+.zaehler { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--frage); color: var(--ink);
   font: 700 12px/22px var(--font); text-align: center; display: inline-block; }
-.neu-pill { background: var(--frage); color: var(--surface); }
+.neu-pill { background: var(--frage); color: var(--ink); }
 .tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--row);
   color: var(--ink); font: 500 12px/16px var(--font); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -178,7 +180,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .zeile + .zeile { border-top: 1px solid var(--row); }
 .zeile .rest { flex: 1; min-width: 0; display: grid; }
 .hinweiszeile { background: var(--row); border-radius: 10px; padding: 10px 14px; font: 400 14px/1.4 var(--font); color: var(--ink); margin: 0 0 12px; }
-.hinweiszeile.frage { background: var(--frage); color: var(--surface); font-weight: 600; }
+.hinweiszeile.frage { background: var(--frage); color: var(--ink); font-weight: 600; }
 .geste { text-align: center; margin: 10px 0 0; }
 .textbtn { border: 0; background: none; color: var(--ink); font: 600 15px/20px var(--font); padding: 0; min-height: 48px; display: inline-flex; align-items: center; gap: 4px;
   text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
@@ -557,7 +559,7 @@ a.btn { text-decoration: none; }
 .modellzeile .vorschau { margin-top: 2px; }
 .wahlreihe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .wahlknopf { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: var(--row); color: var(--ink); font: 500 14px/1 var(--font); }
-.wahlknopf[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.wahlknopf[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .wahlknopf:disabled { opacity: .35; cursor: default; }
 
 /* ---------- Träger freigeben ---------- */
@@ -640,7 +642,7 @@ body { font-variant-numeric: tabular-nums; }
 :focus-visible { outline-color: var(--ink); }
 
 /* Orange nur als Zustand: Handlungen, Auswahl und Links in Tusche */
-.btn.pri { background: var(--ink); color: var(--surface); font-weight: 600; }
+.btn.pri { background: var(--accent); color: var(--ink); font-weight: 600; }
 .textbtn, .modus-leiste button { text-decoration-color: currentColor; }
 .anm-knopf, .tcard.neu .plus, .fab .kreisf, .play, .notif .q, .gm-ico { background: var(--ink); }
 .status .ico { background: var(--surface); color: var(--ink); }
@@ -654,7 +656,7 @@ body { font-variant-numeric: tabular-nums; }
 .kr-stelle { background: var(--ink); }
 .kr-chip.ziel .chip { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
 .bk.eigen span, .bglied.eigen .knoten { box-shadow: inset 0 0 0 2px var(--ink); }
-.bk.gewaehlt span, .bglied.gewaehlt .knoten { background: var(--ink); color: var(--surface); box-shadow: none; }
+.bk.gewaehlt span, .bglied.gewaehlt .knoten { background: var(--accent); color: var(--ink); box-shadow: none; }
 .bglied.gewaehlt { background: var(--row); box-shadow: inset 0 0 0 1.6px var(--ink); }
 .bglied .haken { color: var(--ink); }
 .screen.stellenwahl .bwell { box-shadow: 0 0 0 2.5px var(--ink); }
@@ -852,15 +854,15 @@ body { font-variant-numeric: tabular-nums; }
 .mpfeil { color: var(--grey); font: 600 14px/1 var(--font); }
 .z-text .mfluss .mk { width: 20px; height: 20px; font-size: 11px; }
 /* Grundfarbe: Auftraggeber kühl, Werkstätten warm, beides gedämpft */
-body[data-sicht="ag"] .phone { --paper: #DCDBE3; }
-body[data-sicht="werk"] .phone { --paper: #E1E3D3; }
+body[data-sicht="ag"] .phone { --paper: #D2D6D7; }
+body[data-sicht="werk"] .phone { --paper: #DBDEC7; }
 /* Auf dem Desktop ist die Seite weiß; die Farbe der Rolle hat nur der Bildschirm */
 body { background: var(--surface); }
 .demo .dbtn { box-shadow: inset 0 0 0 1px var(--line); }
 .demo .dbtn[aria-pressed="true"] { box-shadow: none; }
 @media (max-width: 720px) {
-  body[data-sicht="ag"] { background: #DCDBE3; }
-  body[data-sicht="werk"] { background: #E1E3D3; }
+  body[data-sicht="ag"] { background: #D2D6D7; }
+  body[data-sicht="werk"] { background: #DBDEC7; }
   body[data-sicht="log"] { background: var(--paper); }
 }
 /* Schilder der Werkstatt: nur Text, unten im Träger, mittig im Fach */
@@ -918,7 +920,7 @@ html.ansicht-handy .pf-toast { display: none; }
 .pf-zahl, .pf-neben { color: var(--grey); font: 400 14px/1.35 var(--font); }
 .pf-leer { color: var(--grey); font: 400 15px/1.4 var(--font); }
 .pf-btn { height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font: 600 15px var(--font); color: var(--ink); cursor: pointer; }
-.pf-btn.pri { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.pf-btn.pri { background: var(--accent); color: var(--ink); border-color: var(--accent); }
 .pf-btn:disabled { opacity: .35; cursor: default; }
 .pf-btn.klein { height: 32px; padding: 0 12px; font-size: 13px; }
 .pf-btn.block { width: 100%; }
@@ -931,7 +933,7 @@ html.ansicht-handy .pf-toast { display: none; }
 .pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pf-chip { padding: 4px 10px; border-radius: 6px; background: var(--row); font: 500 13px/1.3 var(--font); color: var(--ink); border: 0; }
 .pf-chip.waehlbar { cursor: pointer; }
-.pf-chip.waehlbar[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.pf-chip.waehlbar[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .pf-suche input { width: 100%; max-width: 420px; height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; font: 400 15px var(--font); margin: 0 0 16px; }
 .pf-liste { display: grid; gap: 8px; }
 .pf-zeile { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -962,7 +964,7 @@ html.ansicht-handy .pf-toast { display: none; }
 .pf-stepper li.jetzt { color: var(--ink); font-weight: 600; }
 .pf-k { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 13px/1 var(--font); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--grey); flex: 0 0 auto; background: var(--surface); }
 .pf-stepper li.fertig .pf-k { background: var(--ink); color: var(--surface); box-shadow: none; }
-.pf-stepper li.jetzt .pf-k, .pf-k.jetzt { background: var(--accent); color: #fff; box-shadow: none; }
+.pf-stepper li.jetzt .pf-k, .pf-k.jetzt { background: var(--accent); color: var(--ink); box-shadow: none; }
 .pf-teil { display: flex; gap: 16px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
 .pf-karte h2 + .pf-teil { border-top: 0; }
 .pf-teil .pf-rest { gap: 8px; }
@@ -1065,6 +1067,11 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .pf-aufgaben dd { margin: 0; color: var(--ink); }
 .pf-meldung .pf-neben { margin-top: -2px; }
 .pf-meldung .pf-pill.ok { background: none; padding: 0; color: var(--grey); font-weight: 500; }
+
+/* Palette: sekundäre Flächen für Kopfleiste und Modellbühnen, Grundfläche für Inhalte */
+.pf-kopf { background: var(--sekundaer); border-bottom: 0; }
+.pf-3d, .pf-karte.pf-buehne, .pf-bild { background: var(--sekundaer); }
+.pf-reiter button[aria-pressed="true"] { background: var(--paper); }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -1084,7 +1091,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-abmelden { border: 0; background: none; padding: 6px 4px; font: 600 14px var(--font); color: var(--grey); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 .web-btn { height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font: 600 15px var(--font); color: var(--ink); cursor: pointer; white-space: nowrap; }
-.web-btn.pri { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.web-btn.pri { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .web-btn.hellvoll { background: var(--surface); border-color: var(--surface); color: var(--ink); }
 .web-btn.hell { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
 .web-btn.gross { height: 52px; padding: 0 26px; font-size: 16px; }
@@ -1109,7 +1116,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-abschnitt { padding: 96px 0; }
 .web-abschnitt.kurz { padding: 40px 0 80px; }
 .web-abschnitt.grau { background: var(--row); }
-.web-abschnitt.dunkel { background: var(--ink); color: #fff; }
+.web-abschnitt.dunkel { background: var(--ink); color: var(--paper); }
 .web h2 { font: 700 40px/1.1 "Barlow Semi Condensed", var(--font); margin: 0 0 16px; }
 .web h3 { font: 600 20px/1.3 var(--font); margin: 0 0 10px; }
 .web h4 { font: 600 14px var(--font); color: var(--grey); margin: 0 0 12px; }
@@ -1290,6 +1297,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   .web-konto .web-reg { display: none; }
   .web-konto .web-link { border: 1px solid var(--ink); border-radius: 10px; height: 38px; padding: 0 14px; color: var(--ink); }
 }
+
+/* Palette: Kopfleiste und Fuß als sekundäre Flächen */
+.web-kopf { background: var(--sekundaer); border-bottom: 0; }
+.web-fuss { background: var(--sekundaer); border-top: 0; }
 </style>
 </head>
 <body>
@@ -1703,12 +1714,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Symbole der Anmerkungsarten aus Entwurf 1 („Icons Art der Information“), Mittelpunkt im Ursprung, Außenradius 51,8 */
   const Q_PATH = "M-5.94 8.2V6.01Q-5.94 2.6 -4.2 0.51Q-2.46 -1.57 0.82 -3.89Q3.48 -5.74 4.78 -7.17Q6.08 -8.61 6.08 -10.66Q6.08 -12.84 4.44 -14.17Q2.8 -15.51 0.14 -15.51Q-2.73 -15.51 -4.47 -14.07Q-6.22 -12.64 -6.22 -10.38V-9.29Q-6.22 -8.54 -7.04 -8.54L-15.03 -8.88Q-15.37 -8.88 -15.61 -9.12Q-15.85 -9.36 -15.85 -9.7V-10.38Q-15.85 -14.48 -13.8 -17.66Q-11.75 -20.83 -8.09 -22.58Q-4.44 -24.32 0.34 -24.32Q4.99 -24.32 8.5 -22.64Q12.02 -20.97 13.94 -17.97Q15.85 -14.96 15.85 -11Q15.85 -7.99 14.79 -5.84Q13.73 -3.69 12.23 -2.32Q10.72 -0.96 8.4 0.68Q5.94 2.39 4.78 3.62Q3.62 4.85 3.62 6.63V8.2Q3.62 8.54 3.38 8.78Q3.14 9.02 2.8 9.02H-5.12Q-5.46 9.02 -5.7 8.78Q-5.94 8.54 -5.94 8.2ZM-6.83 18.92Q-6.83 16.6 -5.33 15.1Q-3.83 13.59 -1.43 13.59Q0.96 13.59 2.43 15.06Q3.89 16.53 3.89 18.92Q3.89 21.24 2.39 22.78Q0.89 24.32 -1.43 24.32Q-3.76 24.32 -5.29 22.78Q-6.83 21.24 -6.83 18.92Z";
   const EX_PATH = "M-3.45 6.73 -4.34 -23.05Q-4.34 -23.4 -4.1 -23.64Q-3.86 -23.87 -3.52 -23.87H4.47Q4.82 -23.87 5.05 -23.64Q5.29 -23.4 5.29 -23.05L4.27 6.73Q4.27 7.07 4.03 7.31Q3.79 7.55 3.45 7.55H-2.63Q-2.97 7.55 -3.21 7.31Q-3.45 7.07 -3.45 6.73ZM-5.36 18.48Q-5.36 16.09 -3.86 14.58Q-2.36 13.08 0.03 13.08Q2.43 13.08 3.89 14.58Q5.36 16.09 5.36 18.48Q5.36 20.8 3.86 22.34Q2.36 23.87 0.03 23.87Q-2.29 23.87 -3.83 22.34Q-5.36 20.8 -5.36 18.48Z";
-  const LINIE = w => `fill="none" stroke="#141414" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  const LINIE = w => `fill="none" stroke="#344B56" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
   /* Farben der Stufen aus Entwurf 1: Stopp Rot, Entscheidung Gelb, Hinweis Tusche, Für die Serie Grau */
   const SYMBOL = {
-    stopp: `<circle r="51.8" fill="#5B4F7D"/><path d="${Q_PATH}" fill="#F4F5F3"/>`,
-    entscheidung: `<circle r="51.8" fill="#C4C96B"/><path d="M-21.7 -9.35h43.47M-21.7 9.35h43.47M11.9 -25.35l-23.82 50.7" ${LINIE(7.23)}/>`,
-    hinweis: `<circle r="51.8" fill="#141414"/><path d="${EX_PATH}" fill="#F4F5F3"/>`,
+    stopp: `<circle r="51.8" fill="#C4CF58"/><path d="${Q_PATH}" fill="#344B56"/>`,
+    entscheidung: `<circle r="51.8" fill="#A6B4BF"/><path d="M-21.7 -9.35h43.47M-21.7 9.35h43.47M11.9 -25.35l-23.82 50.7" ${LINIE(7.23)}/>`,
+    hinweis: `<circle r="51.8" fill="#344B56"/><path d="${EX_PATH}" fill="#E0E1DF"/>`,
     serie: `<circle r="51.8" fill="#8E908C"/><path d="M-21.7 0h43.47M6.21 -15.57l15.56 15.56-15.56 15.56" ${LINIE(7.74)}/>`
   };
   const punkt = art => `<span class="punkt s-${art}" aria-hidden="true"></span>`;
@@ -5421,7 +5432,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261211164954";
+  const BUILD = "20261212102421";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6805,7 +6816,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      zwei Glieder (Kosinussatz). Die Box bleibt in der Mitte, die Kamera fährt mit.
      FILM.bild(P) zeichnet den Zustand bei P (0 bis 10, ein Kapitel je Einheit). */
   const FILM = (() => {
-    const BODEN = 530, GRUND = "#E0E1DF", TINTE = "#262626", GRAU = "#4A4A4A", DUNKEL = "#5A5C58", LW = 1.7;
+    const BODEN = 530, GRUND = "#E0E1DF", TINTE = "#344B56", GRAU = "#5E6F78", DUNKEL = "#5E6F78", LW = 1.7;
     const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
     const mix = (a, b, t) => a + (b - a) * t;
     const glatt = t => t * t * (3 - 2 * t);
@@ -7741,7 +7752,30 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       if (merk.vorher && merk.vorher !== state.ich) { state.ich = merk.vorher; schliesseAlles(); ui.ebene = "alle"; setTimeout(render, 0); }
     }
   }
-  function praesNachRender() { praesMelden(); praesFolgen(); }
+  /* Benachrichtigung wie in der App: im Handy als Banner, auf der Website als kurze Meldung */
+  let praesBannerT = null;
+  function praesBanner(titel, text) {
+    if (ANSICHT !== "handy") { toast(titel); return; }
+    const n = $("#notif");
+    if (!n) return;
+    n.innerHTML = `<span class="q" style="color:var(--card)">${ICO.glocke}</span><span><p class="t">${esc(titel)}</p><p class="u">${esc(text || "")}</p></span>`;
+    n.onclick = () => verbergeNotif();
+    n.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add("zeigen")));
+    clearTimeout(praesBannerT);
+    praesBannerT = setTimeout(verbergeNotif, 6000);
+  }
+  /* Eingebettetes Handy: neue Einträge im Posteingang seiner Rolle als Banner zeigen, ohne sie zu verbrauchen */
+  let praesGezeigt = null, praesRolle = null;
+  function praesEingang() {
+    if (!EINGEBETTET || ANSICHT !== "handy") return;
+    const meine = state.posteingang.filter(e => e.an === state.ich).map(e => [[e.an, e.zeit, e.titel].join("|"), e]);
+    if (!praesGezeigt || praesRolle !== state.ich) { praesGezeigt = new Set(meine.map(x => x[0])); praesRolle = state.ich; return; }
+    const neu = meine.filter(x => !praesGezeigt.has(x[0]));
+    neu.forEach(x => praesGezeigt.add(x[0]));
+    if (neu.length) { const e = neu[neu.length - 1][1]; praesBanner(e.titel, e.text); }
+  }
+  function praesNachRender() { praesMelden(); praesFolgen(); praesEingang(); }
 
   /* Projekt aus der Vorbereitung, so wie es beim Anlegen vorausgefüllt erscheint */
   function praesProjekt(id) {
@@ -7762,6 +7796,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   async function praesBefehl(was, d) {
     switch (was) {
       case "melden": praesLetzt = ""; praesMelden(); return praesStand();
+      case "mitteilung": praesBanner(d.titel || "", d.text || ""); return true;
       case "vorbereitung": {
         // Für die Vorbereitung der Präsentation: Ketten, Stationen und Bauteile, wie sie aus den Daten entstehen
         if (!vorfBereit()) return { bereit: false };
