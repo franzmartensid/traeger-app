@@ -969,6 +969,10 @@ body, .phone { background: var(--paper); }
 .notif { background: var(--main); border: 0; box-shadow: 0 10px 28px rgba(18, 59, 64, .14); }
 .notif .q { background: var(--ink); }
 .offline { background: var(--paper); }
+/* Steuerung: Flächen ohne Linie */
+.dbtn, .demo .dbtn { background: var(--main); box-shadow: none; }
+.demo .dbtn[aria-pressed="true"] { background: var(--accent); }
+.codekarte { background: var(--main); }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -1472,6 +1476,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-tuer { padding: 0 0 10px; border: 0; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .45); transition: box-shadow 200ms var(--ease); }
 .web-tuer:hover { background: none; color: #fff; box-shadow: inset 0 -3px 0 var(--accent); }
 .web-tueren { gap: 40px; }
+/* Formulare auf Weiß, damit die Felder als Fläche sichtbar sind */
+.web-formular { background: var(--paper); }
+.web-seg button[aria-pressed="true"] { background: var(--accent); }
+/* Großes Beispiel: Text mit Abstand zum Foto */
+.web-beispiel.gross .web-beispiel-text { padding: 8px 0 0 48px; }
+@media (max-width: 960px) { .web-beispiel.gross .web-beispiel-text { padding: 24px 0 0; } }
 </style>
 </head>
 <body>
@@ -5626,7 +5636,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212110200";
+  const BUILD = "20261212111246";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {

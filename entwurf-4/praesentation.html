@@ -497,7 +497,8 @@ body.modus-einrichten .einrichten { display: block; }
   const traegerG = (x, y, k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><rect class="s flaeche" x="${x}" y="${y}" width="120" height="70" rx="8"/><path class="s" d="M${x} ${y + 20} h120"/><rect class="s" x="${x + 86}" y="${y + 30}" width="22" height="22" rx="5"/><path class="s" d="M${x + 93} ${y + 37} a6 6 0 0 1 0 8 M${x + 97} ${y + 34} a10 10 0 0 1 0 14"/></g>`;
   const dokG = (x, y, t = "", k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><path class="s flaeche" d="M${x} ${y} h38 l14 14 v52 h-52 Z M${x + 38} ${y} v14 h14"/>${t ? T(x + 26, y + 46, t, "klein", "middle") : ""}</g>`;
   const wellen = (x, y, k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><path class="s akzent" d="M${x} ${y - 9} a12 12 0 0 1 0 18 M${x + 8} ${y - 17} a22 22 0 0 1 0 34 M${x + 16} ${y - 25} a32 32 0 0 1 0 50"/></g>`;
-  const haken = (x, y, k = "", d = 0) => `<g class="${k}" style="--d:${d}ms"><circle class="ok" cx="${x}" cy="${y}" r="11"/><path class="s" d="M${x - 5} ${y} l3.5 3.5 l6.5 -7"/></g>`;
+  /* Keine Haken-Punkte an den Knoten */
+  const haken = () => "";
   /* Keine Punkte: die Linien zeichnen sich selbst */
   const punkt = () => "";
   function stationsKreis(x, y, q, s, d) {
@@ -513,7 +514,7 @@ body.modus-einrichten .einrichten { display: block; }
       const w = (-62 + i * 124 / (B - 1)) * Math.PI / 180, x = pl[0] + 220 * Math.cos(w), y = pl[1] + 220 * Math.sin(w);
       s += L(pl[0] + 56 * Math.cos(w), pl[1] + 56 * Math.sin(w), x - 15 * Math.cos(w), y - 15 * Math.sin(w), "leise zeichnen", 400 + i * 80) + K(x, y, 15, "s flaeche auf", 500 + i * 80);
     }
-    s += T(pl[0] + 220, 560, "Produktionsbetriebe", "", "middle", 0);
+    s += T(pl[0] + 150, 560, "Produktionsbetriebe", "", "middle", 0);
     return { svg: s, zeile: "Auftraggeber und Produktionsbetriebe<small>auf einer Plattform verbunden</small>", phase: "netz" };
   }
   function grafik2() {
