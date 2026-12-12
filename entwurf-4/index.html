@@ -42,8 +42,8 @@
   --hervor: #E53E34;
   --hervor-soft: #F6C9C5;
   /* 3D-Modelle: Beige der Palette als Material */
-  --modell-hell: #F3F0E5;
-  --modell-dunkel: #A8A285;
+  --modell-hell: #FFFFFF;
+  --modell-dunkel: #A2A3A2;
   --stage: #FFFFFF;
   --medium: #1F1F1F;
   --dark: #646564;
@@ -89,14 +89,14 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .stage { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; gap: 36px;
   padding: 28px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
 .demo { width: 268px; display: grid; gap: 10px; align-content: start; position: sticky; top: 28px; }
-.demo h1 { font: 300 34px/1.05 var(--font); margin: 4px 0 0; }
+.demo h1 { font: 300 30px/1.05 var(--font); margin: 4px 0 0; }
 .demo > div:first-child .beschr { letter-spacing: .17em; }
 .demo .neben { margin: 0 0 6px; }
 .demo .gruppe { display: grid; gap: 6px; }
 .demo .gruppe > .beschr { margin: 12px 0 2px; }
 .dbtn { min-height: 46px; padding: 5px 16px; border-radius: 12px; border: 0; background: var(--surface);
-  text-align: left; display: grid; align-content: center; font: 400 14px/1.25 var(--font); color: var(--ink); }
-.dbtn small { font: 400 12px/1.3 var(--font); color: var(--grey); }
+  text-align: left; display: grid; align-content: center; font: 400 16px/1.25 var(--font); color: var(--ink); }
+.dbtn small { font: 400 13px/1.3 var(--font); color: var(--grey); }
 .dbtn[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .dbtn[aria-pressed="true"] small { color: var(--soft-grey); }
 .codekarte { background: var(--surface); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
@@ -120,7 +120,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   body.demo-offen::after { content: ""; position: fixed; inset: 0; background: var(--scrim); z-index: 99; }
   body.demo-offen .demo .demo-zu { display: flex; }
-  .demo h1 { font-size: 28px; }
+  .demo h1 { font-size: 30px; }
   .phone { width: 100%; height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 0; border: 0; border-radius: 0; }
   .notch { display: none; }
@@ -131,35 +131,35 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Schrift ---------- */
 .titel { font: 300 30px/1.08 var(--font); margin: 2px 0 0; text-wrap: balance; letter-spacing: -.005em; }
-.btitel { font: 300 22px/1.15 var(--font); margin: 0; }
+.btitel { font: 300 20px/1.15 var(--font); margin: 0; }
 .ktitel { font: 400 16px/1.3 var(--font); margin: 0; }
-.text { font: 400 15px/1.35 var(--font); margin: 0; }
-.neben { font: 300 14px/1.35 var(--font); color: var(--grey); margin: 0; }
-.beschr { font: 400 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 0; }
+.text { font: 400 16px/1.35 var(--font); margin: 0; }
+.neben { font: 300 16px/1.35 var(--font); color: var(--grey); margin: 0; }
+.beschr { font: 400 13px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 0; }
 .num { font-variant-numeric: tabular-nums; }
 /* Überschrift einer Karte ist ein Label, der Inhalt darunter trägt das Gewicht */
-.karte > h2.ktitel:first-child { font: 400 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
+.karte > h2.ktitel:first-child { font: 400 13px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); }
 
 /* ---------- Maßstab-Schalter ---------- */
 .seg { display: flex; height: 40px; border-radius: 999px; padding: 3px; gap: 2px; background: var(--placeholder); }
 .seg button { position: relative; border: 0; background: transparent; border-radius: 999px; padding: 0 16px; min-width: 68px;
-  font: 400 14px/16px var(--font); color: var(--grey); transition: background 200ms var(--ease), color 200ms var(--ease); }
+  font: 400 16px/16px var(--font); color: var(--grey); transition: background 200ms var(--ease), color 200ms var(--ease); }
 .seg button::after { content: ""; position: absolute; inset: -6px -1px; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 400; }
 .seg button:disabled { color: var(--soft-grey); cursor: default; }
 .modus { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); z-index: 5; white-space: nowrap;
-  background: var(--ink); color: var(--surface); border-radius: 999px; padding: 8px 16px; font: 400 14px/20px var(--font); }
+  background: var(--ink); color: var(--surface); border-radius: 999px; padding: 8px 16px; font: 400 16px/20px var(--font); }
 @media (max-width: 720px) { .modus { top: 60px; } }
 
 /* ---------- Kopf ---------- */
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 6px 4px 16px; }
 .kopf-l { display: grid; gap: 3px; min-width: 0; }
-.werk { display: flex; align-items: center; gap: 7px; font: 400 11.5px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 0 0 2px; }
+.werk { display: flex; align-items: center; gap: 7px; font: 400 13px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 0 0 2px; }
 .werk svg { flex: 0 0 auto; color: var(--accent); }
 .kopf-r { flex: 0 0 auto; padding-top: 1px; }
 
 /* ---------- Pillen, Zähler, Tags ---------- */
-.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font: 400 12px var(--font); white-space: nowrap;
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font: 400 13px var(--font); white-space: nowrap;
   border: 0; background: var(--placeholder); color: var(--grey); }
 .st-lieferung { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .st-arbeit { background: var(--accent-soft); color: var(--ink); }
@@ -168,10 +168,10 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .st-wartet { background: var(--frage); color: var(--ink); }
 .st-geplant { background: transparent; color: var(--grey); box-shadow: inset 0 0 0 1px var(--line); }
 .zaehler { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--frage); color: var(--ink);
-  font: 400 12px/22px var(--font); text-align: center; display: inline-block; }
+  font: 400 13px/22px var(--font); text-align: center; display: inline-block; }
 .neu-pill { background: var(--frage); color: var(--ink); }
 .tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--row);
-  color: var(--ink); font: 400 12px/16px var(--font); }
+  color: var(--ink); font: 400 13px/16px var(--font); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--frage); box-sizing: content-box; border: 2px solid var(--surface); }
 
@@ -181,9 +181,9 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .chip.s { width: 22px; height: 22px; }
 .chip.m { width: 30px; height: 30px; }
 .chip.l { width: 50px; height: 50px; }
-.artpill { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 3px; border-radius: 13px; background: var(--row); font: 400 12px var(--font); }
+.artpill { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 3px; border-radius: 13px; background: var(--row); font: 400 13px var(--font); }
 .artpill .chip { width: 20px; height: 20px; }
-.artpill.gross { height: 36px; border-radius: 18px; padding: 0 15px 0 4px; font: 400 19px var(--font); }
+.artpill.gross { height: 36px; border-radius: 18px; padding: 0 15px 0 4px; font: 400 20px var(--font); }
 .artpill.gross .chip { width: 28px; height: 28px; }
 
 /* ---------- Karten, Zeilen, Hinweise ---------- */
@@ -192,23 +192,23 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .karte.klein { padding: 12px 14px; }
 .karte-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .hero { background: var(--accent-soft); border-radius: var(--r-flaeche); padding: 16px; display: grid; gap: 3px; margin-bottom: 10px; }
-.hero .oben { font: 400 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 0 0 2px; }
-.hero .titel { font-size: 28px; }
+.hero .oben { font: 400 13px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin: 0 0 2px; }
+.hero .titel { font-size: 30px; }
 .hero .werk { margin-top: 8px; }
 .zeile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; text-align: left; }
 .zeile + .zeile { border-top: 1px solid var(--row); }
 .zeile .rest { flex: 1; min-width: 0; display: grid; }
-.hinweiszeile { background: var(--row); border-radius: 10px; padding: 10px 14px; font: 300 14px/1.4 var(--font); color: var(--ink); margin: 0 0 12px; }
+.hinweiszeile { background: var(--row); border-radius: 10px; padding: 10px 14px; font: 300 16px/1.4 var(--font); color: var(--ink); margin: 0 0 12px; }
 .hinweiszeile.frage { background: var(--frage); color: var(--ink); font-weight: 400; }
 .geste { text-align: center; margin: 10px 0 0; }
-.textbtn { border: 0; background: none; color: var(--ink); font: 400 15px/20px var(--font); padding: 0; min-height: 48px; display: inline-flex; align-items: center; gap: 4px;
+.textbtn { border: 0; background: none; color: var(--ink); font: 400 16px/20px var(--font); padding: 0; min-height: 48px; display: inline-flex; align-items: center; gap: 4px;
   text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.leer { color: var(--grey); font: 300 14px/1.35 var(--font); margin: 0; }
+.leer { color: var(--grey); font: 300 16px/1.35 var(--font); margin: 0; }
 
 /* ---------- Tasten ---------- */
 .btn { min-height: 52px; height: 52px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--surface); color: var(--ink);
   box-shadow: inset 0 0 0 1.2px var(--part-line); font: 400 16px/20px var(--font); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.btn.pri { background: var(--accent); color: var(--ink); box-shadow: none; font: 400 17px/20px var(--font); letter-spacing: .01em; }
+.btn.pri { background: var(--accent); color: var(--ink); box-shadow: none; font: 400 16px/20px var(--font); letter-spacing: .01em; }
 .btn.dunkel { background: var(--ink); color: var(--surface); box-shadow: none; }
 .btn.umriss { background: var(--surface); color: var(--ink); }
 .btn.block { width: 100%; }
@@ -219,7 +219,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* ---------- Plus-Taste ---------- */
 .fab { position: absolute; right: 18px; z-index: 15; display: grid; justify-items: center; gap: 4px; border: 0; background: none; padding: 0; transition: bottom 280ms var(--ease); }
 .fab .kreisf { width: 62px; height: 62px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--paper); display: grid; place-items: center; }
-.fab .lab { font: 400 11px/14px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 4px; padding: 0 3px; }
+.fab .lab { font: 400 13px/14px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 4px; padding: 0 3px; }
 
 /* ---------- Zwilling ---------- */
 .twin { position: relative; width: 100%; aspect-ratio: 4 / 3; background: var(--surface); border-radius: var(--r-flaeche);
@@ -247,8 +247,8 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .status { display: flex; gap: 12px; align-items: center; border-radius: var(--r-flaeche); padding: 12px 14px; margin: 0 0 10px; color: var(--ink); background: var(--surface); }
 .status .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; background: var(--accent-soft); color: var(--accent); }
 .status p { margin: 0; }
-.status .t { font: 400 15px/1.3 var(--font); }
-.status .u { font: 300 14px/1.35 var(--font); color: var(--grey); }
+.status .t { font: 400 16px/1.3 var(--font); }
+.status .u { font: 300 16px/1.35 var(--font); color: var(--grey); }
 .status.fertig .ico { background: var(--row); color: var(--ink); }
 
 /* ---------- Zeitleiste ---------- */
@@ -256,23 +256,23 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tl-track { position: absolute; left: 24px; right: 24px; top: 18px; height: 2px; margin-top: -1px; background: var(--line); }
 .tl-track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
 .tl-node { position: absolute; top: -6px; width: 48px; height: 48px; margin-left: -24px; border: 0; background: none; padding: 0; display: grid; place-items: center; z-index: 2; }
-.tl-node span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 400 12px/1 var(--font); background: var(--paper); }
+.tl-node span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 400 13px/1 var(--font); background: var(--paper); }
 .n-fertig span { background: var(--ink); color: var(--surface); }
-.n-jetzt span { width: 36px; height: 36px; background: var(--accent); color: var(--ink); font: 400 15px/1 var(--font); box-shadow: 0 0 0 4px var(--paper); }
+.n-jetzt span { width: 36px; height: 36px; background: var(--accent); color: var(--ink); font: 400 16px/1 var(--font); box-shadow: 0 0 0 4px var(--paper); }
 .n-offen span { box-shadow: inset 0 0 0 1.3px var(--part-line); color: var(--grey); }
 .n-lieferung span { border: 1.6px dashed var(--accent); color: var(--ink); font-weight: 400; }
 .tl-view { position: absolute; top: 18px; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; z-index: 1;
   box-shadow: inset 0 0 0 1.5px var(--ink); pointer-events: none; transition: left 200ms var(--ease); }
 .tl-view.zieht { transition: none; }
 .tl-jetzt { position: absolute; top: 48px; transform: translateX(-50%); height: 18px; padding: 0 7px; border-radius: 9px;
-  color: var(--frage); font: 400 10px/18px var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  color: var(--frage); font: 400 13px/18px var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .tl-knob { position: absolute; top: 2px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--surface);
   box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); font: 400 13px/34px var(--font); text-align: center; z-index: 4; pointer-events: none; }
 
 /* ---------- Rückblick ---------- */
 .rueck { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 48px; padding: 0 4px 0 18px; border-radius: 999px;
-  background: var(--ink); color: var(--surface); font: 400 14px/20px var(--font); margin: 2px 0 12px; }
-.rueck button { width: 44px; height: 44px; border: 0; background: none; color: var(--surface); font: 400 22px/1 var(--font); border-radius: 50%; }
+  background: var(--ink); color: var(--surface); font: 400 16px/20px var(--font); margin: 2px 0 12px; }
+.rueck button { width: 44px; height: 44px; border: 0; background: none; color: var(--surface); font: 400 20px/1 var(--font); border-radius: 50%; }
 
 /* ---------- Alle Träger ---------- */
 .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -281,7 +281,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tcard .zaehler { position: absolute; top: -7px; right: -7px; }
 .mini { height: 96px; background: var(--twin); border: 1px solid var(--line); border-radius: 8px; position: relative; margin-bottom: 8px; touch-action: none; }
 .mini svg { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); }
-.tid { font: 400 17px/1.25 var(--font); }
+.tid { font: 400 16px/1.25 var(--font); }
 .bar { height: 4px; border-radius: 2px; background: var(--placeholder); overflow: hidden; margin: 6px 0 8px; display: block; }
 .bar i { display: block; height: 100%; border-radius: 2px; }
 .f-arbeit { background: var(--accent); } .f-lieferung, .f-fertig { background: var(--ink); }
@@ -315,9 +315,9 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .grip { flex: 0 0 auto; padding: 8px 20px 0; touch-action: none; cursor: grab; }
 .griff { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
 .peek-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
-.peek-row .ktitel { font-weight: 400; font-size: 17px; }
+.peek-row .ktitel { font-weight: 400; font-size: 16px; }
 .peek-r { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.antw { display: inline-flex; align-items: center; gap: 4px; font: 400 12px/16px var(--font); color: var(--ink); }
+.antw { display: inline-flex; align-items: center; gap: 4px; font: 400 13px/16px var(--font); color: var(--ink); }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 20px; overscroll-behavior: contain; }
 .sheet-body > :last-child { margin-bottom: 20px; }
 .sheet-body > .fusszeile:last-child { margin-bottom: 0; }
@@ -330,7 +330,7 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .kachel { height: 140px; border-radius: var(--r-flaeche); border: 0; background: var(--row); color: var(--ink); display: grid; place-items: center; align-content: center; gap: 6px; padding: 10px;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font: 400 16px/1.3 var(--font); }
-.kachel small { font: 400 12px/16px var(--font); color: var(--grey); }
+.kachel small { font: 400 13px/16px var(--font); color: var(--grey); }
 .kachel.rec { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); animation: pulsieren 900ms ease-in-out infinite; }
 @keyframes pulsieren { 50% { transform: scale(.97); } }
 .fotobox { position: relative; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: var(--placeholder); }
@@ -352,30 +352,30 @@ button, label { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 textarea::placeholder, input::placeholder { color: var(--soft-grey); }
 .bezug { background: var(--row); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; margin-bottom: 12px; }
 .bezug .oben { display: flex; justify-content: space-between; align-items: center; }
-.bezug .oben p { font: 400 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 0; }
+.bezug .oben p { font: 400 13px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--grey); margin: 0; }
 .bezug .gross { font: 400 20px/1.2 var(--font); margin: 0; }
 .bezug .textbtn { min-height: 40px; }
 .knotenreihe { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .bk { display: grid; justify-items: center; gap: 2px; border: 0; background: none; padding: 0; min-width: 48px; }
-.bk span { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 400 15px/1 var(--font); background: var(--surface); box-shadow: inset 0 0 0 1.3px var(--part-line); color: var(--ink); }
-.bk small { font: 400 11px/14px var(--font); color: var(--grey); }
+.bk span { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 400 16px/1 var(--font); background: var(--surface); box-shadow: inset 0 0 0 1.3px var(--part-line); color: var(--ink); }
+.bk small { font: 400 13px/14px var(--font); color: var(--grey); }
 .bk.eigen span { box-shadow: inset 0 0 0 2px var(--accent); }
 .bk.gewaehlt span { background: var(--accent); color: var(--ink); box-shadow: none; }
 .bk:disabled { opacity: .35; cursor: default; }
-.sprech { position: relative; background: var(--bedeutung-soft); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: 400 14px/1.4 var(--font); margin: 4px 0 14px; }
+.sprech { position: relative; background: var(--bedeutung-soft); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: 400 16px/1.4 var(--font); margin: 4px 0 14px; }
 .sprech::after { content: ""; position: absolute; left: 18px; bottom: -8px; border: 8px solid transparent; border-top-color: var(--bedeutung-soft); border-bottom: 0; }
 .foto-gross { border-radius: 10px; overflow: hidden; margin-bottom: 10px; background: var(--placeholder); }
 .foto-gross img, .foto-gross svg { display: block; width: 100%; }
 
 /* Fertigstellen, Mitreisen */
-.mit { display: flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 12px; background: var(--row); padding: 0 12px 0 10px; font: 400 15px/1.3 var(--font); margin-bottom: 6px; }
+.mit { display: flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 12px; background: var(--row); padding: 0 12px 0 10px; font: 400 16px/1.3 var(--font); margin-bottom: 6px; }
 .naechste { display: flex; gap: 14px; align-items: center; }
 .naechste .rund { width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font: 400 20px/1 var(--font); flex: 0 0 auto; }
 
 /* Statusreihe mit drei Zuständen */
 .drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.drei div { border-radius: 10px; padding: 9px 6px; text-align: center; color: var(--soft-grey); font: 400 12px/16px var(--font); box-shadow: inset 0 0 0 1px var(--line); }
-.drei div small { display: block; font: 400 11px/14px var(--font); }
+.drei div { border-radius: 10px; padding: 9px 6px; text-align: center; color: var(--soft-grey); font: 400 13px/16px var(--font); box-shadow: inset 0 0 0 1px var(--line); }
+.drei div small { display: block; font: 400 13px/14px var(--font); }
 .drei .an { background: var(--accent-soft); box-shadow: inset 0 0 0 1.6px var(--accent); color: var(--ink); font-weight: 400; }
 .drei .an small { color: var(--ink); }
 .drei .war { background: var(--row); box-shadow: none; color: var(--ink); }
@@ -404,7 +404,7 @@ textarea::placeholder, input::placeholder { color: var(--soft-grey); }
 .dokzeile:first-child { border-top: 0; }
 .dokzeile .reihe { display: flex; gap: 8px; align-items: center; }
 .dokzeile select, .dokzeile input { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 10px; font: 300 16px/20px var(--font); min-height: 44px; }
-.dokzeile .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/20px var(--font); }
+.dokzeile .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 16px/20px var(--font); }
 .sucher { position: relative; height: 160px; border-radius: 12px; background: var(--row); display: grid; place-items: center; overflow: hidden; margin-bottom: 12px; color: var(--ink); }
 .sucher .ecke { position: absolute; width: 34px; height: 34px; border: 3px solid var(--accent); }
 .sucher .e1 { left: 64px; top: 34px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
@@ -427,7 +427,7 @@ textarea::placeholder, input::placeholder { color: var(--soft-grey); }
 .kr-chip .chip { box-shadow: 0 0 0 3px var(--surface); transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); }
 .kr-chip.ziel .chip { transform: scale(1.14); box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent); }
 .kr-name { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: var(--surface);
-  border-radius: 999px; padding: 2px 10px; font: 400 12px/16px var(--font); pointer-events: none; }
+  border-radius: 999px; padding: 2px 10px; font: 400 13px/16px var(--font); pointer-events: none; }
 @keyframes kraus { from { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } to { opacity: 1; transform: none; } }
 
 /* ---------- Meldungen ---------- */
@@ -436,10 +436,10 @@ textarea::placeholder, input::placeholder { color: var(--soft-grey); }
 .notif.zeigen { transform: none; }
 @media (min-width: 721px) { .notif { top: 32px; } }
 .notif .q { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex: 0 0 auto; }
-.notif .t { font: 400 15px/1.3 var(--font); margin: 0; }
-.notif .u { font: 300 14px/1.35 var(--font); color: var(--grey); margin: 0; }
+.notif .t { font: 400 16px/1.3 var(--font); margin: 0; }
+.notif .u { font: 300 16px/1.35 var(--font); color: var(--grey); margin: 0; }
 .toast { position: absolute; left: 50%; bottom: 120px; z-index: 45; transform: translate(-50%, 12px); opacity: 0; max-width: calc(100% - 40px); width: max-content;
-  background: var(--ink); color: var(--surface); border-radius: 999px; padding: 10px 18px; font: 400 14px/20px var(--font); text-align: center;
+  background: var(--ink); color: var(--surface); border-radius: 999px; padding: 10px 18px; font: 400 16px/20px var(--font); text-align: center;
   transition: opacity 200ms var(--ease), transform 200ms var(--ease); pointer-events: none; }
 .toast.zeigen { opacity: 1; transform: translate(-50%, 0); }
 .gross-meldung { position: absolute; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center; padding: 24px;
@@ -449,7 +449,7 @@ textarea::placeholder, input::placeholder { color: var(--soft-grey); }
   transform: scale(.92); transition: transform 200ms var(--ease); }
 .gross-meldung.zeigen .gm-karte { transform: none; }
 .gm-ico { width: 76px; height: 76px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; margin-bottom: 8px; }
-.gm-karte h2 { font: 300 26px/1.1 var(--font); margin: 0; }
+.gm-karte h2 { font: 300 30px/1.1 var(--font); margin: 0; }
 .gm-karte p { margin: 0; }
 .offline { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 12; background: var(--surface); }
 @media (max-width: 720px) { .offline { top: 64px; } }
@@ -491,9 +491,9 @@ img.view3d { object-fit: contain; padding: 28px; }
 .scan-kopf { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   padding: 36px 20px 20px; color: var(--surface); background: linear-gradient(var(--scrim), transparent); }
 @media (max-width: 720px) { .scan-kopf { padding-top: 20px; } }
-.scan-titel { font: 300 24px/1.15 var(--font); margin: 0; }
-.scan-wer { font: 400 11.5px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; margin: 6px 0 0; }
-.scan-zu { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); font: 400 26px/1 var(--font); flex: 0 0 auto; }
+.scan-titel { font: 300 20px/1.15 var(--font); margin: 0; }
+.scan-wer { font: 400 13px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; margin: 6px 0 0; }
+.scan-zu { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); font: 400 30px/1 var(--font); flex: 0 0 auto; }
 .nfc-feld { position: absolute; left: 50%; top: 48%; width: 220px; height: 220px; transform: translate(-50%, -50%); display: grid; place-items: center; color: var(--surface); }
 .nfc-feld svg { width: 112px; height: 112px; position: relative; }
 .nfc-feld i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--surface); opacity: 0; animation: nfcwelle 2.4s ease-out infinite; }
@@ -508,7 +508,7 @@ img.view3d { object-fit: contain; padding: 28px; }
 .bkette { position: relative; display: grid; gap: 4px; }
 .bkette::before { content: ""; position: absolute; left: 30px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
 .bglied { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; text-align: left; color: var(--ink); }
-.bglied .knoten { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 400 14px/1 var(--font); background: var(--surface); box-shadow: inset 0 0 0 1.3px var(--part-line); color: var(--ink); z-index: 1; flex: 0 0 auto; }
+.bglied .knoten { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 400 16px/1 var(--font); background: var(--surface); box-shadow: inset 0 0 0 1.3px var(--part-line); color: var(--ink); z-index: 1; flex: 0 0 auto; }
 .bglied .rest { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .bglied.eigen .knoten { box-shadow: inset 0 0 0 2px var(--accent); }
 .bglied.gewaehlt { background: var(--accent-soft); box-shadow: inset 0 0 0 1.6px var(--accent); }
@@ -538,7 +538,7 @@ img.view3d { object-fit: contain; padding: 28px; }
 .dokic.gross svg { width: 32px; height: 32px; }
 .dok-tasten { display: grid; gap: 8px; }
 a.btn { text-decoration: none; }
-.naechste .werk { text-transform: none; letter-spacing: 0; font: 400 15px/1.3 var(--font); color: var(--ink); margin: 0; }
+.naechste .werk { text-transform: none; letter-spacing: 0; font: 400 16px/1.3 var(--font); color: var(--ink); margin: 0; }
 
 /* ---------- Stelle wählen: alles außer dem Bauteil tritt zurück ---------- */
 .screen.stellenwahl .top,
@@ -548,8 +548,8 @@ a.btn { text-decoration: none; }
   background: var(--ink); color: var(--surface); border-radius: 18px; padding: 12px 8px 12px 14px; display: flex; gap: 12px; align-items: center;
   animation: leisteEin 220ms var(--ease) both; }
 .modus-leiste .ico { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--surface); display: grid; place-items: center; flex: 0 0 auto; }
-.modus-leiste p { margin: 0; flex: 1; min-width: 0; font: 400 15px/1.35 var(--font); }
-.modus-leiste button { border: 0; background: none; color: var(--surface); font: 400 14px/1 var(--font); min-height: 44px; padding: 0 8px;
+.modus-leiste p { margin: 0; flex: 1; min-width: 0; font: 400 16px/1.35 var(--font); }
+.modus-leiste button { border: 0; background: none; color: var(--surface); font: 400 16px/1 var(--font); min-height: 44px; padding: 0 8px;
   text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; flex: 0 0 auto; }
 .modus-leiste.nochmal { animation: wackeln 380ms var(--ease); }
 @keyframes leisteEin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -564,7 +564,7 @@ a.btn { text-decoration: none; }
 
 /* ---------- Leistung je Station, Kette bearbeiten ---------- */
 .kette .feld.leistung { margin: -2px 0 10px 42px; position: relative; z-index: 1; }
-.kette .feld.leistung textarea { min-height: 56px; font-size: 15px; }
+.kette .feld.leistung textarea { min-height: 56px; font-size: 16px; }
 .kglied .knoten.n-fertig { background: var(--ink); color: var(--surface); box-shadow: none; }
 .kglied .knoten.n-jetzt { background: var(--accent); color: var(--ink); box-shadow: none; }
 .kglied.fest .ktitel { font-weight: 400; }
@@ -573,16 +573,16 @@ a.btn { text-decoration: none; }
 
 /* ---------- Bauteile anlegen: Herkunft, Baugruppen ---------- */
 .klein-feld { display: grid; gap: 4px; margin-top: 4px; }
-.klein-feld select { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 6px 8px; font: 300 15px/20px var(--font); color: var(--ink); min-height: 40px; width: 100%; }
+.klein-feld select { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 6px 8px; font: 300 16px/20px var(--font); color: var(--ink); min-height: 40px; width: 100%; }
 .modellzeile { align-items: flex-start; }
 .modellzeile .vorschau { margin-top: 2px; }
 .wahlreihe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.wahlknopf { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: var(--row); color: var(--ink); font: 400 14px/1 var(--font); }
+.wahlknopf { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: var(--row); color: var(--ink); font: 400 16px/1 var(--font); }
 .wahlknopf[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
 .wahlknopf:disabled { opacity: .35; cursor: default; }
 
 /* ---------- Träger freigeben ---------- */
-.haken-feld { display: flex; gap: 12px; align-items: center; min-height: 44px; font: 400 15px/1.35 var(--font); cursor: pointer; }
+.haken-feld { display: flex; gap: 12px; align-items: center; min-height: 44px; font: 400 16px/1.35 var(--font); cursor: pointer; }
 .haken-feld input { width: 22px; height: 22px; accent-color: var(--ink); flex: 0 0 auto; margin: 0; }
 
 /* ---------- Entwicklungsstufen: Ziel im Zwilling und in der 3D-Ansicht ---------- */
@@ -595,12 +595,12 @@ a.btn { text-decoration: none; }
 .ziel-legende .lg-neu { border: 1.6px dashed var(--accent); }
 .stufen-seg { width: fit-content; margin: 0 0 10px; }
 .bwell.ziel-sicht { box-shadow: inset 0 0 0 2px var(--accent); }
-.ziel-marke { position: absolute; left: 12px; top: 12px; z-index: 2; background: var(--accent-soft); color: var(--ink); border-radius: 12px; padding: 3px 10px; font: 400 12px/18px var(--font); pointer-events: none; }
+.ziel-marke { position: absolute; left: 12px; top: 12px; z-index: 2; background: var(--accent-soft); color: var(--ink); border-radius: 12px; padding: 3px 10px; font: 400 13px/18px var(--font); pointer-events: none; }
 .stufe-zeile { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
 .stufe-zeile .klein-feld { flex: 1; min-width: 0; }
 .vorschau.klein { width: 44px; height: 40px; border-radius: 8px; background: var(--row); display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; }
 .vorschau.klein img { max-width: 38px; max-height: 32px; }
-.textbtn.klein { min-height: 36px; font-size: 14px; justify-self: start; }
+.textbtn.klein { min-height: 36px; font-size: 16px; justify-self: start; }
 .modellzeile { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; column-gap: 12px; }
 .stufen-block { grid-column: 1 / -1; display: grid; gap: 6px; padding-left: 20px; }
 .stufen-block:empty { display: none; }
@@ -623,16 +623,16 @@ a.btn { text-decoration: none; }
 .sb-tasten { grid-column: 3; grid-row: 1; display: flex; gap: 4px; align-items: center; min-height: 32px; }
 .sb-tasten .mini-btn { width: 32px; height: 32px; font-size: 16px; }
 .sb-tasten .mini-btn::after { inset: -2px; }
-.sb-meta { grid-column: 2 / 4; grid-row: 2; font: 300 14px/1.35 var(--font); color: var(--grey); }
+.sb-meta { grid-column: 2 / 4; grid-row: 2; font: 300 16px/1.35 var(--font); color: var(--grey); }
 .sb-leistung { grid-column: 2 / 4; grid-row: 3; margin-top: 8px; width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--line); border-radius: 12px;
-  background: var(--surface); padding: 10px 12px; font: 300 15px/1.4 var(--font); color: var(--ink); }
+  background: var(--surface); padding: 10px 12px; font: 300 16px/1.4 var(--font); color: var(--ink); }
 .sb-leistung:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .sb-leistung::placeholder { color: var(--soft-grey); }
 .kette::before { top: 24px; }
 /* Kleine Feldbeschriftungen in Zeilen: normale Schreibweise wie die Zeile darüber, mit Abstand */
 .klein-feld { margin-top: 8px; gap: 4px; }
-.klein-feld > .beschr { font: 300 14px/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--grey); }
-.sb-neu { height: 20px; padding: 0 8px; margin-right: 6px; font-size: 11px; vertical-align: 1px; }
+.klein-feld > .beschr { font: 300 16px/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--grey); }
+.sb-neu { height: 20px; padding: 0 8px; margin-right: 6px; font-size: 13px; vertical-align: 1px; }
 
 /* Aufgeräumt: nur noch eine gestrichelte Linie im Zwilling, um Teile, die noch nicht gefertigt sind */
 .twin::before { display: none; }
@@ -645,7 +645,7 @@ a.btn { text-decoration: none; }
 /* ---------- Anmerkung: Taste im Feld des Bauteils ---------- */
 .bwell-rahmen { position: relative; }
 .anm-knopf { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 12px;
-  border: 0; border-radius: 22px; background: var(--accent); color: var(--surface); font: 400 15px/1 var(--font); }
+  border: 0; border-radius: 22px; background: var(--accent); color: var(--surface); font: 400 16px/1 var(--font); }
 .anm-knopf::after { content: ""; position: absolute; inset: -4px; }
 
 /* ---------- Verlauf: Stationen, die das Bauteil nicht betreffen, ausgegraut ---------- */
@@ -697,16 +697,16 @@ body { font-variant-numeric: tabular-nums; }
 
 /* Schrift: eine Familie für alles, Titel ohne Fettung */
 .titel, .btitel, .tid, .gm-karte h2, .scan-titel, .demo h1, .bezug .gross, .peek-row .ktitel { font-family: var(--font); letter-spacing: 0; }
-.titel { font-size: 32px; }
+.titel { font-size: 30px; }
 
 /* Labels in normaler Schreibweise; am Anfang einer Karte sind sie Abschnittstitel */
 .beschr, .karte > h2.ktitel:first-child, .hero .oben, .bezug .oben p, .scan-wer, .fab .lab, .tl-jetzt, .werk { text-transform: none; letter-spacing: 0; }
 .beschr { font: 400 13px/1.3 var(--font); color: var(--grey); }
 .demo > div:first-child .beschr { letter-spacing: 0; }
-.karte > h2.ktitel:first-child, .karte > p.beschr:first-child { font: 400 17px/1.3 var(--font); color: var(--ink); }
-.feld > .beschr { font: 400 15px/1.3 var(--font); color: var(--ink); }
+.karte > h2.ktitel:first-child, .karte > p.beschr:first-child { font: 400 16px/1.3 var(--font); color: var(--ink); }
+.feld > .beschr { font: 400 16px/1.3 var(--font); color: var(--ink); }
 .tl-jetzt { font: 400 13px/18px var(--font); }
-.hero .oben { font: 400 15px/1.3 var(--font); color: var(--grey); }
+.hero .oben { font: 400 16px/1.3 var(--font); color: var(--grey); }
 .werk { font: 400 16px/1.3 var(--font); color: var(--ink); }
 
 /* Kopf: erst was, dann wer, dann die Felder der Laufkarte */
@@ -714,8 +714,8 @@ body { font-variant-numeric: tabular-nums; }
 .kopf-l > .werk { order: 2; margin: 2px 0 0; }
 .kopf-l > .neben { order: 3; margin-top: 6px; }
 .lk { white-space: nowrap; margin-right: 10px; }
-.lk-n { font: 300 14px/1.3 var(--font); color: var(--grey); }
-.lk-w { font: 400 15px/1.3 var(--font); color: var(--ink); }
+.lk-n { font: 300 16px/1.3 var(--font); color: var(--grey); }
+.lk-w { font: 400 16px/1.3 var(--font); color: var(--ink); }
 
 /* Information auf dem Papier, getrennt durch eine Linie */
 .flaeche > .karte { background: transparent; border-radius: 0; padding: 16px 4px 6px; border-top: 1px solid var(--line); margin: 8px 0 0; }
@@ -728,7 +728,7 @@ body { font-variant-numeric: tabular-nums; }
 .twin { border-radius: 12px 12px 3px 3px; box-shadow: inset 0 0 0 5px var(--placeholder); }
 .twin[data-kennung] { margin-bottom: 40px; }
 .twin[data-kennung]::after { content: attr(data-kennung); position: absolute; left: 0; right: 0; top: 100%; height: 22px; border-radius: 0 0 10px 10px;
-  background: var(--placeholder); color: var(--grey); text-align: center; font: 400 12px/22px var(--font); letter-spacing: .06em; pointer-events: none; }
+  background: var(--placeholder); color: var(--grey); text-align: center; font: 400 13px/22px var(--font); letter-spacing: .06em; pointer-events: none; }
 .twin.traeger-sel, .screen.stellenwahl .twin { box-shadow: inset 0 0 0 5px var(--placeholder), 0 0 0 2.5px var(--ink); }
 .bwell { border-radius: 12px; }
 
@@ -754,7 +754,7 @@ body { font-variant-numeric: tabular-nums; }
 .stufe-knopf:disabled { opacity: .35; cursor: default; }
 /* Kleine Stationsnummer in Zeilen */
 .knoten-klein { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
-  box-shadow: inset 0 0 0 1.3px var(--part-line); font: 400 12px/1 var(--font); color: var(--ink); }
+  box-shadow: inset 0 0 0 1.3px var(--part-line); font: 400 13px/1 var(--font); color: var(--ink); }
 /* Die gewählte Stelle bleibt markiert, das Blatt darunter bleibt bedienbar */
 .kreis { pointer-events: none; }
 /* Was jetzt zu tun ist, steht über dem Zwilling */
@@ -767,9 +767,9 @@ body { font-variant-numeric: tabular-nums; }
    Weitere Aufgaben als Zeilen, Zustände ruhig, der Hintergrund grau überschrieben.
    ========================================================================= */
 .fokus { display: grid; gap: 8px; margin: 2px 0 18px; }
-.f-fluss { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 14px/1.3 var(--font); color: var(--grey); }
+.f-fluss { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 16px/1.3 var(--font); color: var(--grey); }
 .f-punkt { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
-.fokus .f-knopf { height: 58px; font-size: 18px; }
+.fokus .f-knopf { height: 58px; font-size: 20px; }
 .fokus .f-zweit { justify-self: center; min-height: 40px; }
 /* Zustand: nur Auskunft, ruhig */
 .zustand { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: 2px 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-taste);
@@ -777,14 +777,14 @@ body { font-variant-numeric: tabular-nums; }
 .zustand .chip { flex: 0 0 auto; }
 .z-rest { display: grid; gap: 2px; min-width: 0; }
 .z-titel { font: 400 16px/1.25 var(--font); }
-.z-text { font: 300 14px/1.35 var(--font); color: var(--grey); }
+.z-text { font: 300 16px/1.35 var(--font); color: var(--grey); }
 .zeile.ruhig .text { color: var(--grey); font-weight: 400; }
 /* Hintergrund: Aufträge und Arbeitsschritte, grau überschrieben */
-.karte.hintergrund > .ktitel:first-child { font: 400 14px/1.3 var(--font); color: var(--grey); }
+.karte.hintergrund > .ktitel:first-child { font: 400 16px/1.3 var(--font); color: var(--grey); }
 /* Stufe wählen: Name und kurze Beschreibung */
 .stufe-knopf .rest { display: grid; gap: 2px; }
-.stufe-knopf .ktitel { font: 400 17px/1.2 var(--font); }
-.stufe-knopf .neben { font-size: 14px; }
+.stufe-knopf .ktitel { font: 400 16px/1.2 var(--font); }
+.stufe-knopf .neben { font-size: 16px; }
 /* Zwilling: jedes Bauteil als eingefrorene 3D-Ansicht. Liegt im Träger: neutral. Noch nicht gefertigt: durchscheinend.
    Das Bauteil, das die Station jetzt fertigt, bearbeitet oder fügt: orange schattiert und leicht pulsierend. Keine Rahmen. */
 .twin g.geplant image { opacity: .3; }
@@ -797,18 +797,18 @@ body { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .twin g.mein.aktiv, .twin g.entsteht, .twin g.bearbeiten { animation: none !important; } }
 .twin .trenner { stroke: var(--line); }
 .teil-marke { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  padding: 2px 8px 2px 6px; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); font: 400 12px/16px var(--font); }
+  padding: 2px 8px 2px 6px; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); font: 400 13px/16px var(--font); }
 .teil-marke i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); flex: 0 0 auto; }
 .teil-marke.aktiv i { background: var(--accent); }
 /* Eigener Schritt: großer Kreis neben dem Verfahren, derselbe Kreis in der Kette und im Verlauf */
 .kopf-l > .schritt-zeile { order: 2; display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
 .schritt-zeile .lk-n { font: 400 16px/1.3 var(--font); color: var(--grey); }
-.schritt-kreis { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 400 17px/1 var(--font);
+.schritt-kreis { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 400 16px/1 var(--font);
   background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
 .schritt-kreis.n-jetzt { background: var(--accent); color: var(--surface); box-shadow: none; }
 .schritt-kreis.n-fertig { background: var(--ink); color: var(--surface); box-shadow: none; }
 .schritt-kreis.n-lieferung { box-shadow: none; border: 2px dashed var(--accent); }
-.tl-node.n-mein span { width: 36px; height: 36px; font: 400 15px/1 var(--font); }
+.tl-node.n-mein span { width: 36px; height: 36px; font: 400 16px/1 var(--font); }
 .tl-node.n-mein.n-offen span, .knoten.n-mein.n-offen { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
 .tl-node.n-mein.n-lieferung span { border-width: 2px; }
 .vrow .rest { display: grid; gap: 1px; }
@@ -819,18 +819,18 @@ body { font-variant-numeric: tabular-nums; }
 /* Zustand mit Stand je Station: was bestätigt ist, was aussteht */
 .zustand .z-rest { flex: 1; }
 .z-zeilen { display: grid; gap: 4px; margin-top: 8px; }
-.z-zeile { display: flex; justify-content: space-between; gap: 12px; font: 300 14px/1.35 var(--font); color: var(--ink); }
+.z-zeile { display: flex; justify-content: space-between; gap: 12px; font: 300 16px/1.35 var(--font); color: var(--ink); }
 .z-zeile .z-ok { color: var(--grey); }
 .z-zeile .z-offen { font-weight: 400; }
 .z-zeile .z-frage { font-weight: 400; color: var(--frage); }
 /* Assistent: Werkstätten mit 3D-Daten und Unterlagen */
 .sb-daten { grid-column: 2 / 4; grid-row: 3; margin-top: 10px; display: grid; gap: 10px; }
 .sb-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sb-knoepfe .btn { min-height: 42px; font-size: 15px; padding: 0 8px; }
+.sb-knoepfe .btn { min-height: 42px; font-size: 16px; padding: 0 8px; }
 .pdatei { display: grid; grid-template-columns: 44px minmax(0, 1fr) 32px; gap: 10px; align-items: start; }
 .pdatei .rest { display: grid; gap: 6px; min-width: 0; }
 .pdatei .rest > .text { min-height: 40px; display: flex; align-items: center; overflow-wrap: anywhere; }
-.pdatei input, .pdatei select { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-feld); padding: 0 10px; background: var(--surface); color: var(--ink); font: 300 15px/1.2 var(--font); }
+.pdatei input, .pdatei select { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-feld); padding: 0 10px; background: var(--surface); color: var(--ink); font: 300 16px/1.2 var(--font); }
 .pdatei input:focus, .pdatei select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .pdatei .mini-btn { width: 32px; height: 32px; margin-top: 4px; }
 .vorschau.klein.dok { color: var(--grey); }
@@ -853,7 +853,7 @@ body { font-variant-numeric: tabular-nums; }
 .twin .beilage-box { fill: var(--surface); stroke: var(--grey); stroke-width: 1.2px; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .twin g.beilage.mein .beilage-box { stroke: var(--ink); stroke-width: 1.6px; }
 .twin g.beilage.mein.aktiv .beilage-box { stroke: var(--accent); }
-.beilage-name { position: absolute; z-index: 1; transform: translate(-50%, -50%); pointer-events: none; text-align: center; font: 400 12px/1.2 var(--font); color: var(--ink); overflow-wrap: anywhere; }
+.beilage-name { position: absolute; z-index: 1; transform: translate(-50%, -50%); pointer-events: none; text-align: center; font: 400 13px/1.2 var(--font); color: var(--ink); overflow-wrap: anywhere; }
 /* Ebene im Zwilling */
 .zw-ebene { margin: 0 0 10px; }
 .p-suche { margin-top: 12px; }
@@ -869,9 +869,9 @@ body { font-variant-numeric: tabular-nums; }
 .mkopf { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
 .mkopf .neben { margin: 0; }
 .mfluss { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; margin-right: 8px; }
-.mk { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font: 400 12px/1 var(--font); color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.mpfeil { color: var(--grey); font: 400 14px/1 var(--font); }
-.z-text .mfluss .mk { width: 20px; height: 20px; font-size: 11px; }
+.mk { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font: 400 13px/1 var(--font); color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mpfeil { color: var(--grey); font: 400 16px/1 var(--font); }
+.z-text .mfluss .mk { width: 20px; height: 20px; font-size: 13px; }
 /* Grundfarbe: Auftraggeber kühl, Werkstätten warm, beides gedämpft */
 
 /* Auf dem Desktop ist die Seite weiß; die Farbe der Rolle hat nur der Bildschirm */
@@ -883,14 +883,14 @@ body { background: var(--surface); }
 }
 /* Schilder der Werkstatt: nur Text, unten im Träger, mittig im Fach */
 .teil-marke { display: block; transform: translate(-50%, -50%); padding: 0 2px; background: none; box-shadow: none; border-radius: 0;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: var(--ink); font: 400 12px/16px var(--font); }
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: var(--ink); font: 400 13px/16px var(--font); }
 .teil-marke i { display: none; }
 
 /* Steuerung: letzte Scans */
 .scanliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .scanliste li { display: grid; gap: 1px; font-size: 13px; line-height: 1.3; padding: 6px 0; border-top: 1px solid var(--line); }
 .scanliste li:first-child { border-top: 0; }
-.scanliste small { color: var(--grey); font-size: 12px; }
+.scanliste small { color: var(--grey); font-size: 13px; }
 
 /* In der Präsentation eingebettet: ohne Steuerung, die Folien steuern */
 .praes-eingebettet .steuerung-knopf, .praes-eingebettet .demo-auf { display: none !important; }
@@ -920,14 +920,14 @@ body, .phone { background: var(--paper); }
 
 /* Zusagen: ein Kreis, so weit gefüllt, wie Betriebe zugesagt haben */
 .zusage { display: flex; align-items: center; gap: 16px; margin: 4px 4px 22px; }
-.zusage .z-titel { font: 400 19px/1.25 var(--font); color: var(--ink); }
+.zusage .z-titel { font: 400 20px/1.25 var(--font); color: var(--ink); }
 .ring { position: relative; display: inline-grid; place-items: center; width: 60px; height: 60px; flex: 0 0 auto; }
 .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ring-spur { fill: none; stroke: var(--main); stroke-width: 3.6; }
 .ring-wert { fill: none; stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; }
-.ring b { position: relative; font: 400 15px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ring b { position: relative; font: 400 16px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
 .zeile .ring { width: 38px; height: 38px; margin-left: 8px; }
-.zeile .ring b { font-size: 11px; }
+.zeile .ring b { font-size: 13px; }
 
 /* Zustand ohne Rahmen */
 .zustand { border: 0; padding: 0; margin: 2px 4px 22px; }
@@ -1011,7 +1011,7 @@ body { font-weight: 400; letter-spacing: 0; }
 /* Tasten: kleiner, leichter */
 .btn { height: 48px; min-height: 48px; font: 400 16px/20px var(--font); border-radius: 10px; }
 .btn.pri { font: 400 16px/20px var(--font); letter-spacing: 0; }
-.fokus .f-knopf { height: 52px; font-size: 17px; }
+.fokus .f-knopf { height: 52px; font-size: 16px; }
 .seg button { font-weight: 400; }
 .seg button[aria-pressed="true"] { font-weight: 400; box-shadow: inset 0 -2px 0 var(--accent); }
 /* Zusagen-Kreis fein */
@@ -1119,7 +1119,7 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 /* Die Handlung füllt ihr Band ganz */
 .flaeche > .fokus { padding: 0; gap: 0; background: var(--paper); }
 .fokus .f-fluss { padding: 14px 20px 12px; }
-.fokus .f-knopf { height: 64px; min-height: 64px; width: 100%; margin: 0; font-size: 17px; }
+.fokus .f-knopf { height: 64px; min-height: 64px; width: 100%; margin: 0; font-size: 16px; }
 .fokus .f-zweit { margin: 4px 20px 10px; }
 .flaeche > .fokus + .fokus { border-top: 1px solid rgba(255, 255, 255, .3); }
 /* Offene Meldungen: eine Fläche über die ganze Breite, Zeilen ohne eigenen Rahmen */
@@ -1135,7 +1135,7 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .b-unterlagen { background: var(--main); padding-top: 18px; padding-bottom: 12px; }
 .b-unterlagen .blatt-kopf { padding-bottom: 6px; }
 .b-unterlagen .blatt-kopf .neben { display: none; }
-.b-unterlagen .btitel { font: 300 22px/1.2 var(--font); }
+.b-unterlagen .btitel { font: 300 20px/1.2 var(--font); }
 .b-unterlagen .karte { background: none; border-top: 1px solid rgba(0, 0, 0, .08); padding: 14px 0 8px; margin: 0; }
 .b-unterlagen .fusszeile { position: static; background: none; padding: 12px 0 4px; margin: 0; }
 .b-unterlagen .feld textarea, .b-unterlagen .feld input, .b-unterlagen .feld select { background: var(--paper); }
@@ -1182,6 +1182,19 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .b-unterlagen .karte > h2.ktitel:first-child { font: 400 13px/1.3 var(--font); color: var(--grey); margin: 8px 0 2px; }
 .flaeche > .b-tasten { padding: 0; background: var(--main); }
 .b-tasten .btn { height: 56px; min-height: 56px; background: var(--mid); }
+
+/* =========================================================================
+   Fassung 10: Stationen in Farbe (erledigt Grün, jetzt Signalrot, offen Beige); Linien neutral
+   ========================================================================= */
+.tl-node span, .n-offen span, .knoten.n-offen, .tl-node.n-mein.n-offen span, .knoten-klein, .mk, .bk span, .b-traeger .tl-node span { background: var(--beige); color: var(--ink); box-shadow: none; }
+.n-fertig span, .knoten.n-fertig, .kglied .knoten.n-fertig, .stationsblock .knoten.n-fertig, .schritt-kreis.n-fertig, .b-traeger .n-fertig span { background: var(--gruen); color: var(--ink); }
+.n-jetzt span, .knoten.n-jetzt, .schritt-kreis.n-jetzt, .b-traeger .n-jetzt span { background: var(--rot); color: #fff; }
+.n-lieferung span, .knoten.n-lieferung, .schritt-kreis.n-lieferung { background: var(--beige); border: 1.5px dashed var(--rot); }
+.schritt-kreis { background: var(--beige); box-shadow: none; }
+.tl-track, .b-traeger .tl-track { background: var(--mittel); }
+.tl-track i { background: var(--dunkel); }
+.twin[data-kennung] { margin-bottom: 0; }
+.k-meldungen .mk, .zustand.z-stopp .mk, .zustand.z-entscheidung .mk { background: #fff; }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -1706,6 +1719,42 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .leaflet-tooltip.km-tipp { border: 0; border-radius: 0 !important; box-shadow: none; background: rgba(255, 255, 255, .92); color: var(--ink); font: 400 12px/1.3 var(--font); padding: 3px 7px; }
 .leaflet-tooltip.km-tipp::before { display: none; }
 .spalten > .spalte.s-netzkarte:last-child:not(:only-child) { flex: 1 1 auto; }
+
+/* =========================================================================
+   Fassung 10: Zwei Spalten, Liste und Inhalt. Im Projekt stehen die Schritte untereinander,
+   der aktuelle grau und unten mit seiner Handlung; der nächste erscheint darunter.
+   Stationsnummern in Farbe: erledigt Grün, jetzt Signalrot, offen Beige.
+   ========================================================================= */
+.spalten > .spalte:not(:last-child) { flex: 0 0 300px; }
+.spalten > .spalte:last-child:not(:only-child) { flex: 1 1 auto; }
+.spalten > .s-netzliste:not(:last-child) { flex: 0 0 340px; }
+.spalten > .spalte > * { flex-shrink: 0; }
+.spalten > .spalte > .pf-fuss:last-child { position: static; margin: 24px -24px 0; }
+/* Projekt als Folge von Schritten */
+.spalten > .s-projekt { padding: 28px 0 0; background: var(--paper); }
+.s-projekt > .pf-titelzeile { padding: 0 32px; margin-bottom: 16px; }
+.schritt { padding: 24px 32px 28px; }
+.schritt.fertig { background: var(--paper); box-shadow: inset 0 1px 0 var(--line); }
+.schritt.jetzt { background: var(--main); flex: 1 0 auto; }
+.spalten > .s-projekt > .schritt.jetzt:last-child { margin-bottom: 0; }
+.s-kopf { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; }
+.s-kopf h2 { margin: 0; font: 300 22px/1.2 var(--font); color: var(--ink); }
+.s-aendern { margin-left: auto; font-size: 14px; }
+.schritt .pf-fuss { display: flex; gap: 0; margin: 28px -32px -28px; padding: 0; }
+.schritt .pf-fuss .pf-btn { flex: 1 1 0; height: 56px; font: 400 16px var(--font); }
+.s-fertig.s-endmodell { display: flex; align-items: center; gap: 24px; }
+.s-fertig .pf-bild.zus { width: 160px; height: 110px; }
+.schritt .s-teile { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 24px; }
+.schritt .pf-karte:last-child { margin-bottom: 0; }
+
+/* Stationsnummern in Farbe */
+.pf-k { background: var(--beige); color: var(--ink); box-shadow: none; }
+.pf-k.fertig, .pf-stepper li.fertig .pf-k, .pf-station.ok .pf-k { background: var(--gruen); color: var(--ink); }
+.pf-k.jetzt, .pf-stepper li.jetzt .pf-k { background: var(--rot); color: #fff; }
+.km-marke span { background: var(--beige); color: var(--ink); }
+.km-marke.km-a span { background: #fff; }
+.km-marke.km-betrieb span { background: var(--dunkel); }
+.spalten > .spalte { position: relative; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -2054,6 +2103,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-seg button { flex: 0 0 auto; padding: 4px 0; height: auto; color: var(--grey); }
 .web-seg button[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--rot); }
 .web-form-karte .pf-feld input, .web-form-karte .pf-feld select { background: transparent; border-bottom: 1px solid var(--mittel); padding-left: 0; }
+/* Nummern in Farbe: Beige, erledigt Grün, aktuell Signalrot */
+.web-k, .web-k.gross { background: var(--beige); color: var(--ink); box-shadow: none; }
+.film__punkt { background: var(--beige); border-color: var(--beige); color: var(--ink); }
+.film__punkt.fertig { background: var(--gruen); border-color: var(--gruen); color: var(--ink); }
+.film__punkt.an { background: var(--rot); border-color: var(--rot); color: #fff; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rot); }
+.film__k { background: var(--rot); color: #fff; }
 </style>
 </head>
 <body>
@@ -2553,7 +2608,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const teile = liste.map(b => {
       const P = lage.get(b.id);
       if (!P || (zeigen && !zeigen.has(b.id))) return "";
-      const da = vorhanden(a, b, v), stufe = da ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0];
+      if (!vorhanden(a, b, v)) return "";
+      const da = true, stufe = da ? aktuelleStufe(a, b, v) : stufenVon(a, b)[0];
       const L = stufenRect(b, stufe, P);
       const x = L.x, y = L.y * TH / 100, w = L.w, h = L.h * TH / 100, s = sel === b.id;
       const auf = fuerWerk ? teilAufgabe(a, b, qMe) : null, kl = !fuerWerk ? "" : auf ? ` mein${aktiv ? " aktiv" : ""}` : " fremd";
@@ -2565,7 +2621,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         orange = eigen || bearbeiten; kls = eigen ? " entsteht" : bearbeiten ? " bearbeiten" : "";
       }
       if (b.art === "beilage") return `<g class="beilage${kls}"><rect class="beilage-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ry="2"/></g>`;
-      const farbe = orange ? "orange" : "neutral", W = Math.max(8, Math.round(w * PXU)), H = Math.max(8, Math.round(h * PXU));
+      const farbe = "neutral", W = Math.max(8, Math.round(w * PXU)), H = Math.max(8, Math.round(h * PXU));
       const mid = b.form === "modell" ? stufe.modell : koerperId(b, w, h);
       const bild = standbildVon(mid, W, H, farbe) || (b.form === "modell" ? stufe.draufsicht : "");
       if (bild) return `<g data-bt="${b.id}" class="${da ? "da" : "geplant"}${kls}"><image class="teil-bild" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="${farbe}" data-modell="${mid}"/></g>`;
@@ -2930,17 +2986,17 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     } else {
       kopf = kopfTraeger(a) + jetztBereich(a);
     }
-    const { vz, eigene, zeigen } = zwSicht(a);
+    const { vz } = zwSicht(a), zeigen = null, eigene = [];
     const ebenen = eigene.length ? `<div class="seg stufen-seg zw-ebene" role="group" aria-label="Ebene im Zwilling">
         <button type="button" data-act="zw-ebene" data-e="eigen" aria-pressed="${!!zeigen}">Ihre Bauteile</button>
         <button type="button" data-act="zw-ebene" data-e="alle" aria-pressed="${!zeigen}">Ganzer Träger</button></div>` : "";
-    const pinL = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x) && (!zeigen || !x.bauteil || zeigen.has(x.bauteil))).map(x => { const q = pinPos(a, x, vz); return q ? { m: x, x: q.x, y: q.y } : null; }).filter(Boolean);
+    const pinL = a.anmerkungen.filter(x => (!rueck || x.von <= v) && imZwilling(a, x) && (!x.bauteil || (a.bauteile.find(q => q.id === x.bauteil) && vorhanden(a, a.bauteile.find(q => q.id === x.bauteil), vz)))).map(x => { const q = pinPos(a, x, vz); return q ? { m: x, x: q.x, y: q.y } : null; }).filter(Boolean);
     nebeneinander(pinL, { x: 9, y: 11 }, 9);
     const pins = pinL.map(e => pinHtml(a, e.m, e)).join("");
     const traegerSel = ui.kreismenue && !ui.kreismenue.bauteil ? " traeger-sel" : "";
-    const kennung = a.traeger ? a.traeger + (vz !== v ? ", Stand bei Ankunft" : "") : "";
+    const kennung = "";
     const ende = !rueck && zeigtEndmodell(a, vz);
-    const inhalt = ende ? endmodellSvg(a) : `${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, zeigtZiel(a) && v === j, zeigen)}${teilMarken(a, vz)}${beilageNamen(a, vz, zeigen)}${pins}`;
+    const inhalt = ende ? endmodellSvg(a) : `${zwillingSvg(a, ui.kreismenue && ui.kreismenue.bauteil, vz, false, zeigen)}${beilageNamen(a, vz, zeigen)}${pins}`;
     const twin = ebenen + `<div class="twin${traegerSel}${ende ? " zeigt-ende" : ""}" id="twin"${kennung ? ` data-kennung="${esc(kennung)}"` : ""} data-twin="traeger" role="group" aria-label="${ende ? `Endmodell ${esc(a.titel)}` : `Zwilling des Trägers ${a.traeger}${vz !== v ? ", Stand bei Ankunft" : ""}`}">${inhalt}</div>`;
     let unten;
     if (ui.kreismenue) {
@@ -2961,7 +3017,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     /* Träger und Kette als ein Band; im Rückblick steht die Kette unten bei den Meldungen */
     const band = `<section class="band b-traeger">${twin}${!rueck && !ui.kreismenue && !ui.modus ? zeitleiste(a) : ""}</section>`;
     const doks = !rueck && !ui.kreismenue && !ui.modus && ui.blatt === "zu" && state.ich !== "LOG" ? blattUnterlagen(a) : null;
-    const unterlagen = doks ? `<section class="band b-unterlagen">${doks.kopf}${doks.body}</section>` : "";
+    const unterlagen = doks && doks.body.trim() ? `<section class="band b-unterlagen">${doks.kopf}${doks.body}</section>` : "";
     return kopf + band + unterlagen + unten + `<div class="platz${ui.blatt !== "zu" ? " gross" : ""}"></div>`;
   }
 
@@ -5435,7 +5491,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (state.ich === "LOG" || !cur()) { oeffneUnterlagen(); ui.blattHoehe = "voll"; render(); break; }
         ui.ebene = "traeger"; ui.ansicht = null; ui.blatt = "zu"; ui.unterlagenVon = null; ui.kreismenue = null; ui.modus = null;
         render();
-        requestAnimationFrame(() => { const u = $("#flaeche .b-unterlagen"); if (u) u.scrollIntoView({ block: "start", behavior: "smooth" }); });
+        requestAnimationFrame(() => { const f = $("#flaeche"), u = f && $(".b-unterlagen", f); if (u) f.scrollTo({ top: u.offsetTop, behavior: "smooth" }); });
         break;
       }
       case "annehmen-auf": ui.blatt = "annehmen"; ui.blattHoehe = "voll"; render(); break;
@@ -6219,7 +6275,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212174922";
+  const BUILD = "20261212182801";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6548,6 +6604,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (seite === null) storyUpdate();
     if (pf.seite === "anfrage") pf3dBinden();
     kartenZeichnen();
+    const sj = el.querySelector(".schritt.jetzt"), nr = sj ? +sj.dataset.schritt : -1;
+    /* Nur die Spalte scrollt, nicht die ganze Seite */
+    if (sj && el._schritt != null && nr > el._schritt) requestAnimationFrame(() => { const col = sj.closest(".spalte"); if (col) col.scrollTo({ top: sj.offsetTop - 12, behavior: "smooth" }); });
+    el._schritt = nr;
     const P = pfProjekt();
     clearTimeout(pfUhr);
     if (P && P.status === "suche" && pf.seite === "projekt" && Date.now() - (P.sucheStart || 0) < SUCHE_MS + 200) pfUhr = setTimeout(renderPlattform, 160);
@@ -6620,12 +6680,23 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       <ol class="s-teile">${K.stationen.map((st, i) => `<li><span class="pf-zt">${i + 1} ${esc(st.verfahren)}</span><span class="pf-neben">${esc(WERK[st.w].name)}</span></li>`).join("")}</ol>` : ""; }
     return `<section class="spalte s-zus"><button class="s-zurueck" type="button" data-act="pf-schritt" data-z="${["entwurf", "bestandteile", "ketten"][k]}">${kopf}${inhalt}</button></section>`;
   }
+  /* Erledigter Schritt: was entschieden ist, darunter „Ändern“ */
+  function schrittFertig(P, k) {
+    if (k === 0) return `<div class="s-fertig s-endmodell">${bildTag(P.ende, 200, 140, "zus")}<div><p class="pf-zt">${esc(P.titel || "Neues Projekt")}</p><p class="pf-neben">${P.stueckzahl} Stück</p></div></div>`;
+    if (k === 1) return `<ul class="s-teile s-fertig">${P.teile.map(t => `<li><span class="pf-zt">${esc(t.name || stoffVon(t))}</span><span class="pf-neben">${esc(stoffVon(t))}, ${esc([ENTSTEHT[t.art]].concat(t.zust.map(z => ZUSTAND[z.art])).filter(Boolean).join(" → "))}</span></li>`).join("")}</ul>`;
+    const K = P.varianten[P.wahl];
+    return K ? `<div class="s-fertig"><p class="pf-zt">${esc(K.name)}</p><p class="pf-neben">${K.tage} Arbeitstage, ${K.kosten.toLocaleString("de-DE")} € je Stück, ${K.transporte} Transporte</p></div>` : "";
+  }
   function seiteProjekt(P) {
     if (P.status === "gesendet") return seiteKette(P);
     const i = { entwurf: 0, bestandteile: 1, suche: 2, ketten: 2, gewaehlt: 3 }[P.status];
-    const vorher = [0, 1, 2].filter(k => k < i).map(k => schrittZusammen(P, k)).join("");
-    const kopf = `${i === 0 ? `<div class="pf-titelzeile"><h1>${esc(P.titel || "Neues Projekt")}</h1></div>` : ""}<p class="s-nr">${i + 1} ${SCHRITTE[i][1]}</p>`;
-    return vorher + spalte("s-jetzt", seiteSchritt(P, kopf));
+    const baender = [];
+    for (let k = 0; k <= i; k++) {
+      const jetzt = k === i;
+      const kopf = `<div class="s-kopf"><span class="pf-k ${jetzt ? "jetzt" : "fertig"}">${k + 1}</span><h2>${SCHRITTE[k][1]}</h2>${jetzt ? "" : `<button class="pf-link s-aendern" type="button" data-act="pf-schritt" data-z="${["entwurf", "bestandteile", "ketten"][k]}">Ändern</button>`}</div>`;
+      baender.push(`<section class="schritt ${jetzt ? "jetzt" : "fertig"}" data-schritt="${k}">${kopf}${jetzt ? seiteSchritt(P, "") : schrittFertig(P, k)}</section>`);
+    }
+    return spalte("s-projekt", `<div class="pf-titelzeile"><h1>${esc(P.titel || "Neues Projekt")}</h1></div>${baender.join("")}`);
   }
   function seiteSchritt(P, kopf) {
     if (P.status === "entwurf") {
