@@ -138,6 +138,9 @@ button { cursor: pointer; }
 .einrichten .leise-knopf { border: 0; background: none; padding: 6px 0; color: var(--tinte); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 .einrichten .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 8px; }
 .einrichten .fertig { padding: 8px 0 24px; }
+.ausrichten { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: center; }
+.ausrichten img { width: 240px; height: 150px; object-fit: contain; background: var(--papier); display: block; }
+.dreh-knoepfe { display: grid; justify-items: start; gap: 2px; }
 
 body.modus-start .kopf, body.modus-start #bild, body.modus-start .storyboard, body.modus-start .leiste, body.modus-start .geraet { visibility: hidden; }
 body.modus-folien .kopf { display: none; }
@@ -323,7 +326,11 @@ body.modus-einrichten .einrichten { display: block; }
     if (!K.stationen.some(s => s.nr === konfig.station)) konfig.station = K.stationen[Math.min(1, K.stationen.length - 1)].nr;
     konfigSpeichern();
     const vorher = K.stationen.filter(s => s.nr < konfig.station);
-    el.innerHTML = `<section><h2>Kette</h2><div class="wahl">${vorb.ketten.map((k, i) => `<label><input type="radio" name="kette" value="${i}" ${i === konfig.kette ? "checked" : ""}>
+    el.innerHTML = `<section><h2>Endmodell ausrichten</h2><div class="ausrichten">${vorb.bild ? `<img src="${vorb.bild}" alt="Endmodell">` : ""}
+        <div class="dreh-knoepfe"><button class="leise-knopf" type="button" data-a="drehen" data-achse="x">Nach vorn kippen</button>
+        <button class="leise-knopf" type="button" data-a="drehen" data-achse="z">Zur Seite kippen</button>
+        <button class="leise-knopf" type="button" data-a="drehen" data-achse="y">Um die Hochachse drehen</button></div></div></section>
+      <section><h2>Kette</h2><div class="wahl">${vorb.ketten.map((k, i) => `<label><input type="radio" name="kette" value="${i}" ${i === konfig.kette ? "checked" : ""}>
         <span>${esc(k.name)}<small>${k.stationen.length} Schritte, ${k.tage} Arbeitstage</small></span></label>`).join("")}</div></section>
       <section><h2>Gezeigter Schritt</h2><div class="wahl">${K.stationen.map(s => `<label><input type="radio" name="station" value="${s.nr}" ${s.nr === konfig.station ? "checked" : ""}>
         <span>${s.nr} ${esc(s.verfahren)}<small>${esc(s.name)}</small></span></label>`).join("")}</div></section>
@@ -354,6 +361,11 @@ body.modus-einrichten .einrichten { display: block; }
     if (b.dataset.a === "neu") { konfig.anmerkungen.push({ von: 1, teil: vorb.teile[0] || "", text: "" }); konfigSpeichern(); einrichtenZeichnen(); }
     else if (b.dataset.a === "weg") { konfig.anmerkungen.splice(+b.closest(".notiz").dataset.i, 1); konfigSpeichern(); einrichtenZeichnen(); }
     else if (b.dataset.a === "fertig") { await vorbereitungHolen(); startZeigen(); }
+    else if (b.dataset.a === "drehen") {
+      b.disabled = true;
+      try { await befehl(WEB, "endmodellDrehen", { achse: b.dataset.achse }); await vorbereitungHolen(); } catch (err) { console.warn(err); }
+      einrichtenZeichnen();
+    }
   });
   /* Ändert sich die Vorbereitung links, rechnet die rechte Seite neu */
   let vorbUhr = null;
@@ -430,17 +442,18 @@ body.modus-einrichten .einrichten { display: block; }
     zeichnen(false);
   }
   const rolleWeb = (nr, rolle, a) => befehl(WEB, "folie", { nr, handy: { rolle, auftrag: a && a.id } });
-  const projektAnsicht = () => befehl(WEB, "ansicht", { konto: "AG", seite: "projekt", projekt: projektId(), angemeldet: true });
+  const projektAnsicht = () => (projekt() ? befehl(WEB, "ansicht", { konto: "AG", seite: "projekt", projekt: projektId(), angemeldet: true }) : Promise.resolve());
+  /* Die Website beginnt auf der Startseite mit dem Video; das Projekt legt der Auftraggeber dort selbst an */
+  const startAnsicht = () => befehl(WEB, "ansicht", { konto: "AG", seite: "start", angemeldet: true });
   async function f1() {
     setzeGeraete({});
-    await projektAnsicht();
+    await startAnsicht();
     await rolleWeb(1, "AG");
   }
   /* Die Plattform zeichnet sich unten als Rechteck, daraus wächst die Website nach oben */
   async function f2(vor) {
     setze("a", null); setze("b", null);
-    if (vor && vorigeFolie === 0) setze("web", WEB_GROSS, { von: WEB_KLEIN, unsichtbar: true, nach: 1500 }); else setze("web", WEB_GROSS);
-    await projektAnsicht();
+    if (vor && vorigeFolie === 0) { setze("web", WEB_GROSS, { von: WEB_KLEIN, unsichtbar: true, nach: 1500 }); await startAnsicht(); } else setze("web", WEB_GROSS);
     await rolleWeb(2, "AG");
   }
   async function f3() { setzeGeraete({ web: WEB_GROSS }); await rolleWeb(3, "AG"); }
@@ -448,18 +461,25 @@ body.modus-einrichten .einrichten { display: block; }
     setzeGeraete({ web: WEB_GROSS });
     await projektAnsicht();
     await rolleWeb(4, "AG", auftrag());
-    zusagenPlanen();
+    zusagenPlanen(500);
   }
-  /* Die Betriebe sagen nacheinander zu */
-  function zusagenPlanen() {
+  /* Die Betriebe sagen nacheinander zu (nachdem die Daten angekommen sind) */
+  function zusagenPlanen(verz) {
     zusagenUhr.forEach(clearTimeout); zusagenUhr = [];
     const a = auftrag();
     if (!a || !a.vorbereitung) return;
-    a.stationen.filter(q => !q.bestaetigt).forEach((q, i) => zusagenUhr.push(setTimeout(() => { if (folie === 3) befehl(WEB, "zusagenEine", { nr: q.nr }).catch(() => {}); }, 500 + i * 480)));
+    a.stationen.filter(q => !q.bestaetigt).forEach((q, i) => zusagenUhr.push(setTimeout(() => { if (folie === 3) befehl(WEB, "zusagenEine", { nr: q.nr }).catch(() => {}); }, verz + i * 480)));
+  }
+  /* Weiter ohne alle Zusagen: die übrigen sagen sofort zu, damit es weitergehen kann */
+  function restZusagen() {
+    const a = auftrag();
+    if (a && a.vorbereitung && a.stationen.some(q => !q.bestaetigt)) return befehl(WEB, "zusagenAndere", { nr: -1 }).catch(() => {});
+    return Promise.resolve();
   }
   const alsAG = a => befehl(HA, "handy", { rolle: "AG", auftrag: a && a.id, ebene: "alle" });
   /* Die Website kehrt in ihr Rechteck zurück; das Handy wächst aus dem Strich-Handy der zweiten Sequenz */
   async function f5(vor) {
+    await restZusagen();
     const a = auftrag();
     setze("web", WEB_KLEIN, { dannWeg: 1100 }); setze("b", null);
     if (vor) setze("a", MITTE, { von: HANDY_S2, unsichtbar: true, nach: 1700 }); else setze("a", MITTE, { langsam: true });
@@ -543,7 +563,7 @@ body.modus-einrichten .einrichten { display: block; }
   function ereignisse(alt, neu) {
     if (!alt) return;
     const a0 = alt.auftraege[0], a1 = neu.auftraege[0];
-    if (!a0 && a1) { datenFliegen(); if (folie === 3) zusagenPlanen(); }
+    if (!a0 && a1) { datenFliegen(); if (folie === 3) zusagenPlanen(2200); }
     if (a0 && a1 && !a0.traeger && a1.traeger) handyMeldung(HA, `Träger ${a1.traeger} gekoppelt`, `Auftrag ${a1.id}, ${a1.titel}`);
   }
 
@@ -781,7 +801,7 @@ body.modus-einrichten .einrichten { display: block; }
   /* Die 3D-Daten wandern von der Plattform zu jedem Betrieb der Kette */
   function datenFliegen() {
     const P = projekt();
-    if (!P || folie < 2 || folie > 3) return;
+    if (!P || folie < 1 || folie > 3) return;
     const wahl = P.wahl != null ? P.wahl : 0, K = (P.varianten || [])[wahl];
     if (!K) return;
     const jetzt = performance.now();
@@ -805,7 +825,9 @@ body.modus-einrichten .einrichten { display: block; }
   }
   function betriebe(neu) {
     const P = projekt(), a = auftrag(), st = P ? P.status : "", V = (P && P.varianten) || [];
-    if (folie < 2) { kreise.forEach((k, key) => aus(key, 400)); return; }
+    /* Die Betriebe erscheinen auf Folie 3; arbeitet die Plattform schon vorher an den Ketten, kommen sie mit */
+    const weiter = ["suche", "ketten", "gewaehlt", "gesendet"].includes(st) && V.length;
+    if (folie < 1 || (folie === 1 && !weiter)) { kreise.forEach((k, key) => aus(key, 400)); return; }
     if (["gewaehlt", "gesendet"].includes(st) && V.length) {
       if (![...kreise.keys()].some(k => k.startsWith("k:"))) ordnungKetten(P, 900);
       ordnungGewaehlt(P, a);

@@ -1208,6 +1208,28 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .n-lieferung span, .knoten.n-lieferung, .schritt-kreis.n-lieferung { background: #fff; color: var(--ink); box-shadow: none; border: 1.5px dashed var(--rot); }
 .flaeche > .b-traeger, .b-traeger { background: #fff; }
 .b-traeger .twin { background: #fff; }
+
+/* =========================================================================
+   Fassung 12: kein Gelb und kein Grün mehr. Flächen nur in Grau, Akzent allein Signalrot.
+   ========================================================================= */
+:root { --beige: #CECECE; --gruen: #EEEEEE; --frage: #CECECE; --bedeutung: #CECECE; --accent-soft: #EEEEEE; --hellgrau: #CECECE; }
+.z-zeile .z-frage, .tl-jetzt { color: var(--ink); }
+/* Zusagen: gleiche Höhe, gleiche Schrift, gleiche Mitte wie der Knopf darüber */
+.flaeche > .zusage { background: var(--hellgrau); min-height: 64px; margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; justify-content: center; gap: 12px; }
+.zusage .ring { width: 36px; height: 36px; }
+.zusage .ring b { font: 400 13px/1 var(--font); }
+.zusage .ring-spur { stroke: #fff; }
+.zusage .ring-wert { stroke: var(--dunkel); }
+.zusage .z-titel { font: 400 16px/1.25 var(--font); color: var(--ink); }
+/* Unterstrich als Fläche statt als Schatten: keine hauchdünnen Kanten an den Seiten */
+.seg button[aria-pressed="true"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 2px; }
+/* Endmodell im Träger: mit dem Finger drehen */
+[data-endmodell] { touch-action: none; cursor: grab; }
+[data-endmodell]:active { cursor: grabbing; }
+/* Handy: eine Schriftstärke je Größe. Bis 16 px Regular, Titel ab 20 px Light */
+.phone, .phone * { font-weight: 400 !important; }
+.phone h1, .phone .titel, .phone .ktitel, .phone .btitel, .phone .scan-titel { font-weight: 300 !important; }
+.phone .b-unterlagen .karte > h2.ktitel:first-child { font-weight: 400 !important; }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -1780,6 +1802,13 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .pf-ketten { row-gap: 0; align-content: start; }
 .pf-variante { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 14px; align-content: start; }
 .pf-variante .pf-btn.pri { margin-top: 0; align-self: start; }
+
+/* Unterstriche und Randstriche als Fläche statt als Schatten: keine hauchdünnen Kanten */
+.w-link[aria-current="page"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left top; background-size: 3px 100%; }
+.w-menue .web-konto .w-link[aria-current="page"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 1px; }
+.s-liste .pf-zeile.gewaehlt { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left top; background-size: 3px 100%; }
+.pf-meldung.gewaehlt { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left top; background-size: 3px 100%; }
+.pf-reiter button[aria-pressed="true"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 2px; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -2139,6 +2168,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .web-k, .web-k.gross { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .film__punkt { background: var(--paper); border-color: var(--ink); color: var(--ink); }
 .film__punkt.fertig { background: var(--dunkel); border-color: var(--dunkel); color: #fff; }
+.web-seg button[aria-pressed="true"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 2px; }
 </style>
 </head>
 <body>
@@ -2556,7 +2586,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Farben der Stufen aus Entwurf 1: Stopp Rot, Entscheidung Gelb, Hinweis Tusche, Für die Serie Grau */
   const SYMBOL = {
     stopp: `<circle r="51.8" fill="#E53E34"/><path d="${Q_PATH}" fill="#FFFFFF"/>`,
-    entscheidung: `<circle r="51.8" fill="#D4D0B8"/><path d="M-21.7 -9.35h43.47M-21.7 9.35h43.47M11.9 -25.35l-23.82 50.7" ${LINIE(7.23)}/>`,
+    entscheidung: `<circle r="51.8" fill="#9A9A9A"/><path d="M-21.7 -9.35h43.47M-21.7 9.35h43.47M11.9 -25.35l-23.82 50.7" ${LINIE(7.23)}/>`,
     hinweis: `<circle r="51.8" fill="#646564"/><path d="${EX_PATH}" fill="#FFFFFF"/>`,
     serie: `<circle r="51.8" fill="#CECECE"/><path d="M-21.7 0h43.47M6.21 -15.57l15.56 15.56-15.56 15.56" ${LINIE(7.74)}/>`
   };
@@ -2682,10 +2712,26 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (state.ich !== "AG" || ui.kreismenue || ui.modus || !endmodellVon(a)) return false;
     return !!a.vorbereitung || !zwillingTeile(a, v).some(b => vorhanden(a, b, v));
   }
+  /* Das Endmodell im Träger: mit dem Finger frei drehbar, immer gleich groß */
+  const END_DREH = { yaw: -0.55, pitch: 0.5 };
   function endmodellSvg(a) {
-    const m = endmodellVon(a), x = 8, y = 6, w = 84, h = TH - 12;
-    const bild = standbildVon(m.id, Math.round(w * PXU), Math.round(h * PXU), "neutral") || "";
-    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}"/>` : ""}</svg>`;
+    const m = endmodellVon(a), x = 4, y = 4, w = 92, h = TH - 8, W = Math.round(w * PXU), H = Math.round(h * PXU), d = ui.endDreh || END_DREH;
+    let bild = Ansicht.standbildFrei(m.id, W, H, d.yaw, d.pitch);
+    if (!bild && !MODELLE.has(m.id) && !HOLT.has(m.id)) { HOLT.add(m.id); modellHolen(m.id).then(mm => { if (mm) nachLaden(); }); }
+    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}"/>` : ""}</svg>`;
+  }
+  let endUhr = 0;
+  function enddrehen(dx, dy) {
+    const d = ui.endDreh || END_DREH;
+    ui.endDreh = { yaw: d.yaw + dx * 0.012, pitch: klemme(d.pitch + dy * 0.012, -1.45, 1.45) };
+    if (endUhr) return;
+    endUhr = requestAnimationFrame(() => {
+      endUhr = 0;
+      const img = $(".twin image.endmodell");
+      if (!img) return;
+      const url = Ansicht.standbildFrei(img.dataset.modell, +img.dataset.w, +img.dataset.h, ui.endDreh.yaw, ui.endDreh.pitch);
+      if (url) img.setAttribute("href", url);
+    });
   }
   /* Bauteil ohne Modell: ein schlichter Körper, Quader oder Zylinder, in der Grundfläche des Platzhalters */
   function koerperId(b, w, h) {
@@ -4184,13 +4230,34 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const b = bildExt(mm.ext), s = Math.min(W / (b[0] || 1), H / (b[2] || 1)) * 0.9;
       return { R, s, cx: (h.x0 + h.x1) / 2, cy: (h.y0 + h.y1) / 2, z0: h.z0, z1: h.z1, W, H };
     }
+    /* Frei gedrehtes Standbild: Größe aus der umschließenden Kugel, damit das Modell beim Drehen nicht pumpt */
+    const FREI = new Map();
+    function standbildFrei(id, W, H, yaw, pitch) {
+      const mm = MODELLE.get(id);
+      if (!mm || !mm.pos) return null;
+      const key = `${id}|${W}x${H}|${yaw.toFixed(3)}|${pitch.toFixed(3)}`;
+      if (FREI.has(key)) return FREI.get(key);
+      if (!sstart()) return null;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const R = [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]];
+      const rad = 0.5 * Math.hypot(mm.ext[0], mm.ext[1], mm.ext[2]) || 1;
+      const url = standZeichnen(mm, { R, s: Math.min(W, H) / (2 * rad) * 0.96, cx: 0, cy: 0, z0: -rad * 1.01, z1: rad * 1.01, W, H }, "neutral");
+      FREI.set(key, url);
+      if (FREI.size > 60) FREI.delete(FREI.keys().next().value);
+      return url;
+    }
     function standbild(id, W, H, farbe) {
       const mm = MODELLE.get(id);
       if (!mm || !mm.pos) return null;
       const key = `${id}|${farbe}|${W}x${H}`;
       if (BILDER.has(key)) return BILDER.get(key);
       if (!sstart()) return null;
-      const k = standKamera(mm, W, H), R = k.R, g = sgl;
+      const url = standZeichnen(mm, standKamera(mm, W, H), farbe);
+      BILDER.set(key, url);
+      return url;
+    }
+    function standZeichnen(mm, k, farbe) {
+      const W = k.W, H = k.H, R = k.R, g = sgl;
       const ax = 2 * k.s / W, ay = 2 * k.s / H, dz = (k.z1 - k.z0) || 1, az = -2 / dz;
       const bx = -k.cx * ax, by = -k.cy * ay, bz = 1 + 2 * k.z0 / dz;
       const mvp = new Float32Array([ax * R[0][0], ay * R[1][0], az * R[2][0], 0, ax * R[0][1], ay * R[1][1], az * R[2][1], 0, ax * R[0][2], ay * R[1][2], az * R[2][2], 0, bx, by, bz, 1]);
@@ -4205,9 +4272,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       g.bindBuffer(g.ARRAY_BUFFER, sP); g.bufferData(g.ARRAY_BUFFER, mm.pos, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.p); g.vertexAttribPointer(sloc.p, 3, g.FLOAT, false, 0, 0);
       g.bindBuffer(g.ARRAY_BUFFER, sN); g.bufferData(g.ARRAY_BUFFER, mm.nor, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.n); g.vertexAttribPointer(sloc.n, 3, g.FLOAT, false, 0, 0);
       g.drawArrays(g.TRIANGLES, 0, mm.pos.length / 3);
-      const url = scv.toDataURL("image/png");
-      BILDER.set(key, url);
-      return url;
+      return scv.toDataURL("image/png");
     }
     /* Lage eines Punkts auf dem Standbild, als Anteil von Breite und Höhe */
     function standPunkt(id, W, H, x) {
@@ -4237,7 +4302,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       return { y0: (H / 2 - (h.y1 - k.cy) * k.s) / H, y1: (H / 2 - (h.y0 - k.cy) * k.s) / H };
     }
     return {
-      standbild, standPunkt, standRahmen, bildExt, vergessen,
+      standbild, standbildFrei, standPunkt, standRahmen, bildExt, vergessen,
       anbinden(s, a) {
         slot = s;
         const b = a.bauteile.find(q => q.id === s.dataset.bt);
@@ -5914,6 +5979,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (state.ich === "LOG") return;
     const tl = t.closest("#tl");
     if (tl && ui.blatt === "zu") { starteZeitleiste(e, tl); return; }
+    /* Endmodell im Träger: mit dem Finger drehen */
+    if (t.closest("[data-endmodell]")) { e.preventDefault(); fange(e.pointerId); g = { typ: "enddreh", id: e.pointerId, xl: e.clientX, yl: e.clientY, bewegt: false }; return; }
     /* Langer Druck geht überall auf dem Zwilling, auch auf einem Pin. Kurzes Tippen auf einen Pin öffnet ihn (Klick). */
     const flaeche = t.closest("[data-twin]");
     if (flaeche && ui.blatt === "zu") starteLangdruck(e, flaeche, !!t.closest(".pin"));
@@ -5931,6 +5998,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (g) fange(g.id);
       }
     } else if (g.typ === "dreh") { Ansicht.drehen(e.clientX - g.xl, e.clientY - g.yl); g.xl = e.clientX; g.yl = e.clientY; }
+    else if (g.typ === "enddreh") { enddrehen(e.clientX - g.xl, e.clientY - g.yl); g.xl = e.clientX; g.yl = e.clientY; g.bewegt = true; }
     else if (g.typ === "tl" || g.typ === "knopf") bewegeZeitleiste(e);
     else if (g.typ === "blatt") bewegeBlatt(e);
     else if (g.typ === "strich") weitereStriche(e);
@@ -5944,6 +6012,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const geste = g;
     g = null;
     if (geste.typ === "dreh") sperreKlick();
+    else if (geste.typ === "enddreh") { if (geste.bewegt) sperreKlick(); }
     else if (geste.typ === "memo") stoppeAufnahme();
     else if (geste.typ === "strich") zeichneStriche();
     else if (geste.typ === "lp") {
@@ -6305,7 +6374,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212213806";
+  const BUILD = "20261212222752";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6469,6 +6538,21 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     });
     km += vorKm;
     return { key: V.key, name: V.name, stationen, tage, kosten: Math.round(kosten / Math.max(1, +P.stueckzahl || 1) / 10) * 10, km: Math.round(km), transporte: stationen.length + 1 };
+  }
+  /* Modell um 90° drehen (Achse x, y oder z): ein neues Modell mit eigener Kennung, damit alle Bilder neu entstehen */
+  function modellGedreht(x, achse) {
+    const m = MODELLE.get(x.id);
+    if (!m || !m.pos) return null;
+    const pos = new Float32Array(m.pos.length);
+    for (let i = 0; i < m.pos.length; i += 3) {
+      const a = m.pos[i], b = m.pos[i + 1], c = m.pos[i + 2];
+      if (achse === "x") { pos[i] = a; pos[i + 1] = -c; pos[i + 2] = b; }
+      else if (achse === "y") { pos[i] = c; pos[i + 1] = b; pos[i + 2] = -a; }
+      else { pos[i] = -b; pos[i + 1] = a; pos[i + 2] = c; }
+    }
+    const neu = mitNormalen(pos), id = neueId("M");
+    MODELLE.set(id, neu); IDB.legen(id, neu);
+    return Object.assign({}, x, { id, min: neu.min, max: neu.max, ext: neu.ext, dreiecke: neu.pos.length / 9, draufsicht: draufsicht(neu, 256), kontur: kontur(neu, 256) });
   }
   /* Werkstoff ohne eigenes 3D-Modell: Ist es der einzige, ist er das Endmodell, sonst ein schlichter Körper */
   function platzhalter(name, i) {
@@ -6867,7 +6951,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const da = anteil * verfahren.length > i, betriebe = Object.keys(WERK).filter(w => os.some(o => passt(w, o)));
       return `<li class="${da ? "da" : ""}"><span class="pf-zt">${esc(v)}${stoffe.length && VERFAHREN_STOFFE[v] ? `<small class="pf-stoff">${stoffe.map(esc).join(", ")}</small>` : ""}</span><span class="pf-neben">${da ? betriebe.map(w => esc(WERK[w].name)).join(", ") : "wird angefragt …"}</span>${da ? `<span class="pf-pill ok">${betriebe.length} verfügbar</span>` : ""}</li>`;
     }).join("");
-    return `<section class="pf-karte pf-suchlauf"><h2>${anteil < 1 ? "Betriebe werden angefragt" : `${P.varianten.length} Ketten gefunden`}</h2>
+    return `<section class="pf-karte pf-suchlauf"><h2>${anteil < 1 ? "Passende Betriebe werden gesucht" : `${P.varianten.length} Ketten gefunden`}</h2>
       <div class="pf-balken"><i style="width:${Math.round(anteil * 100)}%"></i></div><ol>${zeilen}</ol></section>
       ${anteil >= 1 ? `<div class="pf-fuss"><button class="pf-btn pri" type="button" data-act="pf-ketten-zeigen">Ketten vergleichen</button></div>` : ""}`;
   }
@@ -7107,7 +7191,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       case "pf-projekt": pf.seite = "projekt"; pf.projekt = el.dataset.id; render(); break;
       case "pf-neu": {
         const id = "P" + (state.plattform.projekte.length + 1);
-        state.plattform.projekte.unshift({ id, titel: "", stueckzahl: 1, status: "entwurf", ende: null, teile: [], gruppen: [], pruefen: true, verpacken: true, adresse: "", varianten: [], wahl: null, auftrag: null });
+        /* In der Präsentation bringt ein neues Projekt die Daten der Vorbereitung mit */
+        const vorbereitet = state.praesentation && state.praesentation.aktiv && vorfBereit();
+        state.plattform.projekte.unshift(vorbereitet ? praesProjekt(id) : { id, titel: "", stueckzahl: 1, status: "entwurf", ende: null, teile: [], gruppen: [], pruefen: true, verpacken: true, adresse: "", varianten: [], wahl: null, auftrag: null });
         pf.seite = "projekt"; pf.projekt = id; render(); break;
       }
       case "pf-datei": pfDateiZiel = el.dataset.ziel; $("#pfDatei").click(); break;
@@ -8849,7 +8935,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         // Für die Vorbereitung der Präsentation: Ketten, Stationen und Bauteile, wie sie aus den Daten entstehen
         if (!vorfBereit()) return { bereit: false };
         const P = praesProjekt("PV"), V = kettenVarianten(P);
-        return { bereit: true, titel: P.titel, teile: P.teile.map(t => (t.name || "").trim() || stoffVon(t)).concat(P.gruppen.map(g => g.name)),
+        await modellHolen(vorf.ende.id);
+        const bild = Ansicht.standbildFrei(vorf.ende.id, 480, 300, -0.55, 0.5) || "";
+        return { bereit: true, bild, titel: P.titel, teile: P.teile.map(t => (t.name || "").trim() || stoffVon(t)).concat(P.gruppen.map(g => g.name)),
           ketten: V.map(K => ({ name: K.name, tage: K.tage, kosten: K.kosten, stationen: K.stationen.map((s, i) => ({ nr: i + 1, w: s.w, name: WERK[s.w].name, verfahren: s.verfahren })) })) };
       }
       case "ansicht": {
@@ -8884,10 +8972,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (!vorfBereit()) throw new Error("Endmodell und Bestandteile fehlen");
         state = seed();
         state.ich = "AG";
-        state.plattform.projekte.unshift(praesProjekt("P1"));
         state.praesentation = { aktiv: true, start: jetztIso(), folie: 1, konfig: d.konfig || {}, handy: { rolle: "AG", nr: 1 } };
         HOLT.clear();
-        pf.konto = "AG"; pf.projekt = "P1"; pf.seite = "start"; pf.angemeldet = false; pf.anfrage = null; pf.entwurf = null;
+        pf.konto = "AG"; pf.projekt = null; pf.seite = "start"; pf.angemeldet = false; pf.anfrage = null; pf.entwurf = null;
         schliesseAlles(); ui.ebene = "alle";
         speichern(); render();
         praesModelleAblegen();
@@ -8907,6 +8994,18 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         const alle = alleBestaetigt(a);
         post("AG", a, alle ? { titel: "Alle haben zugesagt", text: `Auftrag ${a.id}` } : { titel: `${WERK[q.werkstatt].name} hat zugesagt`, text: `Auftrag ${a.id}` }, alle);
         speichern(); render(); return true;
+      }
+      case "endmodellDrehen": {
+        // Das Endmodell der Vorbereitung um 90° drehen; überall, wo es gezeigt wird, erscheint es so
+        if (!vorf.ende) return false;
+        await modellHolen(vorf.ende.id);
+        const neu = modellGedreht(vorf.ende, ["x", "y", "z"].includes(d.achse) ? d.achse : "y");
+        if (!neu) return false;
+        const alt = vorf.ende.id;
+        vorf = JSON.parse(JSON.stringify(vorf).split(alt).join(neu.id));
+        Object.assign(vorf.ende, neu);
+        vorfSpeichern(); render();
+        return { id: neu.id, bild: Ansicht.standbildFrei(neu.id, 480, 300, -0.55, 0.5) || "" };
       }
       case "zusagenAndere": {
         const a = state.auftraege[0];
