@@ -41,6 +41,9 @@
   /* Das Bauteil, an dem gerade gearbeitet wird: in Signalrot getönt */
   --hervor: #E53E34;
   --hervor-soft: #F6C9C5;
+  /* 3D-Modelle: Beige der Palette als Material */
+  --modell-hell: #F3F0E5;
+  --modell-dunkel: #A8A285;
   --stage: #FFFFFF;
   --medium: #1F1F1F;
   --dark: #646564;
@@ -1670,6 +1673,39 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .w-menue .web-btn.pri { width: calc(100% + 40px); margin: 6px -20px -18px; height: 52px; }
 .s-liste .pf-liste > .pf-zeile.pf-neu-zeile { grid-template-columns: 28px minmax(0, 1fr) !important; }
 @media (min-width: 961px) { .steuerung-knopf { left: 150px; right: auto; top: 24px; bottom: auto; color: #fff; } }
+
+/* =========================================================================
+   Fassung 9: Die aktuelle Spalte hat immer dieselbe Breite; die Schritte davor teilen sich den Rest.
+   Netzwerk mit Ortssuche, Liste und großer Karte. Karte in Farbe.
+   ========================================================================= */
+.spalten > .spalte:last-child:not(:only-child) { flex: 0 0 min(740px, 62%); min-width: 0; }
+.spalten > .spalte:not(:last-child) { flex: 1 1 0; min-width: 0; overflow: hidden auto; }
+.spalten > .s-liste:not(:last-child) { flex: 1.35 1 0; }
+.pf-map .leaflet-tile-pane { filter: saturate(.85); }
+/* Menüleiste: Anmelden und Registrieren wie alle Einträge */
+.w-menue .web-konto { padding: 0; gap: 0; justify-items: stretch; }
+.w-menue .web-konto .w-link { padding: 9px 20px; }
+.w-menue .web-konto .w-link[aria-current="page"] { background: var(--mid); color: var(--ink); box-shadow: inset 3px 0 0 var(--rot); }
+.w-menue .pf-konto { padding: 0 20px; }
+.w-menue .pf-abmelden { padding: 4px 20px 0; text-align: left; }
+/* Netzwerk: erst Ort, dann Liste links und große Karte */
+.spalten > .s-netz-start { flex: 1 1 auto; padding: 28px 40px 0; }
+.s-netz-start .pf-ortsuche { max-width: 560px; margin-top: 28px; }
+.pf-ortsuche { display: flex; align-items: stretch; margin: 4px 0 14px; }
+.pf-ortsuche input { flex: 1 1 auto; min-width: 0; height: 44px; background: transparent; border: 0; border-bottom: 1px solid var(--mittel); padding: 0; font: 300 16px var(--font); color: var(--ink); }
+.pf-ortsuche input:focus { outline: none; border-bottom-color: var(--ink); }
+.pf-ortsuche .pf-btn { height: 44px; padding: 0 20px; }
+.pf-ergebnis { margin: 0 0 6px; font-size: 13px; }
+.spalten > .s-netzliste:not(:last-child) { flex: 0 0 340px; }
+.spalten > .s-netzkarte:last-child { flex: 1 1 auto; padding: 0; }
+.s-netzkarte > .pf-map { position: relative; inset: auto; height: 100%; margin: 0 !important; }
+.s-netzliste .pf-zeile .pf-rest { gap: 2px; }
+.km-marke.km-betrieb span { background: var(--dunkel); }
+.km-marke.km-hier span { background: var(--rot); }
+.km-marke.km-ort span { background: #fff; box-shadow: inset 0 0 0 6px var(--ink), 0 0 0 2px #fff; }
+.leaflet-tooltip.km-tipp { border: 0; border-radius: 0 !important; box-shadow: none; background: rgba(255, 255, 255, .92); color: var(--ink); font: 400 12px/1.3 var(--font); padding: 3px 7px; }
+.leaflet-tooltip.km-tipp::before { display: none; }
+.spalten > .spalte.s-netzkarte:last-child:not(:only-child) { flex: 1 1 auto; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -3816,7 +3852,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const bild = document.createElement("canvas");
     bild.width = W; bild.height = H;
     const ctx = bild.getContext("2d");
-    const hell = tokenFarbe("--part"), dunkel = tokenFarbe("--grey");
+    const hell = tokenFarbe("--modell-hell"), dunkel = tokenFarbe("--modell-dunkel");
     const n = m.pos.length / 9;
     const reihe = new Uint32Array(n), hoehe = new Float32Array(n);
     for (let i = 0; i < n; i++) { reihe[i] = i; hoehe[i] = (m.pos[i * 9 + 1] + m.pos[i * 9 + 4] + m.pos[i * 9 + 7]) / 3; }
@@ -3964,7 +4000,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let q = 0; q < 4; q++) s += P[q * 4 + r] * MV[c * 4 + q]; mvp[c * 4 + r] = s; }
       gl.uniformMatrix4fv(loc.mvp, false, mvp);
       gl.uniformMatrix3fv(loc.rot, false, new Float32Array([R[0][0], R[1][0], R[2][0], R[0][1], R[1][1], R[2][1], R[0][2], R[1][2], R[2][2]]));
-      gl.uniform3fv(loc.hell, tokenFarbe("--card")); gl.uniform3fv(loc.dunkel, tokenFarbe("--grey"));
+      gl.uniform3fv(loc.hell, tokenFarbe("--modell-hell")); gl.uniform3fv(loc.dunkel, tokenFarbe("--modell-dunkel"));
       gl.bindBuffer(gl.ARRAY_BUFFER, pPuf); gl.enableVertexAttribArray(loc.p); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, nPuf); gl.enableVertexAttribArray(loc.n); gl.vertexAttribPointer(loc.n, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, anzahlEcken);
@@ -4079,7 +4115,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       g.uniformMatrix3fv(sloc.rot, false, new Float32Array([R[0][0], R[1][0], R[2][0], R[0][1], R[1][1], R[2][1], R[0][2], R[1][2], R[2][2]]));
       const weiss = tokenFarbe("--card"), akz = tokenFarbe("--hervor");
       if (farbe === "orange") { g.uniform3fv(sloc.hell, akz.map((c, i) => c + (weiss[i] - c) * 0.55)); g.uniform3fv(sloc.dunkel, akz.map(c => c * 0.72)); }
-      else { const gr = tokenFarbe("--grey"); g.uniform3fv(sloc.hell, weiss); g.uniform3fv(sloc.dunkel, gr.map((c, i) => c + (weiss[i] - c) * 0.4)); }
+      else { const mh = tokenFarbe("--modell-hell"), md = tokenFarbe("--modell-dunkel"); g.uniform3fv(sloc.hell, mh); g.uniform3fv(sloc.dunkel, md); }
       g.bindBuffer(g.ARRAY_BUFFER, sP); g.bufferData(g.ARRAY_BUFFER, mm.pos, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.p); g.vertexAttribPointer(sloc.p, 3, g.FLOAT, false, 0, 0);
       g.bindBuffer(g.ARRAY_BUFFER, sN); g.bufferData(g.ARRAY_BUFFER, mm.nor, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.n); g.vertexAttribPointer(sloc.n, 3, g.FLOAT, false, 0, 0);
       g.drawArrays(g.TRIANGLES, 0, mm.pos.length / 3);
@@ -6183,7 +6219,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212162748";
+  const BUILD = "20261212174922";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6221,7 +6257,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      Sie teilt den Zustand mit der App: Was hier passiert, sieht die App sofort, und umgekehrt.
      ===================================================================== */
   const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQ4LjkgNTkuMiA4Ni40IDQ1LjkiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFGMUYxRiIgc3Ryb2tlLXdpZHRoPSIxLjE1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSI+PGNpcmNsZSBjeD0iNTEuODQiIGN5PSIxMDIuMTkiIHI9IjEuOTMiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9IjYzLjI2IiBjeT0iODUuMTQiIHI9IjIuMzIiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9Ijc2LjY2IiBjeT0iOTYuMDMiIHI9IjMuMDQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9IjkyLjA3IiBjeT0iNzYuMTMiIHI9IjMuOCIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIi8+PGNpcmNsZSBjeD0iMTI4LjgzIiBjeT0iNjUuNzEiIHI9IjUuNDciIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxjaXJjbGUgY3g9IjEwOS40NiIgY3k9Ijg4LjQ1IiByPSI0LjQ1IiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiLz48bGluZSB4MT0iNjAuNjIiIHkxPSI4OS4wOCIgeDI9IjU0LjE5IiB5Mj0iOTguNjkiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjxsaW5lIHgxPSI3Mi4zNCIgeTE9IjkyLjUyIiB4Mj0iNjYuODYiIHkyPSI4OC4wNyIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIi8+PGxpbmUgeDE9IjgwLjM1IiB5MT0iOTEuMzQiIHgyPSI4OC4wOCIgeTI9IjgxLjQ5IiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiLz48bGluZSB4MT0iMTAzLjQ1IiB5MT0iODQuMjkiIHgyPSI5Ny40MyIgeTI9IjgwLjEyIiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiLz48bGluZSB4MT0iMTE0LjI2IiB5MT0iODIuODIiIHgyPSIxMjMuMTUiIHkyPSI3Mi4zOCIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIi8+PGNpcmNsZSBjeD0iMTI4LjgzIiBjeT0iNjUuNzEiIHI9IjMuMjkiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIvPjwvZz48L3N2Zz4K";
-  const pf = { konto: "AG", seite: "projekte", projekt: null, netzSuche: "", anfrage: null, teil: null, stufe: null, entwurf: null, meldung: null, betrieb: null, beispiel: 0, karte: null };
+  const pf = { konto: "AG", seite: "projekte", projekt: null, netzSuche: "", anfrage: null, teil: null, stufe: null, entwurf: null, meldung: null, betrieb: null, beispiel: 0, karte: null, netzOrt: "", netzZiel: null };
   let pfDateiZiel = null, pfUhr = null;
 
   /* Arbeitsgänge und die Verfahren, mit denen sie gemacht werden können. t: Tage, k: Richtpreis in Euro je Stück */
@@ -6473,7 +6509,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       <div class="w-gruppe"><p class="w-gtitel">Website</p>${link("start", "Start")}${link("ablauf", "So funktioniert es")}${link("fuerbetriebe", "Für Betriebe")}${link("beispiele", "Beispielprojekte")}${link("netz-web", "Netzwerk")}</div>
       ${pf.angemeldet ? `<div class="w-gruppe pf-reiter"><p class="w-gtitel">Plattform</p>${reiter}</div>` : ""}
       <div class="web-konto">${pf.angemeldet ? `<span class="pf-konto">${esc(konto)}</span><button class="pf-abmelden" type="button" data-act="web-abmelden">Abmelden</button>`
-        : `${link("anmelden", "Anmelden")}<button class="web-btn pri web-reg" type="button" data-act="web-seite" data-s="registrieren">Registrieren</button>`}</div></nav>`;
+        : `${link("anmelden", "Anmelden")}${link("registrieren", "Registrieren")}`}</div></nav>`;
   }
   function renderPlattform() {
     const el = $("#plattform");
@@ -6517,18 +6553,47 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (P && P.status === "suche" && pf.seite === "projekt" && Date.now() - (P.sucheStart || 0) < SUCHE_MS + 200) pfUhr = setTimeout(renderPlattform, 160);
   }
 
+  /* Netzwerk: erst Ort oder Region, dann die Betriebe als Liste und auf einer großen Karte */
   function seiteNetz() {
-    const q = pf.netzSuche.trim().toLowerCase();
-    const L = Object.keys(WERK).filter(w => !q || (WERK[w].name + " " + WERK[w].verfahren + " " + (WERK[w].kompetenzen || []).join(" ") + " " + (WERK[w].werkstoffe || []).join(" ")).toLowerCase().includes(q));
-    const wahl = L.includes(pf.betrieb) ? pf.betrieb : L[0], W = wahl && WERK[wahl];
-    const liste = spalte("s-liste", `<div class="pf-titelzeile"><h1>Netzwerk</h1><span class="pf-zahl">${Object.keys(WERK).length} Betriebe</span></div>
-      <label class="pf-suche"><span class="sr">Betrieb, Verfahren oder Werkstoff suchen</span><input type="search" data-pfb="netzSuche" value="${esc(pf.netzSuche)}" placeholder="Betrieb, Verfahren oder Werkstoff" autocomplete="off"></label>
-      <div class="pf-raster pf-liste">${L.map(w => `<button class="pf-zeile${w === wahl ? " gewaehlt" : ""}" type="button" data-act="pf-betrieb" data-id="${w}"><span class="pf-rest"><span class="pf-zt">${esc(WERK[w].name)}</span><span class="pf-neben">${esc(WERK[w].adresse.split(", ").pop())}, ${WERK[w].km} km</span></span></button>`).join("")}</div>`);
-    const detail = W ? spalte("s-detail", `<div class="pf-titelzeile"><h1>${esc(W.name)}</h1></div><p class="pf-neben">${esc(W.adresse)}, ${W.km} km</p>
-      <section class="pf-karte"><h2>Verfahren</h2><div class="pf-chips">${(W.kompetenzen || []).map(k => `<span class="pf-chip">${esc(k)}</span>`).join("")}</div></section>
-      ${W.werkstoffe ? `<section class="pf-karte"><h2>Werkstoffe</h2><p class="pf-text">${W.werkstoffe.map(esc).join(", ")}</p></section>` : ""}`) : "";
-    return liste + detail;
+    const anzahl = Object.keys(WERK).length;
+    const suche = `<form class="pf-ortsuche" data-pf-form="netz" role="search"><label class="sr" for="netzOrt">Ort oder Region</label>
+      <input id="netzOrt" type="search" data-pfb="netzOrt" value="${esc(pf.netzOrt || "")}" placeholder="Ort oder Region" autocomplete="off"><button class="pf-btn pri" type="submit">Suchen</button></form>`;
+    const Z = pf.netzZiel;
+    if (!Z) return spalte("s-netz-start", `<div class="pf-titelzeile"><h1>Netzwerk</h1><span class="pf-zahl">${anzahl} Betriebe</span></div>${suche}`);
+    const L = Object.keys(WERK).map(w => ({ w, d: entfernung(karteOrt(w), [Z.lat, Z.lon]) })).sort((x, y) => x.d - y.d);
+    const zeile = ({ w, d }) => { const W = WERK[w], hier = w === pf.betrieb;
+      return `<button class="pf-zeile${hier ? " gewaehlt" : ""}" type="button" data-act="pf-betrieb" data-id="${w}"><span class="pf-rest"><span class="pf-zt">${esc(W.name)}</span>
+        <span class="pf-neben">${Math.round(d)} km, ${esc((W.kompetenzen || []).join(", "))}</span>
+        ${hier ? `<span class="pf-neben">${esc(W.adresse)}</span>${W.werkstoffe ? `<span class="pf-neben">${W.werkstoffe.map(esc).join(", ")}</span>` : ""}` : ""}</span></button>`; };
+    return spalte("s-liste s-netzliste", `<div class="pf-titelzeile"><h1>Netzwerk</h1></div>${suche}<p class="pf-neben pf-ergebnis">${anzahl} Betriebe, nach Entfernung zu ${esc(Z.name)}</p>
+        <div class="pf-raster pf-liste">${L.map(zeile).join("")}</div>`)
+      + `<section class="spalte s-netzkarte"><div class="pf-map" data-netz="1"></div></section>`;
   }
+  function entfernung(p, q) {
+    const r = Math.PI / 180, dl = (q[0] - p[0]) * r, dn = (q[1] - p[1]) * r;
+    const h = Math.sin(dl / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin(dn / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  /* Ort oder Region suchen: OpenStreetMap Nominatim, nur beim Absenden; ohne Antwort bleibt der Ort des Auftraggebers */
+  async function ortSuchen() {
+    const q = (pf.netzOrt || "").trim();
+    if (!q) return;
+    let Z = null;
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&accept-language=de&q=${encodeURIComponent(q)}`);
+      const j = await r.json();
+      if (j && j[0]) Z = { name: j[0].name || q, lat: +j[0].lat, lon: +j[0].lon };
+    } catch (e) { /* ohne Netz: Ort des Auftraggebers */ }
+    pf.netzZiel = Z || { name: q, lat: KARTE_MITTE[0], lon: KARTE_MITTE[1] };
+    pf.betrieb = null;
+    render();
+  }
+  document.addEventListener("submit", e => {
+    const f = e.target && e.target.closest && e.target.closest("form[data-pf-form]");
+    if (!f) return;
+    e.preventDefault();
+    if (f.dataset.pfForm === "netz") ortSuchen();
+  });
   function seiteProjekte(G) {
     const L = state.plattform.projekte.map(P => {
       const a = pfAuftrag(P);
@@ -6649,7 +6714,29 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const els = [...document.querySelectorAll("#plattform .pf-map")].filter(el => !el._karte);
     if (els.length) leafletLaden().then(L => els.forEach(el => { if (!el._karte && el.isConnected) karteBauen(L, el); })).catch(() => {});
   }
+  function netzKarteBauen(L, el) {
+    const Z = pf.netzZiel;
+    if (!Z) return;
+    const m = L.map(el, { zoomSnap: .25 });
+    el._karte = m;
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende' }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    const ort = [Z.lat, Z.lon];
+    L.marker(ort, { interactive: false, keyboard: false, icon: L.divIcon({ className: "km-marke km-ort km-gross", html: `<span></span><b>${esc(Z.name)}</b>`, iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(m);
+    const L2 = Object.keys(WERK).map(w => ({ w, ll: karteOrt(w), d: entfernung(karteOrt(w), ort) })).sort((x, y) => x.d - y.d);
+    L2.forEach(({ w, ll }) => {
+      const hier = w === pf.betrieb;
+      const mk = L.marker(ll, { keyboard: false, title: WERK[w].name, zIndexOffset: hier ? 1000 : 0,
+        icon: L.divIcon({ className: "km-marke km-betrieb" + (hier ? " km-hier km-gross" : ""), html: `<span></span>${hier ? `<b>${esc(WERK[w].name)}</b>` : ""}`, iconSize: [hier ? 22 : 14, hier ? 22 : 14], iconAnchor: [hier ? 11 : 7, hier ? 11 : 7] }) }).addTo(m);
+      mk.on("click", () => { pf.betrieb = w; render(); });
+      if (!hier) mk.bindTooltip(WERK[w].name, { direction: "right", offset: [8, 0], className: "km-tipp" });
+    });
+    const nah = [ort].concat(L2.slice(0, 10).map(x => x.ll));
+    m.fitBounds(L.latLngBounds(nah), { paddingTopLeft: [60, 60], paddingBottomRight: [200, 60] });
+  }
   function karteBauen(L, el) {
+    if (el.dataset.netz) return netzKarteBauen(L, el);
     const P = pfProjekt(), K = P && P.varianten[+el.dataset.kette];
     if (!K) return;
     const gross = el.dataset.gross === "1";
@@ -6963,6 +7050,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const b = $('#plattform [data-act="pf-m-senden"]'); if (b) b.disabled = !t.value.trim();
       return;
     }
+    if (t.dataset.pfb === "netzOrt") { pf.netzOrt = t.value; return; }
     if (t.dataset.pfb === "netzSuche") { pf.netzSuche = t.value; renderPlattform(); const s = $('#plattform [data-pfb="netzSuche"]'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } return; }
     if (t.dataset.pfp && P && t.type !== "checkbox") { P[t.dataset.pfp] = t.value; return; }
     if (t.dataset.pft === "name" && P) { const x = P.teile.find(q => q.id === t.dataset.id); if (x) x.name = t.value; return; }
