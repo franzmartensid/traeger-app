@@ -6275,7 +6275,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212194231";
+  const BUILD = "20261212210138";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -8725,7 +8725,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       praes: state.praesentation || null, ich: state.ich, ansicht: ANSICHT,
       pf: { konto: pf.konto, seite: pf.seite, projekt: pf.projekt, anfrage: pf.anfrage, entwurf: !!pf.entwurf },
       ui: { ebene: ui.ebene, blatt: ui.blatt, bauteil: ui.bauteil, auftrag: state.aktuellerAuftrag },
-      projekte: state.plattform.projekte.map(P => ({ id: P.id, titel: P.titel, status: P.status, auftrag: P.auftrag, wahl: P.wahl,
+      projekte: state.plattform.projekte.map(P => ({ id: P.id, titel: P.titel, status: P.status, auftrag: P.auftrag, wahl: P.wahl, sucheStart: P.sucheStart || 0,
         teile: P.teile.map(t => ({ name: (t.name || "").trim() || stoffVon(t), stoff: stoffVon(t) })),
         varianten: (P.varianten || []).map(K => ({ name: K.name, stationen: K.stationen.map(s => ({ w: s.w, name: WERK[s.w].name, verfahren: s.verfahren })) })) })),
       auftraege: state.auftraege.map(a => ({ id: a.id, titel: a.titel, traeger: a.traeger, vorbereitung: !!a.vorbereitung, zurueck: !!a.zurueck,
@@ -8733,7 +8733,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         stationen: a.stationen.map(q => ({ nr: q.nr, w: q.werkstatt, name: WERK[q.werkstatt].name, verfahren: q.verfahren, status: q.status, bestaetigt: !!q.bestaetigt })),
         anmerkungen: a.anmerkungen.map(x => ({ id: x.id, art: x.art, rueckfrage: !!x.rueckfrage, von: x.von, bezug: x.bezug, offen: !!x.offen, antworten: x.antworten.length, text: x.abschrift || "", zeit: x.zeit })) })),
       scans: (state.scans || []).slice(-6),
-      werke: Object.keys(WERK).map(w => ({ w, name: WERK[w].name })),
+      werke: Object.keys(WERK).map(w => ({ w, name: WERK[w].name, verfahren: WERK[w].verfahren })),
       vorf: [vorf.titel, vorf.stueckzahl, vorf.ende && vorf.ende.id, vorf.teile.map(t => [t.id, t.name, t.werkstoff, t.art, t.zust.map(z => z.art).join("+")].join(":")).join("|"),
         vorf.gruppen.map(g => [g.id, g.name, g.art, g.teile.join("+"), g.zust.map(z => z.art).join("+")].join(":")).join("|")].join("#")
     };
