@@ -49,15 +49,23 @@ button { cursor: pointer; }
 .handy iframe { width: 390px; height: 775px; border: 0; margin-top: 30px; transform: scale(.77949); transform-origin: 0 0; display: block; }
 
 /* Storyboard im unteren Viertel: Strichgrafik, 2 px, runde Enden */
-.storyboard { position: absolute; left: 0; top: 675px; width: 1600px; height: 225px; background: var(--grund); z-index: 0; }
+.storyboard { position: absolute; left: 0; top: 675px; width: 1600px; height: 225px; background: var(--papier); z-index: 0; }
 #bild { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; z-index: 1; overflow: visible; pointer-events: none; color: var(--tinte); }
 #bild .s { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #bild .flaeche { fill: var(--papier); }
 #bild .linie { stroke: var(--sekundaer); stroke-dasharray: 1; }
 #bild .kreis { fill: var(--papier); stroke-dasharray: 1; transition: fill 700ms ease; }
-#bild .kreis.f-beige { fill: var(--beige); }
-#bild .kreis.f-gruen { fill: var(--akzent-hell); }
-#bild .haken { stroke-dasharray: 1; stroke-width: 2.4; }
+#bild .kreis.f-fertig { fill: var(--dunkel); stroke: var(--dunkel); }
+#bild .haken { stroke-dasharray: 1; stroke-width: 2.4; stroke: #fff; }
+#bild .nrk circle { fill: var(--papier); stroke: currentColor; stroke-width: 1.5; }
+#bild .nrk text { fill: currentColor; font: 400 13px var(--schrift); }
+#bild .nrk.jetzt circle { fill: var(--akzent); stroke: var(--akzent); }
+#bild .nrk.fertig circle { fill: var(--dunkel); stroke: var(--dunkel); }
+#bild .nrk.jetzt text, #bild .nrk.fertig text { fill: #fff; }
+#bild .seq.vorbei .nrk circle { fill: var(--papier); stroke: currentColor; }
+#bild .seq.vorbei .nrk.fertig circle { fill: #CFCFCF; stroke: #CFCFCF; }
+#bild .seq.vorbei .nrk text { fill: currentColor; }
+#bild .seq.vorbei .nrk.fertig text { fill: #fff; }
 #bild use.ico { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 #bild .leise { stroke: var(--sekundaer); }
 #bild .trenn { stroke: var(--hell); }
@@ -76,8 +84,7 @@ button { cursor: pointer; }
 #bild .seq.vorbei { color: #C2C2C2; }
 #bild .seq.vorbei .statisch > g.aktiv { color: var(--tinte); }
 #bild .seq.vorbei .linie { stroke: #D6D6D6; }
-#bild .seq.vorbei .kreis.f-gruen { fill: #F1F4F0; }
-#bild .seq.vorbei .kreis.f-beige { fill: #EFEDE5; }
+#bild .seq.vorbei .kreis.f-fertig { fill: #CFCFCF; stroke: #CFCFCF; }
 @keyframes zeichnen { to { stroke-dashoffset: 0; } }
 @keyframes auf { to { opacity: 1; } }
 @keyframes puls { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
@@ -448,7 +455,7 @@ body.modus-einrichten .einrichten { display: block; }
     zusagenUhr.forEach(clearTimeout); zusagenUhr = [];
     const a = auftrag();
     if (!a || !a.vorbereitung) return;
-    a.stationen.filter(q => !q.bestaetigt).forEach((q, i) => zusagenUhr.push(setTimeout(() => { if (folie === 3) befehl(WEB, "zusagenEine", { nr: q.nr }).catch(() => {}); }, 1000 + i * 1300)));
+    a.stationen.filter(q => !q.bestaetigt).forEach((q, i) => zusagenUhr.push(setTimeout(() => { if (folie === 3) befehl(WEB, "zusagenEine", { nr: q.nr }).catch(() => {}); }, 500 + i * 480)));
   }
   const alsAG = a => befehl(HA, "handy", { rolle: "AG", auftrag: a && a.id, ebene: "alle" });
   /* Die Website kehrt in ihr Rechteck zurück; das Handy wächst aus dem Strich-Handy der zweiten Sequenz */
@@ -555,6 +562,8 @@ body.modus-einrichten .einrichten { display: block; }
   const rechteckD = (x, y, w, h) => `M${x} ${y} h${w} v${h} h${-w} Z`;
   const handyD = (x, y) => `M${x + 6} ${y} h22 a6 6 0 0 1 6 6 v57 a6 6 0 0 1 -6 6 h-22 a6 6 0 0 1 -6 -6 v-57 a6 6 0 0 1 6 -6 Z M${x + 13} ${y + 5} h8`;
   const wellen = (x, y, suchen, v = 0) => `<g class="wellen${suchen ? " suchen" : ""}">${[0, 1, 2].map(i => { const h = 5 + i * 5, r = h * 1.35; return `<path class="s auf" style="--d:${v + i * 160}ms" d="M${x + i * 8} ${y - h} A${r} ${r} 0 0 1 ${x + i * 8} ${y + h}"/>`; }).join("")}</g>`;
+  const nrKreis = (x, y, t, art, v = 0) => `<g class="nrk ${art} auf" style="--d:${v}ms"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${t}</text></g>`;
+  const nrArt = nr => { const st = stationStatus(nr); return st === "abgeschlossen" ? "fertig" : ["in-arbeit", "lieferung"].includes(st) ? "jetzt" : "offen"; };
   const hakenD = (x, y, s = 1) => `M${x - 7 * s} ${y} l${4.5 * s} ${4.5 * s} l${9 * s} ${-9.5 * s}`;
 
   /* Feste Teile je Sequenz: entstehen einmal (sie ziehen sich), verschwinden weich */
@@ -602,10 +611,13 @@ body.modus-einrichten .einrichten { display: block; }
       add("s2-handy", 2, Z(handyD(hx, hy), d(800), "flaeche"));
       const gekoppelt = !!(a && a.traeger);
       add(gekoppelt ? "s2-wellen-fest" : "s2-wellen", 2, wellen(hx + 44, 787, !gekoppelt, d(2900)));
+      const artA = folie === 4 ? "jetzt" : "fertig";
+      add("s2-nr-" + artA, 2, nrKreis(hx + 17, 842, "A", artA, d(1300)));
     }
     if (folie >= 5 && s) {
       const [hx, hy] = HANDY_POS[3], da = angenommen(s.nr);
       add("s3-handy", 3, Z(handyD(hx, hy), d(900), "flaeche"));
+      add("s3-nr-" + nrArt(s.nr), 3, nrKreis(hx + 17, 842, s.nr, nrArt(s.nr), d(1300)));
       add(da ? "s3-wellen-fest" : "s3-wellen", 3, wellen(TRAEGER_POS[3][0] + 157, 787, !da, d(1900)));
       if (stationStatus(s.nr) === "abgeschlossen") add("s3-fertig", 3, Z(hakenD(hx + 17, hy + 35, 1.1), 0));
       /* Meldung: ein Zeichen wandert zum Handy des Auftraggebers, die Antwort zurück */
@@ -623,6 +635,7 @@ body.modus-einrichten .einrichten { display: block; }
     if (folie >= 7 && n) {
       const [hx, hy] = HANDY_POS[4], da = angenommen(n.nr);
       add("s4-handy", 4, Z(handyD(hx, hy), d(900), "flaeche"));
+      add("s4-nr-" + nrArt(n.nr), 4, nrKreis(hx + 17, 842, n.nr, nrArt(n.nr), d(1300)));
       add(da ? "s4-wellen-fest" : "s4-wellen", 4, wellen(TRAEGER_POS[4][0] + 157, 787, !da, d(1900)));
       if (stationStatus(n.nr) === "abgeschlossen") add("s4-fertig", 4, Z(hakenD(hx + 17, hy + 35, 1.1), 0));
     }
@@ -754,15 +767,15 @@ body.modus-einrichten .einrichten { display: block; }
     }));
     ids.forEach(w => { if (kreise.has("w:" + w)) ziel("w:" + w, { o: 0 }, { dauer: drin.has(w) ? 250 : dauer }); });
   }
-  /* Gewählte Kette in die Mitte, die anderen blenden langsam aus; Daten angekommen: beige, zugesagt: Haken */
+  /* Gewählte Kette in die Mitte, die anderen blenden langsam aus; zugesagt: gefüllter Kreis mit Haken */
   function ordnungGewaehlt(P, a) {
     const V = P.varianten || [], wahl = P.wahl != null ? P.wahl : 0, K = V[wahl];
     if (!K) return;
     V.forEach((L, ki) => { if (ki !== wahl) L.stationen.forEach((s, si) => aus(`k:${ki}:${si}`, 2200)); });
     K.stationen.forEach((s, si) => {
       const q = a && a.stationen[si], zu = !!(q && q.bestaetigt);
-      ziel(`k:${wahl}:${si}`, { x: kettenX(si, K.stationen.length), y: PL[1], r: 18, o: 1, lo: 1, zk: 1, zi: zu ? 0 : 1, h: zu ? 1 : 0, farbe: zu ? "gruen" : a ? "beige" : "" },
-        { dauer: 1400, dauerJe: { h: 700, zi: 300 }, spaet: { h: 200 } });
+      ziel(`k:${wahl}:${si}`, { x: kettenX(si, K.stationen.length), y: PL[1], r: 18, o: 1, lo: 1, zk: 1, zi: zu ? 0 : 1, h: zu ? 1 : 0, farbe: zu ? "fertig" : "" },
+        { dauer: 1400, dauerJe: { h: 380, zi: 180 }, spaet: { h: 80 } });
     });
   }
   /* Die 3D-Daten wandern von der Plattform zu jedem Betrieb der Kette */

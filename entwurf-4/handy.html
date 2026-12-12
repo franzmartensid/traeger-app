@@ -1195,6 +1195,19 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .tl-track i { background: var(--dunkel); }
 .twin[data-kennung] { margin-bottom: 0; }
 .k-meldungen .mk, .zustand.z-stopp .mk, .zustand.z-entscheidung .mk { background: #fff; }
+
+/* =========================================================================
+   Fassung 11: Stationen ohne Farbflächen. Kommend: leerer Kreis, erledigt: gefüllt, jetzt: Signalrot.
+   Der Zwilling liegt in einem weißen Raum, die Kette darunter auf Weiß.
+   ========================================================================= */
+.tl-node span, .n-offen span, .knoten.n-offen, .knoten-klein, .b-traeger .tl-node span, .schritt-kreis { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.tl-node.n-mein.n-offen span, .knoten.n-mein.n-offen { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.n-fertig span, .knoten.n-fertig, .kglied .knoten.n-fertig, .stationsblock .knoten.n-fertig, .schritt-kreis.n-fertig, .b-traeger .n-fertig span { background: var(--dunkel); color: #fff; box-shadow: none; }
+.n-jetzt span, .knoten.n-jetzt, .schritt-kreis.n-jetzt, .b-traeger .n-jetzt span { background: var(--rot); color: #fff; box-shadow: none; }
+.tl-node.n-mein.n-jetzt span, .b-traeger .tl-node.n-mein.n-jetzt span { box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--ink); }
+.n-lieferung span, .knoten.n-lieferung, .schritt-kreis.n-lieferung { background: #fff; color: var(--ink); box-shadow: none; border: 1.5px dashed var(--rot); }
+.flaeche > .b-traeger, .b-traeger { background: #fff; }
+.b-traeger .twin { background: #fff; }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -1755,6 +1768,18 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .km-marke.km-a span { background: #fff; }
 .km-marke.km-betrieb span { background: var(--dunkel); }
 .spalten > .spalte { position: relative; }
+
+/* Stationen ohne Farbflächen: kommend leerer Kreis, erledigt gefüllt, jetzt Signalrot */
+.pf-k { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pf-k.fertig, .pf-stepper li.fertig .pf-k, .pf-station.ok .pf-k, .schritt.fertig .s-kopf .pf-k { background: var(--dunkel); color: #fff; box-shadow: none; }
+.pf-station.ok.zugesagt .pf-k { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pf-k.jetzt, .pf-stepper li.jetzt .pf-k { background: var(--rot); color: #fff; box-shadow: none; }
+.km-marke span { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.km-marke.km-betrieb span { background: var(--dunkel); color: #fff; box-shadow: none; }
+/* Ketten im Vergleich: Liste, Karte und Knopf stehen in allen Spalten auf einer Höhe */
+.pf-ketten { row-gap: 0; align-content: start; }
+.pf-variante { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 14px; align-content: start; }
+.pf-variante .pf-btn.pri { margin-top: 0; align-self: start; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -2109,6 +2134,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 .film__punkt.fertig { background: var(--gruen); border-color: var(--gruen); color: var(--ink); }
 .film__punkt.an { background: var(--rot); border-color: var(--rot); color: #fff; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rot); }
 .film__k { background: var(--rot); color: #fff; }
+
+/* Nummern ohne Farbflächen: leerer Kreis, erledigt gefüllt, aktuell Signalrot */
+.web-k, .web-k.gross { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.film__punkt { background: var(--paper); border-color: var(--ink); color: var(--ink); }
+.film__punkt.fertig { background: var(--dunkel); border-color: var(--dunkel); color: #fff; }
 </style>
 </head>
 <body>
@@ -6275,7 +6305,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212210138";
+  const BUILD = "20261212213806";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6525,7 +6555,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function stationStand(a, q) {
     if (a.vorbereitung) {
       if (wartet(a, q.nr)) return ["Rückfrage offen", "wartet"];
-      if (q.bestaetigt) return ["Zugesagt", "ok"];
+      if (q.bestaetigt) return ["Zugesagt", "ok zugesagt"];
       return [q.ersatz ? "Ersatz angefragt" : "Angefragt", "offen"];
     }
     if (q.status === "abgeschlossen") return ["Fertig", "ok"];
