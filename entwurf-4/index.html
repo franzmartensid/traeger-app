@@ -503,6 +503,7 @@ img.view3d { object-fit: contain; padding: 28px; }
 @media (prefers-reduced-motion: reduce) { .nfc-feld i { animation: none; opacity: .18; } .nfc-feld i:nth-child(2) { transform: scale(.75); } .nfc-feld i:nth-child(3) { transform: scale(.5); } }
 .scan-fuss { position: absolute; left: 20px; right: 20px; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); z-index: 2; display: grid; justify-items: center; gap: 12px; color: var(--surface); }
 .scan-text { font: 400 16px/1.3 var(--font); margin: 0; }
+.scan-sim { border: 0; background: none; padding: 10px 14px; color: var(--surface); font: 400 15px/1.3 var(--font); text-decoration: underline; text-underline-offset: 4px; opacity: .85; cursor: pointer; }
 
 /* ---------- Bezug als Kette ---------- */
 .bkette { position: relative; display: grid; gap: 4px; }
@@ -594,7 +595,7 @@ a.btn { text-decoration: none; }
 .ziel-legende .lg-ziel { border: 2px solid var(--accent); background: var(--accent-soft); }
 .ziel-legende .lg-neu { border: 1.6px dashed var(--accent); }
 .stufen-seg { width: fit-content; margin: 0 0 10px; }
-.bwell.ziel-sicht { box-shadow: inset 0 0 0 2px var(--accent); }
+.bwell.ziel-sicht { box-shadow: none; }
 .ziel-marke { position: absolute; left: 12px; top: 12px; z-index: 2; background: var(--accent-soft); color: var(--ink); border-radius: 12px; padding: 3px 10px; font: 400 13px/18px var(--font); pointer-events: none; }
 .stufe-zeile { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
 .stufe-zeile .klein-feld { flex: 1; min-width: 0; }
@@ -2758,7 +2759,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const me = meinNr(a), q = me != null ? st(a, me) : null;
     if (!q || !["lieferung", "in-arbeit", "abgeschlossen"].includes(q.status)) return null;
     const k = [];
-    eigeneImEnde(a).forEach(e => e.mark.forEach(x => { if (!k.includes(x)) k.push(x); }));
+    eigeneImEnde(a, markFarbe(a) === "gruen").forEach(e => e.mark.forEach(x => { if (!k.includes(x)) k.push(x); }));
     return k.length ? k.sort((x, y) => x - y) : null;
   }
   /* Farbe der Markierung: rot, solange die Station daran arbeitet; grün, wenn ihr Schritt abgeschlossen ist */
@@ -2766,18 +2767,19 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const me = meinNr(a), q = me != null ? st(a, me) : null;
     return q && q.status === "abgeschlossen" ? "gruen" : "rot";
   }
-  /* Eigene Bauteile der Station mit ihren Teilen im Endmodell: nur die nächsten (was sie fertigt vor dem, was sie nur fügt) */
-  function eigeneImEnde(a) {
+  /* Eigene Bauteile der Station mit ihren Teilen im Endmodell. Während der Arbeit nur die nächsten (was sie fertigt vor dem,
+     was sie nur fügt); ist der Schritt abgeschlossen, alles, woran sie gearbeitet hat, auch die gefügten Teile */
+  function eigeneImEnde(a, alle) {
     const m = endmodellVon(a), me = meinNr(a), q = me != null ? st(a, me) : null;
     if (!m || !m.markiert || !q) return [];
     const L = eigeneTeile(a, q).filter(b => (m.markiert[b.modell] || []).length);
     const r0 = L.length ? rangBei(a, L[0], q) : 0;
-    return L.filter(b => rangBei(a, b, q) === r0).map(b => ({ b, mark: m.markiert[b.modell] }));
+    return L.filter(b => alle || rangBei(a, b, q) === r0).map(b => ({ b, mark: m.markiert[b.modell] }));
   }
   /* Anmerkungen am eigenen Bauteil als Punkte auf dem Endmodell */
   function endPins(a, W, H, d) {
     const m = endmodellVon(a), L = [];
-    eigeneImEnde(a).forEach(({ b, mark }) => a.anmerkungen.filter(x => x.bauteil === b.id && darfSehen(a, x)).forEach(x => {
+    eigeneImEnde(a, markFarbe(a) === "gruen").forEach(({ b, mark }) => a.anmerkungen.filter(x => x.bauteil === b.id && darfSehen(a, x)).forEach(x => {
       const ext = b.ext || [1, 1, 1], min = b.min || [-ext[0] / 2, -ext[1] / 2, -ext[2] / 2];
       const rel = x.punkt ? [0, 1, 2].map(c => (x.punkt[c] - min[c]) / (ext[c] || 1)) : [x.stelle ? x.stelle.x : .5, 1, x.stelle ? x.stelle.y : .5];
       const p = Ansicht.endPunkt(m.id, W, H, d.yaw, d.pitch, mark, rel);
@@ -2788,7 +2790,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Tippen auf das Endmodell: das eigene Bauteil unter dem Finger (sonst das erste) öffnet sich in 3D */
   function endmodellTippen(a, cx, cy) {
-    const L = eigeneImEnde(a), me = meinNr(a), erstes = me != null ? eigeneTeile(a, st(a, me))[0] : null;
+    const L = eigeneImEnde(a, markFarbe(a) === "gruen"), me = meinNr(a), erstes = me != null ? eigeneTeile(a, st(a, me))[0] : null;
     if (!L.length && !erstes) return;
     const img = $(".twin image.endmodell"), d = ui.endDreh || END_DREH;
     /* Ohne Treffer: das Bauteil, das die Station fertigt */
@@ -5691,7 +5693,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     let zweck = null, abbruch = null;
     const kannNfc = "NDEFReader" in window;
     const wer = () => (state.ich === "AG" ? `als Auftraggeber, ${AUFTRAGGEBER.name}` : state.ich === "LOG" ? `als Logistik, ${LOGISTIK.name}` : `als ${WERK[state.ich].name}`);
-    const fuss = html => { $("#scanFuss").innerHTML = html; };
+    const SIM = '<button class="scan-sim" type="button" data-act="scan-simulieren">Scan simulieren</button>';
+    const fuss = html => { $("#scanFuss").innerHTML = html + (zweck ? SIM : ""); };
     const lesen = r => { try { return new TextDecoder(r.encoding || "utf-8").decode(r.data); } catch (e) { return ""; } };
     function zeigen(titel) {
       $("#scanTitel").textContent = titel;
@@ -5731,6 +5734,16 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       zweck = null;
     }
     const offen = () => ($("#scanner").hidden ? null : zweck);
+    /* Ohne Sticker: der Träger des Auftrags, für den gescannt wird; beim Koppeln der nächste freie */
+    function simulieren() {
+      const z = zweck;
+      if (!z) return;
+      const aId = /^(abschliessen|koppeln):/.test(z) ? z.slice(z.indexOf(":") + 1) : null;
+      const a = aId ? state.auftraege.find(x => x.id === aId) : cur();
+      const t = z.indexOf("koppeln") === 0 ? state.freieTraeger[0] : (a && a.traeger) || state.freieTraeger[0];
+      if (!t) { fuss(`<p class="scan-text">Kein Träger</p>`); return; }
+      treffer(t);
+    }
     /* Nach jedem Zeichnen: Wurde der Auftrag, für den der Scanner offen ist, anderswo gekoppelt (anderer Tab, anderer
        Browser), geht er zu. Wartet ein Auftrag auf seinen Träger und hat Android NFC schon erlaubt, liest die App
        den Sticker auch ohne offenen Scanner. */
@@ -5781,7 +5794,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (!$("#scanner").hidden) fuss(`<p class="scan-text">${e && e.name === "NotAllowedError" ? "NFC nicht erlaubt" : "Sticker nicht beschrieben"}</p>`);
       }
     }
-    return { oeffnen, schliessen, beschreiben, treffer, offen, nebenbei };
+    return { oeffnen, schliessen, beschreiben, treffer, offen, nebenbei, simulieren };
   })();
 
   /* =====================================================================
@@ -5943,6 +5956,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         break;
       }
       case "scan-zu": abschlussAbbrechen(); Scanner.schliessen(); break;
+      case "scan-simulieren": Scanner.simulieren(); break;
       /* Projekt anlegen */
       case "projekt-neu": neuesProjekt(null); break;
       case "p-zurueck": if (ui.projekt.schritt === 0) schliesseBlatt(); else { ui.projekt.schritt--; render(); } break;
@@ -6631,7 +6645,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213203205";
+  const BUILD = "20261213210337";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
