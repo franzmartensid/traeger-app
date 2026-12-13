@@ -1212,7 +1212,7 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 /* =========================================================================
    Fassung 12: kein Gelb und kein Grün mehr. Flächen nur in Grau, Akzent allein Signalrot.
    ========================================================================= */
-:root { --beige: #CECECE; --gruen: #EEEEEE; --frage: #CECECE; --bedeutung: #CECECE; --accent-soft: #EEEEEE; --hellgrau: #CECECE; }
+:root { --beige: #CECECE; --gruen: #EEEEEE; --frage: #CECECE; --bedeutung: #CECECE; --accent-soft: #EEEEEE; --hellgrau: #CECECE; --fertig: #23B25A; }
 .z-zeile .z-frage, .tl-jetzt { color: var(--ink); }
 /* Zusagen: gleiche Höhe, gleiche Schrift, gleiche Mitte wie der Knopf darüber */
 .flaeche > .zusage { background: var(--hellgrau); min-height: 64px; margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; justify-content: center; gap: 12px; }
@@ -1815,6 +1815,13 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .pf-meldung.gewaehlt { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left top; background-size: 3px 100%; }
 .pf-reiter button[aria-pressed="true"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 2px; }
 .pf-drehen { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 12px; }
+
+/* Fassung 16: Plattform mit höchstens zwei Schriftstärken. Text bis 18px Regular, große Titel Light.
+   In den Zeilen der Werkstoffe und Baugruppen eine Größe. */
+.pf-inhalt, .pf-inhalt * { font-weight: 400 !important; }
+.pf-inhalt h1, .pf-inhalt .s-kopf h2, .pf-inhalt span.pf-plus, .pf-inhalt .w-zu, .pf-inhalt .pf-gross-zahl { font-weight: 300 !important; }
+.pf-teil .pf-zt, .pf-teil .pf-chip, .pf-teil select, .pf-teil input, .pf-teil .pf-link { font-size: 15px; }
+.pf-teil .pf-gang .pf-chip:not(.mit-x) { color: var(--grey); }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -2225,12 +2232,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 
   /* Vier Stufen einer Meldung, in der Reihenfolge ihrer Dringlichkeit */
   const ARTEN = {
-    stopp:        { name: "Stop",         kurz: "Arbeit unterbrochen, Antwort nötig" },
+    stopp:        { name: "Stop",         kurz: "Der Schritt könnte die Gestaltung verändern" },
     entscheidung: { name: "Entscheidung", kurz: "Kostet Zeit oder Material oder ändert die Kette" },
-    hinweis:      { name: "Hinweis",      kurz: "Wichtig für eine Folgestation" },
+    hinweis:      { name: "Hinweis",      kurz: "Absprache unter Betrieben, Maßnahme der Arbeitsvorbereitung" },
     serie:        { name: "Serie",        kurz: "Verbesserung für Folgeaufträge" }
   };
-  const ART_LISTE = ["stopp", "entscheidung", "hinweis", "serie"];
+  /* Wählbar sind drei Arten; „Entscheidung“ bleibt nur für gespeicherte Meldungen */
+  const ART_LISTE = ["stopp", "hinweis", "serie"];
   /* Arten aus Fassung 3, für gespeicherte Daten */
   const ALT_ART = { frage: "stopp", anpassung: "entscheidung", bedeutung: "hinweis", gebraucht: "hinweis", vorschlag: "serie" };
   /* Nur der Auftraggeber ordnet nach der Rückkehr eine Ursache zu */
@@ -2442,6 +2450,22 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     return eigene;
   }
   const zielStufe = (a, b, v) => (v === jetzt(a) ? zielStufen(a, b, v)[0] || null : null);
+  /* Reiter der Stände, benannt nach den Arbeitsschritten der Station: [erster Stand, ...Ziele].
+     Entsteht das Bauteil hier, heißt der erste Stand nach dem Schritt, mit dem es entsteht (Trennen);
+     kommt es an und fertigt die Station vorher ein anderes Teil, heißt er „Fertigen“. null: kein Name bekannt */
+  function schrittReiter(a, b, q, da, ziele) {
+    const name = x => (x.gruppe ? ((a.bauteile.find(g => g.id === x.gruppe) || {}).schritt0 || null) : x.schritt || null);
+    let erster = null;
+    if (!da) erster = b.schritt0 || null;
+    else if (q && q.schritte) {
+      const meine = new Set([b.modell]);
+      let g = gruppeVon(a, b), n = 0;
+      while (g && n++ < 20) { meine.add(g.modell); g = gruppeVon(a, g); }
+      const i = q.schritte.findIndex(o => meine.has(o.ziel)), vor = i > 0 ? q.schritte.slice(0, i) : [];
+      if (vor.length) erster = vor.some(o => o.neu) ? "Fertigen" : vor[0].name;
+    }
+    return [erster].concat(ziele.map(name));
+  }
   const offeneGruppen = (a, v) => a.bauteile.filter(g => g.art === "baugruppe" && !vorhanden(a, g, v));
   const zeigtZiel = a => state.ich === "AG" || (istWerk() && meinNr(a) === jetzt(a));
   /* Platz im Zwilling: so groß wie die größte Stufe, damit ein Wechsel der Stufe nichts verschiebt */
@@ -2571,15 +2595,15 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const sichtbareAuftraege = () => (state.ich === "AG" ? state.auftraege : state.auftraege.filter(a => a.stationen.some(s => s.werkstatt === state.ich)));
 
   /* Bezug: welchen Schritt die Meldung betrifft. Ein Stopp betrifft den eigenen oder einen früheren Schritt,
-     eine Entscheidung jede Station, auch die eigene, ein Hinweis eine spätere. */
+     ein Hinweis jede andere Station, davor oder danach. */
   function erlaubt(a, art, nr, me) {
     if (nr < 1 || nr > anzahl(a)) return false;
     if (art === "stopp") return nr <= me;
-    if (art === "hinweis") return nr > me;
+    if (art === "hinweis") return nr !== me;
     return true;
   }
   function bezugVorschlag(a, art, me) {
-    if (art === "hinweis") return me + 1 <= anzahl(a) ? me + 1 : null;
+    if (art === "hinweis") return me + 1 <= anzahl(a) ? me + 1 : me - 1 >= 1 ? me - 1 : null;
     return me;
   }
 
@@ -2720,16 +2744,21 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (state.ich !== "AG") return !!stationsMarken(a);
     return !!a.vorbereitung || !zwillingTeile(a, v).some(b => vorhanden(a, b, v));
   }
-  /* Ist eine Station dran, sieht sie zuerst das Endmodell mit ihrem Bauteil in Rot (eingestellt in der Vorbereitung).
-     Ein Tippen darauf zeigt nur das eigene Bauteil. */
+  /* Ist eine Station dran, sieht sie zuerst das Endmodell mit ihrem Bauteil in Rot (eingestellt in der Vorbereitung);
+     nach dem Abschluss leuchtet ihr Bauteil grün. Ein Tippen darauf zeigt nur das eigene Bauteil. */
   function stationsMarken(a) {
     const m = endmodellVon(a);
     if (!m || !m.markiert || state.ich === "AG" || state.ich === "LOG" || a.vorbereitung) return null;
     const me = meinNr(a), q = me != null ? st(a, me) : null;
-    if (!q || !["lieferung", "in-arbeit"].includes(q.status)) return null;
+    if (!q || !["lieferung", "in-arbeit", "abgeschlossen"].includes(q.status)) return null;
     const k = [];
     a.bauteile.filter(b => teilAufgabe(a, b, q)).forEach(b => (m.markiert[b.modell] || []).forEach(x => { if (!k.includes(x)) k.push(x); }));
     return k.length ? k.sort((x, y) => x - y) : null;
+  }
+  /* Farbe der Markierung: rot, solange die Station daran arbeitet; grün, wenn ihr Schritt abgeschlossen ist */
+  function markFarbe(a) {
+    const me = meinNr(a), q = me != null ? st(a, me) : null;
+    return q && q.status === "abgeschlossen" ? "gruen" : "rot";
   }
   /* Eigene Bauteile der Station mit ihren Teilen im Endmodell */
   function eigeneImEnde(a) {
@@ -2767,10 +2796,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const END_DREH = { yaw: -0.55, pitch: 0.5 };
   function endmodellSvg(a) {
     const m = endmodellVon(a), x = 4, y = 4, w = 92, h = TH - 8, W = Math.round(w * PXU), H = Math.round(h * PXU), d = ui.endDreh || END_DREH;
-    const mark = state.ich === "AG" ? null : stationsMarken(a);
-    let bild = Ansicht.standbildFrei(m.id, W, H, d.yaw, d.pitch, mark);
+    const mark = state.ich === "AG" ? null : stationsMarken(a), farbe = markFarbe(a);
+    let bild = Ansicht.standbildFrei(m.id, W, H, d.yaw, d.pitch, mark, farbe);
     if (!bild && !MODELLE.has(m.id) && !HOLT.has(m.id)) { HOLT.add(m.id); modellHolen(m.id).then(mm => { if (mm) nachLaden(); }); }
-    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}" data-mark="${mark ? mark.join(",") : ""}"/>` : ""}</svg>${mark && bild ? endPins(a, W, H, d) : ""}`;
+    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}" data-mark="${mark ? mark.join(",") : ""}" data-markfarbe="${farbe}"/>` : ""}</svg>${mark && bild ? endPins(a, W, H, d) : ""}`;
   }
   let endUhr = 0;
   function enddrehen(dx, dy) {
@@ -2782,7 +2811,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const img = $(".twin image.endmodell");
       if (!img) return;
       const mark = img.dataset.mark ? img.dataset.mark.split(",").map(Number) : null;
-      const url = Ansicht.standbildFrei(img.dataset.modell, +img.dataset.w, +img.dataset.h, ui.endDreh.yaw, ui.endDreh.pitch, mark);
+      const url = Ansicht.standbildFrei(img.dataset.modell, +img.dataset.w, +img.dataset.h, ui.endDreh.yaw, ui.endDreh.pitch, mark, img.dataset.markfarbe || "rot");
       if (url) img.setAttribute("href", url);
     });
   }
@@ -3224,8 +3253,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const zs = klemme(+ui.zielSicht || 0, 0, ziele.length), ziel = zs ? ziele[zs - 1] : null;
     let nSchritt = 0;
     const nGruppen = ziele.filter(x => x.gruppe).length;
-    const namen = ziele.map(x => (x.gruppe ? (nGruppen > 1 ? `Gefügt: ${x.name}` : "Nach dem Fügen") : `Schritt ${++nSchritt}`));
-    const erster = da ? (sNr > j ? "Bei Ankunft" : "Jetzt") : "Fertigen";
+    const reiter = schrittReiter(a, b, zq, da, ziele);
+    const namen = ziele.map((x, i) => reiter[i + 1] || (x.gruppe ? (nGruppen > 1 ? `Gefügt: ${x.name}` : "Nach dem Fügen") : `Schritt ${++nSchritt}`));
+    const erster = reiter[0] || (da ? (sNr > j ? "Bei Ankunft" : "Jetzt") : "Fertigen");
     /* Geöffnet über eine Meldung: der Stand, an dem sie gesetzt wurde */
     const gesucht = ui.zeigeModell && !(ziel && ziel.modell === ui.zeigeModell) && jetztStufe.modell !== ui.zeigeModell
       ? L.find(x => x.modell === ui.zeigeModell) || ziele.find(x => x.modell === ui.zeigeModell) || null : null;
@@ -3411,7 +3441,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     let wer = "";
     if (d.art === "stopp") wer = "Empfänger: Auftraggeber, sofort";
     else if (d.art === "entscheidung" && gewaehlt) wer = d.bezug === me ? "Empfänger: Auftraggeber" : `Empfänger: Auftraggeber. Station ${d.bezug} liest mit`;
-    else if (d.art === "hinweis" && gewaehlt) wer = `Zustellung an Station ${d.bezug} beim Annehmen des Trägers`;
+    else if (d.art === "hinweis" && gewaehlt) wer = d.bezug < me ? `Zustellung an Station ${d.bezug} sofort` : `Zustellung an Station ${d.bezug} beim Annehmen des Trägers`;
     else if (d.art === "serie") wer = "Gesammelt beim Auftraggeber für Folgeaufträge";
     const body = kacheln + foto + memo + abschrift + bezug
       + (wer ? `<p class="neben" style="margin:0 0 12px">${wer}</p>` : "")
@@ -3621,7 +3651,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const kopf = `<div class="blatt-kopf"><p class="neben">${feld("Auftrag", a.id)}${feld("Station", me)}</p><h2 class="btitel">Schritt abschließen</h2></div>`;
     const hinweise = a.anmerkungen.filter(x => x.von === me && x.art === "hinweis").map(x => meldungZeile(a, x, `Hinweis für Station ${x.bezug}`, meldungInhalt(a, x))).join("");
     const body = (wartet(a, me) ? `<p class="hinweiszeile frage">Stop offen</p>` : "")
-      + (hinweise ? `<section class="karte"><h2 class="ktitel">Hinweise an Folgestationen</h2>${hinweise}</section>` : "")
+      + (hinweise ? `<section class="karte"><h2 class="ktitel">Hinweise an andere Stationen</h2>${hinweise}</section>` : "")
       + `<div class="fusszeile"><button class="btn pri block" type="button" data-act="uebergeben">Schritt abschließen</button></div>`;
     return { kopf, body };
   }
@@ -4362,15 +4392,15 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const freiRadius = mm => 0.5 * Math.hypot(mm.ext[0], mm.ext[1], mm.ext[2]) || 1;
     /* Frei gedrehtes Standbild: Größe aus der umschließenden Kugel, damit das Modell beim Drehen nicht pumpt; markierte Teile in Rot */
     const FREI = new Map();
-    function standbildFrei(id, W, H, yaw, pitch, mark) {
+    function standbildFrei(id, W, H, yaw, pitch, mark, markFarbe) {
       const mm = MODELLE.get(id);
       if (!mm || !mm.pos) return null;
-      const m = mark && mark.length ? mark : null;
-      const key = `${id}|${W}x${H}|${yaw.toFixed(3)}|${pitch.toFixed(3)}|${m ? m.join(",") : ""}`;
+      const m = mark && mark.length ? mark : null, mf = markFarbe === "gruen" ? "gruen" : "rot";
+      const key = `${id}|${W}x${H}|${yaw.toFixed(3)}|${pitch.toFixed(3)}|${m ? m.join(",") + "|" + mf : ""}`;
       if (FREI.has(key)) return FREI.get(key);
       if (!sstart()) return null;
       const rad = freiRadius(mm);
-      const url = standZeichnen(mm, { R: freiDrehung(yaw, pitch), s: Math.min(W, H) / (2 * rad) * 0.96, cx: 0, cy: 0, z0: -rad * 1.01, z1: rad * 1.01, W, H }, "neutral", m ? aufteilen(id, mm, m) : null);
+      const url = standZeichnen(mm, { R: freiDrehung(yaw, pitch), s: Math.min(W, H) / (2 * rad) * 0.96, cx: 0, cy: 0, z0: -rad * 1.01, z1: rad * 1.01, W, H }, "neutral", m ? aufteilen(id, mm, m) : null, mf);
       FREI.set(key, url);
       if (FREI.size > 60) FREI.delete(FREI.keys().next().value);
       return url;
@@ -4424,7 +4454,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       BILDER.set(key, url);
       return url;
     }
-    function standZeichnen(mm, k, farbe, teile) {
+    function standZeichnen(mm, k, farbe, teile, markFarbe) {
       const W = k.W, H = k.H, R = k.R, g = sgl;
       const ax = 2 * k.s / W, ay = 2 * k.s / H, dz = (k.z1 - k.z0) || 1, az = -2 / dz;
       const bx = -k.cx * ax, by = -k.cy * ay, bz = 1 + 2 * k.z0 / dz;
@@ -4446,8 +4476,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       if (!teile) malen(mm.pos, mm.nor);
       else {
         malen(teile.rest.pos, teile.rest.nor);
-        /* Das eigene Bauteil in Signalrot */
-        const rot = tokenFarbe("--rot");
+        /* Das eigene Bauteil in Signalrot; ist der Schritt abgeschlossen, in Grün */
+        const rot = tokenFarbe(markFarbe === "gruen" ? "--fertig" : "--rot");
         g.uniform3fv(sloc.hell, rot.map(c => c + (1 - c) * 0.3)); g.uniform3fv(sloc.dunkel, rot.map(c => c * 0.62));
         malen(teile.rot.pos, teile.rot.nor);
       }
@@ -5161,7 +5191,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     } else if (d.art === "entscheidung") {
       post("AG", a, { anm: x.id, titel: `Entscheidung zu Auftrag ${a.id}`, text: `Station ${me} meldet eine Anpassung, die Station ${d.bezug} betrifft` }, true);
       meldung = d.bezug === me ? "Gesendet an Auftraggeber" : `Gesendet an Auftraggeber, Station ${d.bezug} liest mit`;
-    } else if (d.art === "hinweis") meldung = `Hinweis an Station ${d.bezug}`;
+    } else if (d.art === "hinweis") {
+      if (d.bezug < me && rolleVon(a, d.bezug)) post(rolleVon(a, d.bezug), a, { anm: x.id, titel: `Hinweis von Station ${me}`, text: `Auftrag ${a.id}, ${w.name}` }, true);
+      meldung = `Hinweis an Station ${d.bezug}`;
+    }
     else meldung = "Als Serie gesammelt";
     ui.neu = null; ui.blatt = "zu"; ui.blattHoehe = "peek"; ui.ansicht = null; ui.landet = x.id;
     render();
@@ -5381,12 +5414,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       IDB.legen(x.id, MODELLE.get(x.id));
       idVonModell[x.id] = "B" + (i + 1);
       return { id: "B" + (i + 1), name: x.name.trim() || "Bauteil " + (i + 1), x: lage[i].x, y: lage[i].y, w: lage[i].w, h: lage[i].h,
-        form: "modell", modell: x.id, draufsicht: x.draufsicht, kontur: x.kontur, min: x.min, max: x.max, ext: x.ext, entsteht: uidVonKey(pEntsteht(p, x)),
+        form: "modell", modell: x.id, draufsicht: x.draufsicht, kontur: x.kontur, min: x.min, max: x.max, ext: x.ext, entsteht: uidVonKey(pEntsteht(p, x)), schritt0: x.schritt0 || null,
         stufen: (x.stufen || []).filter(y => !y.laedt).map(y => {
           const bei = uidVonKey(pStufeBei(p, x, (x.stufen || []).indexOf(y)));
-          if (!y.id) return { modell: null, bei };
+          if (!y.id) return { modell: null, bei, schritt: y.schritt || null };
           IDB.legen(y.id, MODELLE.get(y.id));
-          return { modell: y.id, draufsicht: y.draufsicht, kontur: y.kontur, min: y.min, max: y.max, ext: y.ext, bei };
+          return { modell: y.id, draufsicht: y.draufsicht, kontur: y.kontur, min: y.min, max: y.max, ext: y.ext, bei, schritt: y.schritt || null };
         }) };
     });
     const gruppen = [];
@@ -5397,12 +5430,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       idVonModell[g.id] = "G" + (i + 1);
       IDB.legen(g.id, MODELLE.get(g.id));
       gruppen.push({ id: "G" + (i + 1), art: "baugruppe", name: g.name.trim() || "Baugruppe " + (i + 1), form: "modell", modell: g.id, draufsicht: g.draufsicht, kontur: g.kontur,
-        min: g.min, max: g.max, ext: g.ext, teile, entsteht: uidVonKey(pFuegt(p, g)),
+        min: g.min, max: g.max, ext: g.ext, teile, entsteht: uidVonKey(pFuegt(p, g)), schritt0: g.schritt0 || null,
         stufen: (g.stufen || []).filter(y => !y.laedt).map(y => {
           const bei = uidVonKey(pStufeBei(p, g, (g.stufen || []).indexOf(y)));
-          if (!y.id) return { modell: null, bei };
+          if (!y.id) return { modell: null, bei, schritt: y.schritt || null };
           IDB.legen(y.id, MODELLE.get(y.id));
-          return { modell: y.id, draufsicht: y.draufsicht, kontur: y.kontur, min: y.min, max: y.max, ext: y.ext, bei };
+          return { modell: y.id, draufsicht: y.draufsicht, kontur: y.kontur, min: y.min, max: y.max, ext: y.ext, bei, schritt: y.schritt || null };
         }) });
     });
     return teile.concat(gruppen);
@@ -6589,7 +6622,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213182639";
+  const BUILD = "20261213194415";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6820,31 +6853,37 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     modelleErgaenzen(P);
     const eigen = ((vorf.kette && Object.keys(vorf.kette).length) || (vorf.ketteFolge && vorf.ketteFolge.length)) && P.ende && vorf.ende && P.ende.id === vorf.ende.id;
     const L = (eigen ? [EIGENE_KETTE()] : []).concat(VARIANTEN).map(V => ketteBauen(P, V)), sig = k => k.stationen.map(s => s.w + ":" + s.verfahren).join("|");
-    return L.filter((k, i) => L.findIndex(x => sig(x) === sig(k)) === i);
+    /* Höchstens drei Ketten im Vergleich */
+    return L.filter((k, i) => L.findIndex(x => sig(x) === sig(k)) === i).slice(0, 3);
   }
 
+  /* Kurzer Name eines Arbeitsschritts, so wie ihn der Betrieb nennt */
+  const SCHRITT_NAME = { urformen: "Gießen", trennen: "Trennen", holz: "Fräsen", spanen: "Fräsen", drehen: "Drehen", entgraten: "Entgraten", haerten: "Härten",
+    schweissen: "Fügen", beschichten: "Beschichten", elektro: "Montieren", montage: "Montieren", pruefen: "Prüfen", verpacken: "Verpacken" };
+  const schrittName = o => (o.art === "umformen" ? o.v : SCHRITT_NAME[o.art] || (ARBEIT[o.art] || {}).name || "Bearbeiten");
   /* Aus der gewählten Kette wird der Auftrag in der App: Stationen, Bauteile mit Ständen, Baugruppen, 3D-Daten je Werkstatt */
   function auftragAusKette(P, K) {
     const keyOp = new Map();
     K.stationen.forEach((s, i) => s.ops.forEach(o => keyOp.set(o.id, "k" + (i + 1))));
     const alle = K.stationen.reduce((x, s) => x.concat(s.ops), []);
     const opsVon = id => alle.filter(o => o.ziel === id).sort((x, y) => x.k - y.k || (x.entgraten ? 1 : 0) - (y.entgraten ? 1 : 0));
-    const stufe = o => (o.m ? Object.assign(metaVon(o.m), { bei: keyOp.get(o.id) }) : { id: null, bei: keyOp.get(o.id) });
+    const stufe = o => (o.m ? Object.assign(metaVon(o.m), { bei: keyOp.get(o.id), schritt: schrittName(o) }) : { id: null, bei: keyOp.get(o.id), schritt: schrittName(o) });
     const p = { titel: P.titel, stueckzahl: P.stueckzahl, bauteile: 3, stationen: K.stationen.map((s, i) => ({ key: "k" + (i + 1), w: s.w })), modelle: [], baugruppen: [] };
     const G = gruppenVon(P);
     P.teile.forEach(t => {
       const ops = opsVon(t.id), o0 = ops.find(o => o.k === 0 && !o.entgraten);
-      p.modelle.push(Object.assign(metaVon(t.m), { name: (t.name || "").trim() || stoffVon(t), entsteht: o0 ? keyOp.get(o0.id) : "AG", stufen: ops.filter(o => o !== o0).map(stufe) }));
+      p.modelle.push(Object.assign(metaVon(t.m), { name: (t.name || "").trim() || stoffVon(t), entsteht: o0 ? keyOp.get(o0.id) : "AG", schritt0: o0 ? schrittName(o0) : null, stufen: ops.filter(o => o !== o0).map(stufe) }));
     });
     const modellVon = id => { const x = P.teile.find(q => q.id === id) || G.find(q => q.id === id); return x && x.m.id; };
     G.forEach(g => {
       const ops = opsVon(g.id), o0 = ops.find(o => o.k === 0);
-      p.baugruppen.push(Object.assign(metaVon(g.m), { name: g.name, fuegt: keyOp.get(o0.id), teile: g.teile.map(modellVon).filter(Boolean), stufen: ops.filter(o => o !== o0).map(stufe) }));
+      p.baugruppen.push(Object.assign(metaVon(g.m), { name: g.name, fuegt: keyOp.get(o0.id), schritt0: schrittName(o0), teile: g.teile.map(modellVon).filter(Boolean), stufen: ops.filter(o => o !== o0).map(stufe) }));
     });
     const zahlen = state.auftraege.map(a => parseInt(a.id.slice(2), 10));
     const id = "A-" + String((zahlen.length ? Math.max.apply(null, zahlen) : 0) + 1).padStart(4, "0");
     const uidVonKey = key => (key === "AG" ? "AG" : "S" + key);
     const stationen = K.stationen.map((s, i) => ({ uid: "Sk" + (i + 1), nr: i + 1, werkstatt: s.w, verfahren: s.verfahren, status: "geplant", leistung: "",
+      schritte: s.ops.map(o => ({ name: schrittName(o), ziel: o.ziel ? modellVon(o.ziel) || null : null, neu: o.k === 0 && !o.gruppe })),
       werkstoffe: [...new Set(s.ops.reduce((x, o) => x.concat(o.stoffe || []), []))],
       notiz: (s.notiz || "").trim() || null, adressen: /Verpacken/.test(s.verfahren) && (P.adresse || "").trim() ? [{ text: P.adresse.trim(), zeit: jetztIso() }] : [] }));
     const unterlagen = [];
@@ -7254,8 +7293,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Stand des Bauteils für die Station: zuerst, was sie daraus macht; dann, wie es bei ihr ankommt */
   function anfrageStaende(a, b, q) {
     const L = stufenVon(a, b), da = vorhanden(a, b, q.nr) ? aktuelleStufe(a, b, q.nr) : L[0];
-    const ziel = zielStufen(a, b, q.nr), out = [{ name: "Wie es ankommt", x: da }];
-    ziel.forEach((x, i) => out.push({ name: ziel.length > 1 ? `Nach Schritt ${i + 1}` : "Nach dem Schritt", x }));
+    const ziel = zielStufen(a, b, q.nr), reiter = schrittReiter(a, b, q, vorhanden(a, b, q.nr), ziel), out = [{ name: reiter[0] || "Wie es ankommt", x: da }];
+    ziel.forEach((x, i) => out.push({ name: reiter[i + 1] || (ziel.length > 1 ? `Nach Schritt ${i + 1}` : "Nach dem Schritt"), x }));
     return out.filter(e => e.x && e.x.modell);
   }
   const pfMeldungen = (a, q) => a.anmerkungen.filter(x => x.von === q.nr || (x.bezug === q.nr && (x.art === "hinweis" || x.art === "entscheidung")));
@@ -7280,7 +7319,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const entwurf = e ? `<section class="pf-karte pf-meldung-neu"><h2>Anmerkung an ${esc(b ? b.name : "")}</h2>
         <div class="pf-adressen">
           <button class="pf-adresse" type="button" data-act="pf-m-an" data-an="ag" aria-pressed="${anAG}"><b>An den Auftraggeber</b><span>Kosten, Unklarheit, Gestaltung, Konstruktion</span></button>
-          <button class="pf-adresse" type="button" data-act="pf-m-an" data-an="werk" aria-pressed="${!anAG}" ${andere.length ? "" : "disabled"}><b>An eine Werkstatt</b><span>Vorbereitung, Zustand, Information</span></button></div>
+          <button class="pf-adresse" type="button" data-act="pf-m-an" data-an="werk" aria-pressed="${!anAG}" ${andere.length ? "" : "disabled"}><b>An eine Werkstatt</b><span>Absprache unter Betrieben, Arbeitsvorbereitung</span></button></div>
         ${anAG ? "" : `<label class="pf-feld"><span>Werkstatt</span><select data-pfm="bezug">${andere.map(s => `<option value="${s.nr}" ${+e.bezug === s.nr ? "selected" : ""}>Station ${s.nr}, ${esc(WERK[s.werkstatt].name)}</option>`).join("")}</select></label>`}
         <label class="pf-feld"><span>Text</span><textarea data-pfm="text" rows="3">${esc(e.text || "")}</textarea></label>
         <div class="pf-fuss"><button class="pf-btn" type="button" data-act="pf-m-weg">Verwerfen</button><button class="pf-btn pri" type="button" data-act="pf-m-senden" ${(e.text || "").trim() ? "" : "disabled"}>Senden</button></div></section>` : "";
