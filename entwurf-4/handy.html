@@ -2455,17 +2455,23 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
      kommt es an und fertigt die Station vorher ein anderes Teil, heißt er „Fertigen“. null: kein Name bekannt */
   function schrittReiter(a, b, q, da, ziele) {
     const name = x => (x.gruppe ? ((a.bauteile.find(g => g.id === x.gruppe) || {}).schritt0 || null) : x.schritt || null);
-    let erster = null;
-    if (!da) erster = b.schritt0 || null;
-    else if (q && q.schritte) {
-      const meine = new Set([b.modell]);
-      let g = gruppeVon(a, b), n = 0;
-      while (g && n++ < 20) { meine.add(g.modell); g = gruppeVon(a, g); }
-      const i = q.schritte.findIndex(o => meine.has(o.ziel)), vor = i > 0 ? q.schritte.slice(0, i) : [];
-      if (vor.length) erster = vor.some(o => o.neu) ? "Fertigen" : vor[0].name;
+    let erster = "Angeliefert";
+    if (!da) {
+      const weiter = q ? (b.stufen || []).some(x => x.bei === q.uid) : false;
+      erster = b.art === "baugruppe" ? b.schritt0 || null : weiter ? b.schritt0 || null : "Fertigen";
     }
     return [erster].concat(ziele.map(name));
   }
+  /* Wie nah ein Bauteil der Station ist: 0 fertigt sie, 1 bearbeitet sie, 2 fügt sie als Baugruppe, 3 fügt sie nur ein oder prüft es */
+  function rangBei(a, b, q) {
+    if (!q) return 9;
+    if (b.art !== "baugruppe" && b.entsteht === q.uid) return 0;
+    if ((b.stufen || []).some(x => x.bei === q.uid)) return 1;
+    if (b.art === "baugruppe" && b.entsteht === q.uid) return 2;
+    return teilAufgabe(a, b, q) ? 3 : 9;
+  }
+  /* Eigene Bauteile der Station, das, was sie fertigt, zuerst */
+  const eigeneTeile = (a, q) => a.bauteile.filter(b => b.art !== "beilage" && rangBei(a, b, q) < 9).sort((x, y) => rangBei(a, x, q) - rangBei(a, y, q));
   const offeneGruppen = (a, v) => a.bauteile.filter(g => g.art === "baugruppe" && !vorhanden(a, g, v));
   const zeigtZiel = a => state.ich === "AG" || (istWerk() && meinNr(a) === jetzt(a));
   /* Platz im Zwilling: so groß wie die größte Stufe, damit ein Wechsel der Stufe nichts verschiebt */
@@ -2752,7 +2758,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const me = meinNr(a), q = me != null ? st(a, me) : null;
     if (!q || !["lieferung", "in-arbeit", "abgeschlossen"].includes(q.status)) return null;
     const k = [];
-    a.bauteile.filter(b => teilAufgabe(a, b, q)).forEach(b => (m.markiert[b.modell] || []).forEach(x => { if (!k.includes(x)) k.push(x); }));
+    eigeneImEnde(a).forEach(e => e.mark.forEach(x => { if (!k.includes(x)) k.push(x); }));
     return k.length ? k.sort((x, y) => x - y) : null;
   }
   /* Farbe der Markierung: rot, solange die Station daran arbeitet; grün, wenn ihr Schritt abgeschlossen ist */
@@ -2760,11 +2766,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const me = meinNr(a), q = me != null ? st(a, me) : null;
     return q && q.status === "abgeschlossen" ? "gruen" : "rot";
   }
-  /* Eigene Bauteile der Station mit ihren Teilen im Endmodell */
+  /* Eigene Bauteile der Station mit ihren Teilen im Endmodell: nur die nächsten (was sie fertigt vor dem, was sie nur fügt) */
   function eigeneImEnde(a) {
     const m = endmodellVon(a), me = meinNr(a), q = me != null ? st(a, me) : null;
     if (!m || !m.markiert || !q) return [];
-    return a.bauteile.filter(b => teilAufgabe(a, b, q) && (m.markiert[b.modell] || []).length).map(b => ({ b, mark: m.markiert[b.modell] }));
+    const L = eigeneTeile(a, q).filter(b => (m.markiert[b.modell] || []).length);
+    const r0 = L.length ? rangBei(a, L[0], q) : 0;
+    return L.filter(b => rangBei(a, b, q) === r0).map(b => ({ b, mark: m.markiert[b.modell] }));
   }
   /* Anmerkungen am eigenen Bauteil als Punkte auf dem Endmodell */
   function endPins(a, W, H, d) {
@@ -2780,10 +2788,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Tippen auf das Endmodell: das eigene Bauteil unter dem Finger (sonst das erste) öffnet sich in 3D */
   function endmodellTippen(a, cx, cy) {
-    const L = eigeneImEnde(a);
-    if (!L.length) return;
+    const L = eigeneImEnde(a), me = meinNr(a), erstes = me != null ? eigeneTeile(a, st(a, me))[0] : null;
+    if (!L.length && !erstes) return;
     const img = $(".twin image.endmodell"), d = ui.endDreh || END_DREH;
-    let ziel = L[0].b;
+    /* Ohne Treffer: das Bauteil, das die Station fertigt */
+    let ziel = erstes || L[0].b;
     if (img) {
       const r = img.getBoundingClientRect(), W = +img.dataset.w, H = +img.dataset.h;
       const k = Ansicht.trefferFrei(img.dataset.modell, W, H, d.yaw, d.pitch, (cx - r.left) / r.width * W, (cy - r.top) / r.height * H);
@@ -3230,7 +3239,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
 
   /* 5 · Bauteil */
   function viewBauteil(a) {
-    const b = a.bauteile.find(q => q.id === ui.bauteil) || a.bauteile[0];
+    const b = a.bauteile.find(q => q.id === ui.bauteil) || (istWerk() && meinNr(a) != null && eigeneTeile(a, st(a, meinNr(a)))[0]) || a.bauteile[0];
     ui.bauteil = b.id;
     const j = jetzt(a);
     const verhaeltnis = (b.w / (b.h * TH / 100)).toFixed(3);
@@ -6622,7 +6631,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213194415";
+  const BUILD = "20261213203205";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6883,7 +6892,6 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const id = "A-" + String((zahlen.length ? Math.max.apply(null, zahlen) : 0) + 1).padStart(4, "0");
     const uidVonKey = key => (key === "AG" ? "AG" : "S" + key);
     const stationen = K.stationen.map((s, i) => ({ uid: "Sk" + (i + 1), nr: i + 1, werkstatt: s.w, verfahren: s.verfahren, status: "geplant", leistung: "",
-      schritte: s.ops.map(o => ({ name: schrittName(o), ziel: o.ziel ? modellVon(o.ziel) || null : null, neu: o.k === 0 && !o.gruppe })),
       werkstoffe: [...new Set(s.ops.reduce((x, o) => x.concat(o.stoffe || []), []))],
       notiz: (s.notiz || "").trim() || null, adressen: /Verpacken/.test(s.verfahren) && (P.adresse || "").trim() ? [{ text: P.adresse.trim(), zeit: jetztIso() }] : [] }));
     const unterlagen = [];
@@ -7287,13 +7295,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const pfAnfrage = () => { const r = pf.anfrage, a = r && state.auftraege.find(x => x.id === r.a); return a ? { a, q: st(a, r.nr) } : {}; };
   /* Bauteile, an denen die Station arbeitet; ohne eigene Aufgabe alles, was im Träger liegt */
   function anfrageTeile(a, q) {
-    const eigene = a.bauteile.filter(b => b.art !== "beilage" && teilAufgabe(a, b, q));
+    const eigene = eigeneTeile(a, q);
     return eigene.length ? eigene : a.bauteile.filter(b => b.art !== "beilage");
   }
   /* Stand des Bauteils für die Station: zuerst, was sie daraus macht; dann, wie es bei ihr ankommt */
   function anfrageStaende(a, b, q) {
     const L = stufenVon(a, b), da = vorhanden(a, b, q.nr) ? aktuelleStufe(a, b, q.nr) : L[0];
-    const ziel = zielStufen(a, b, q.nr), reiter = schrittReiter(a, b, q, vorhanden(a, b, q.nr), ziel), out = [{ name: reiter[0] || "Wie es ankommt", x: da }];
+    const ziel = zielStufen(a, b, q.nr), reiter = schrittReiter(a, b, q, vorhanden(a, b, q.nr), ziel), out = [{ name: reiter[0] || "Angeliefert", x: da }];
     ziel.forEach((x, i) => out.push({ name: reiter[i + 1] || (ziel.length > 1 ? `Nach Schritt ${i + 1}` : "Nach dem Schritt"), x }));
     return out.filter(e => e.x && e.x.modell);
   }
