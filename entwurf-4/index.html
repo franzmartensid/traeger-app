@@ -1230,6 +1230,8 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .phone, .phone * { font-weight: 400 !important; }
 .phone h1, .phone .titel, .phone .ktitel, .phone .btitel, .phone .scan-titel { font-weight: 300 !important; }
 .phone .b-unterlagen .karte > h2.ktitel:first-child { font-weight: 400 !important; }
+/* Endmodell wird gedreht: die Punkte der Anmerkungen kurz ausblenden */
+.twin.dreht .pin { visibility: hidden; }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -2711,7 +2713,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   /* Der Träger des Auftraggebers zeigt das Endmodell, solange noch nichts darin liegt */
   function zeigtEndmodell(a, v) {
     if (ui.kreismenue || ui.modus || !endmodellVon(a)) return false;
-    if (state.ich !== "AG") return !!stationsMarken(a) && ui.eigenesTeil !== a.id + ":" + meinNr(a);
+    if (state.ich !== "AG") return !!stationsMarken(a);
     return !!a.vorbereitung || !zwillingTeile(a, v).some(b => vorhanden(a, b, v));
   }
   /* Ist eine Station dran, sieht sie zuerst das Endmodell mit ihrem Bauteil in Rot (eingestellt in der Vorbereitung).
@@ -2725,6 +2727,38 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     a.bauteile.filter(b => teilAufgabe(a, b, q)).forEach(b => (m.markiert[b.modell] || []).forEach(x => { if (!k.includes(x)) k.push(x); }));
     return k.length ? k.sort((x, y) => x - y) : null;
   }
+  /* Eigene Bauteile der Station mit ihren Teilen im Endmodell */
+  function eigeneImEnde(a) {
+    const m = endmodellVon(a), me = meinNr(a), q = me != null ? st(a, me) : null;
+    if (!m || !m.markiert || !q) return [];
+    return a.bauteile.filter(b => teilAufgabe(a, b, q) && (m.markiert[b.modell] || []).length).map(b => ({ b, mark: m.markiert[b.modell] }));
+  }
+  /* Anmerkungen am eigenen Bauteil als Punkte auf dem Endmodell */
+  function endPins(a, W, H, d) {
+    const m = endmodellVon(a), L = [];
+    eigeneImEnde(a).forEach(({ b, mark }) => a.anmerkungen.filter(x => x.bauteil === b.id && darfSehen(a, x)).forEach(x => {
+      const ext = b.ext || [1, 1, 1], min = b.min || [-ext[0] / 2, -ext[1] / 2, -ext[2] / 2];
+      const rel = x.punkt ? [0, 1, 2].map(c => (x.punkt[c] - min[c]) / (ext[c] || 1)) : [x.stelle ? x.stelle.x : .5, 1, x.stelle ? x.stelle.y : .5];
+      const p = Ansicht.endPunkt(m.id, W, H, d.yaw, d.pitch, mark, rel);
+      if (p) L.push({ m: x, x: 4 + 92 * p.x / W, y: (4 + (TH - 8) * p.y / H) / TH * 100 });
+    }));
+    nebeneinander(L, { x: 9, y: 11 }, 9);
+    return L.map(e => pinHtml(a, e.m, e)).join("");
+  }
+  /* Tippen auf das Endmodell: das eigene Bauteil unter dem Finger (sonst das erste) öffnet sich in 3D */
+  function endmodellTippen(a, cx, cy) {
+    const L = eigeneImEnde(a);
+    if (!L.length) return;
+    const img = $(".twin image.endmodell"), d = ui.endDreh || END_DREH;
+    let ziel = L[0].b;
+    if (img) {
+      const r = img.getBoundingClientRect(), W = +img.dataset.w, H = +img.dataset.h;
+      const k = Ansicht.trefferFrei(img.dataset.modell, W, H, d.yaw, d.pitch, (cx - r.left) / r.width * W, (cy - r.top) / r.height * H);
+      const t = L.find(e => e.mark.includes(k));
+      if (t) ziel = t.b;
+    }
+    oeffneBauteil(ziel.id);
+  }
   /* Das Endmodell im Träger: mit dem Finger frei drehbar, immer gleich groß */
   const END_DREH = { yaw: -0.55, pitch: 0.5 };
   function endmodellSvg(a) {
@@ -2732,7 +2766,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const mark = state.ich === "AG" ? null : stationsMarken(a);
     let bild = Ansicht.standbildFrei(m.id, W, H, d.yaw, d.pitch, mark);
     if (!bild && !MODELLE.has(m.id) && !HOLT.has(m.id)) { HOLT.add(m.id); modellHolen(m.id).then(mm => { if (mm) nachLaden(); }); }
-    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}" data-mark="${mark ? mark.join(",") : ""}"/>` : ""}</svg>`;
+    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}" data-mark="${mark ? mark.join(",") : ""}"/>` : ""}</svg>${mark && bild ? endPins(a, W, H, d) : ""}`;
   }
   let endUhr = 0;
   function enddrehen(dx, dy) {
@@ -3211,7 +3245,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const eigene = L.map(x => x.modell), alle = [].concat.apply([], a.bauteile.map(q => stufenVon(a, q).map(x => x.modell)));
     const doks = a.unterlagen.filter(u => !u.modell || eigene.includes(u.modell) || !alle.includes(u.modell));
     const mitDoks = !istWerk() || betrifft(a, b, meinNr(a) != null ? st(a, meinNr(a)) : null);
-    return `<div class="head"><div class="kopf-l"><button class="textbtn" type="button" data-act="ebene" data-ebene="traeger" style="min-height:32px">‹ Träger ${a.id}</button>
+    return `<div class="head"><div class="kopf-l"><button class="textbtn" type="button" data-act="ebene" data-ebene="traeger" style="min-height:32px">${stationsMarken(a) ? "‹ Endmodell" : `‹ Träger ${a.id}`}</button>
         <h1 class="titel">${esc(b.name)}</h1></div></div>
       ${umschalter}
       ${b.form === "modell"
@@ -4251,11 +4285,50 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       if (!mm || !mm.pos) return null;
       const P = mm.pos, n = P.length / 9, q = (Math.hypot(mm.ext[0], mm.ext[1], mm.ext[2]) || 1) * 1e-5;
       const eltern = new Int32Array(n).map((_, i) => i), wurzel = x => { while (eltern[x] !== x) { eltern[x] = eltern[eltern[x]]; x = eltern[x]; } return x; };
-      const ecken = new Map();
+      /* Ecken mit gleicher Lage bekommen eine Nummer; zwei Dreiecke gehören zusammen, wenn sie eine Kante teilen,
+         die genau diese beiden Dreiecke haben. Berühren sich zwei Körper nur, teilen sie keine solche Kante. */
+      const ecke = new Map(), nr = new Int32Array(n * 3), lage = [];
       for (let t = 0; t < n; t++) for (let c = 0; c < 3; c++) {
         const i = t * 9 + c * 3, key = Math.round(P[i] / q) + "," + Math.round(P[i + 1] / q) + "," + Math.round(P[i + 2] / q);
-        if (ecken.has(key)) { const a = wurzel(ecken.get(key)), b = wurzel(t); if (a !== b) eltern[a] = b; } else ecken.set(key, t);
+        let e = ecke.get(key);
+        if (e === undefined) { e = ecke.size; ecke.set(key, e); lage.push([P[i], P[i + 1], P[i + 2]]); }
+        nr[t * 3 + c] = e;
       }
+      const verbinden = (x, y) => { x = wurzel(x); y = wurzel(y); if (x !== y) eltern[x] = y; };
+      const sub = (x, y) => [x[0] - y[0], x[1] - y[1], x[2] - y[2]], kreuz = (x, y) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      const pkt = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2], norm = x => { const l = Math.hypot(x[0], x[1], x[2]) || 1; return [x[0] / l, x[1] / l, x[2] / l]; };
+      const kanten = new Map();
+      for (let t = 0; t < n; t++) for (let c = 0; c < 3; c++) {
+        const a = nr[t * 3 + c], b = nr[t * 3 + (c + 1) % 3];
+        if (a === b) continue;
+        const key = a < b ? a * 4294967296 + b : b * 4294967296 + a, L = kanten.get(key);
+        if (L) L.push(t); else kanten.set(key, [t]);
+      }
+      kanten.forEach((L, key) => {
+        if (L.length === 2) { verbinden(L[0], L[1]); return; }
+        if (L.length < 2) return;
+        /* Mehr als zwei Flächen an einer Kante: Hier berühren sich Körper. Jede Fläche gehört zu der Fläche, die sie
+           beim Drehen um die Kante in ihr Inneres zuerst trifft und die die Kante in der Gegenrichtung durchläuft */
+        const ia = Math.floor(key / 4294967296), ib = key - ia * 4294967296, A = lage[ia], u = norm(sub(lage[ib], A));
+        const e1 = norm(kreuz(u, Math.abs(u[0]) < .9 ? [1, 0, 0] : [0, 1, 0])), e2 = kreuz(u, e1);
+        const info = L.map(t => {
+          const ecken = [0, 1, 2].map(c => nr[t * 3 + c]), dritte = ecken.find(x => x !== ia && x !== ib);
+          const w = sub(lage[dritte], A), wp = sub(w, u.map(x => x * pkt(w, u))), th = Math.atan2(pkt(wp, e2), pkt(wp, e1));
+          const p0 = [P[t * 9], P[t * 9 + 1], P[t * 9 + 2]], nrm = kreuz(sub([P[t * 9 + 3], P[t * 9 + 4], P[t * 9 + 5]], p0), sub([P[t * 9 + 6], P[t * 9 + 7], P[t * 9 + 8]], p0));
+          const k = ecken.indexOf(ia);
+          return { t, th, richtung: pkt(nrm, kreuz(u, norm(wp))) > 0 ? -1 : 1, lauf: ecken[(k + 1) % 3] === ib ? 1 : -1 };
+        });
+        info.forEach(x => {
+          let best = null, bd = Infinity;
+          info.forEach(y => {
+            if (y === x || y.lauf === x.lauf) return;
+            let d = (((y.th - x.th) * x.richtung) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+            if (d < 1e-6) d = 2 * Math.PI;
+            if (d < bd) { bd = d; best = y; }
+          });
+          if (best) verbinden(x.t, best.t);
+        });
+      });
       const nummer = new Map(), von = new Int32Array(n);
       for (let t = 0; t < n; t++) { const r = wurzel(t); if (!nummer.has(r)) nummer.set(r, nummer.size); von[t] = nummer.get(r); }
       const k = { von, anzahl: nummer.size };
@@ -4321,6 +4394,22 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       return bt >= 0 ? k.von[bt] : -1;
     }
     const komponentenZahl = id => { const k = komponenten(id); return k ? k.anzahl : 0; };
+    const KASTEN = new Map();
+    function endPunkt(id, W, H, yaw, pitch, mark, rel) {
+      const mm = MODELLE.get(id), k = komponenten(id);
+      if (!mm || !k || !mark || !mark.length) return null;
+      const key = id + "|" + mark.join(",");
+      let b = KASTEN.get(key);
+      if (!b) {
+        const set = new Set(mark), P = mm.pos;
+        b = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+        for (let t = 0; t < P.length / 9; t++) if (set.has(k.von[t])) for (let i = t * 9; i < t * 9 + 9; i += 3) for (let c = 0; c < 3; c++) { b.min[c] = Math.min(b.min[c], P[i + c]); b.max[c] = Math.max(b.max[c], P[i + c]); }
+        KASTEN.set(key, b);
+      }
+      const p = [0, 1, 2].map(c => b.min[c] + klemme(rel[c], 0, 1) * (b.max[c] - b.min[c]));
+      const R = freiDrehung(yaw, pitch), rad = freiRadius(mm), s = Math.min(W, H) / (2 * rad) * 0.96;
+      return { x: W / 2 + s * (R[0][0] * p[0] + R[0][1] * p[1] + R[0][2] * p[2]), y: H / 2 - s * (R[1][0] * p[0] + R[1][1] * p[1] + R[1][2] * p[2]) };
+    }
     function standbild(id, W, H, farbe) {
       const mm = MODELLE.get(id);
       if (!mm || !mm.pos) return null;
@@ -4388,7 +4477,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       return { y0: (H / 2 - (h.y1 - k.cy) * k.s) / H, y1: (H / 2 - (h.y0 - k.cy) * k.s) / H };
     }
     return {
-      standbild, standbildFrei, trefferFrei, komponentenZahl, standPunkt, standRahmen, bildExt, vergessen,
+      standbild, standbildFrei, trefferFrei, komponentenZahl, endPunkt, standPunkt, standRahmen, bildExt, vergessen,
       anbinden(s, a) {
         slot = s;
         const b = a.bauteile.find(q => q.id === s.dataset.bt);
@@ -6094,7 +6183,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const tl = t.closest("#tl");
     if (tl && ui.blatt === "zu") { starteZeitleiste(e, tl); return; }
     /* Endmodell im Träger: mit dem Finger drehen */
-    if (t.closest("[data-endmodell]")) { e.preventDefault(); fange(e.pointerId); g = { typ: "enddreh", id: e.pointerId, xl: e.clientX, yl: e.clientY, bewegt: false }; return; }
+    if (t.closest("[data-endmodell]")) { e.preventDefault(); fange(e.pointerId); g = { typ: "enddreh", id: e.pointerId, xl: e.clientX, yl: e.clientY, x0: e.clientX, y0: e.clientY, bewegt: false }; return; }
     /* Langer Druck geht überall auf dem Zwilling, auch auf einem Pin. Kurzes Tippen auf einen Pin öffnet ihn (Klick). */
     const flaeche = t.closest("[data-twin]");
     if (flaeche && ui.blatt === "zu") starteLangdruck(e, flaeche, !!t.closest(".pin"));
@@ -6112,7 +6201,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (g) fange(g.id);
       }
     } else if (g.typ === "dreh") { Ansicht.drehen(e.clientX - g.xl, e.clientY - g.yl); g.xl = e.clientX; g.yl = e.clientY; }
-    else if (g.typ === "enddreh") { enddrehen(e.clientX - g.xl, e.clientY - g.yl); g.xl = e.clientX; g.yl = e.clientY; g.bewegt = true; }
+    else if (g.typ === "enddreh") {
+      if (!g.bewegt && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 6) return;
+      if (!g.bewegt) { const tw = $("#twin"); if (tw) tw.classList.add("dreht"); }
+      enddrehen(e.clientX - g.xl, e.clientY - g.yl); g.xl = e.clientX; g.yl = e.clientY; g.bewegt = true;
+    }
     else if (g.typ === "tl" || g.typ === "knopf") bewegeZeitleiste(e);
     else if (g.typ === "blatt") bewegeBlatt(e);
     else if (g.typ === "strich") weitereStriche(e);
@@ -6127,8 +6220,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     g = null;
     if (geste.typ === "dreh") sperreKlick();
     else if (geste.typ === "enddreh") {
-      if (geste.bewegt) sperreKlick();
-      else if (state.ich !== "AG" && cur()) { const a = cur(); ui.eigenesTeil = a.id + ":" + meinNr(a); render(); }
+      const tw = $("#twin"); if (tw) tw.classList.remove("dreht");
+      if (geste.bewegt) { sperreKlick(); if (state.ich !== "AG") render(); }
+      else if (state.ich !== "AG" && cur()) endmodellTippen(cur(), e.clientX, e.clientY);
     }
     else if (geste.typ === "memo") stoppeAufnahme();
     else if (geste.typ === "strich") zeichneStriche();
@@ -6491,7 +6585,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213095446";
+  const BUILD = "20261213103433";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6632,6 +6726,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       if (v === "Plasmaschneiden") L.push({ id: o.id + ":e", art: "entgraten", ziel: o.ziel, k: o.k, m: null, v: "Entgraten", ebene: o.ebene + .5, entgraten: true, stoffe: o.stoffe });
     });
     L.sort((x, y) => x.ebene - y.ebene || ART_FOLGE.indexOf(x.art) - ART_FOLGE.indexOf(y.art));
+    /* Eigene Reihenfolge aus der Vorbereitung; neue Arbeitsgänge bleiben an ihrem Platz */
+    if (V.folge && V.folge.length) {
+      const rang = o => { const i = V.folge.indexOf(o.id); if (i >= 0) return i; const j = V.folge.indexOf(String(o.id).replace(/:e$/, "")); return j >= 0 ? j + .5 : 1000 + L.indexOf(o); };
+      const r = new Map(L.map(o => [o, rang(o)]));
+      L.sort((x, y) => r.get(x) - r.get(y));
+    }
     const verfahren = [...new Set(L.map(o => o.v))];
     const ordnen = c => {
       if (V.wahl === "nah") c.sort((a, b) => WERK[a].km - WERK[b].km);
@@ -6642,7 +6742,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     /* Ein Betrieb je Verfahren, wenn einer alle Werkstoffe dafür kann; sonst je Arbeitsgang */
     const wahl = {};
     verfahren.forEach(v => { const os = L.filter(o => o.v === v); wahl[v] = ordnen(alleW.filter(w => os.every(o => passt(w, o))))[0] || null; });
-    L.forEach(o => { const e = V.eigen && V.eigen[o.id]; o.w = (e && e.w && passt(e.w, o) && e.w) || wahl[o.v] || ordnen(alleW.filter(w => passt(w, o)))[0] || ordnen(alleW.filter(w => kann(w, o.v)))[0]; });
+    L.forEach(o => { const e = V.eigen && V.eigen[o.id]; o.w = (e && e.w && WERK[e.w] && e.w) || wahl[o.v] || ordnen(alleW.filter(w => passt(w, o)))[0] || ordnen(alleW.filter(w => kann(w, o.v)))[0]; });
     const stationen = [];
     L.forEach(o => { const s = stationen[stationen.length - 1]; if (s && s.w === o.w) s.ops.push(o); else stationen.push({ w: o.w, ops: [o] }); });
     stationen.forEach(s => { s.verfahren = [...new Set(s.ops.map(o => o.v))].join(", "); });
@@ -6662,11 +6762,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const P = praesProjekt("PV");
     modelleErgaenzen(P);
     const K = ketteBauen(P, EIGENE_KETTE());
+    /* Alle Betriebe: die, die es können, zuerst */
     return K.stationen.reduce((x, st) => x.concat(st.ops), []).map(o => {
-      const wege = o.entgraten ? ["Entgraten"] : ARBEIT[o.art].wege.map(x => x.v), optionen = [];
-      wege.forEach(v => Object.keys(WERK).filter(w => passt(w, o, v)).forEach(w => optionen.push({ wert: v + "|" + w, text: (wege.length > 1 ? v + ", " : "") + WERK[w].name })));
+      const wege = o.entgraten ? ["Entgraten"] : ARBEIT[o.art].wege.map(x => x.v);
+      const werke = Object.keys(WERK).sort((x, y) => (passt(y, o) ? 1 : 0) - (passt(x, o) ? 1 : 0) || WERK[x].km - WERK[y].km).map(w => ({ w, name: WERK[w].name, kann: passt(w, o) }));
       const n = o.ziel ? teilName(P, o.ziel) : "";
-      return { id: o.id, titel: n ? `${o.v}, ${n}` : o.v, wahl: o.v + "|" + o.w, optionen };
+      return { id: o.id, titel: n ? `${ARBEIT[o.art].name}, ${n}` : ARBEIT[o.art].name, v: o.v, w: o.w, wege, werke };
     });
   }
   /* Endmodell der Vorbereitung um 90° drehen; überall, wo es gezeigt wird, erscheint es so */
@@ -6710,10 +6811,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     });
   }
   /* Die in der Vorbereitung zusammengestellte Kette: Sie wird in der Vorführung als erste vorgeschlagen */
-  const EIGENE_KETTE = () => ({ key: "eigen", name: "Eigene Kette", trennen: "Laserschneiden", wahl: "nah", eigen: vorf.kette || {} });
+  const EIGENE_KETTE = () => ({ key: "eigen", name: "Eigene Kette", trennen: "Laserschneiden", wahl: "nah", eigen: vorf.kette || {}, folge: vorf.ketteFolge || [] });
   function kettenVarianten(P) {
     modelleErgaenzen(P);
-    const eigen = vorf.kette && Object.keys(vorf.kette).length && P.ende && vorf.ende && P.ende.id === vorf.ende.id;
+    const eigen = ((vorf.kette && Object.keys(vorf.kette).length) || (vorf.ketteFolge && vorf.ketteFolge.length)) && P.ende && vorf.ende && P.ende.id === vorf.ende.id;
     const L = (eigen ? [EIGENE_KETTE()] : []).concat(VARIANTEN).map(V => ketteBauen(P, V)), sig = k => k.stationen.map(s => s.w + ":" + s.verfahren).join("|");
     return L.filter((k, i) => L.findIndex(x => sig(x) === sig(k)) === i);
   }
@@ -6809,6 +6910,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const bild = (m, W, H) => (m ? standbildVon(m.id, W, H, "neutral") || m.draufsicht || "" : "");
   const bildTag = (m, W, H, cls = "") => `<span class="pf-bild ${cls}">${bild(m, W, H) ? `<img src="${bild(m, W, H)}" alt="">` : ""}</span>`;
   const kreisNr = (n, cls = "") => `<span class="pf-k ${cls}">${n}</span>`;
+  const endBild = (m, W, H) => {
+    if (!m) return "";
+    const u = m.id ? Ansicht.standbildFrei(m.id, W, H, -0.55, 0.5) : null;
+    if (!u && m.id && !MODELLE.has(m.id) && !HOLT.has(m.id)) { HOLT.add(m.id); modellHolen(m.id).then(x => { if (x) nachLaden(); }); }
+    return u || m.draufsicht || "";
+  };
+  const endTag = (m, W, H, cls = "") => { const u = endBild(m, W, H); return `<span class="pf-bild ${cls}">${u ? `<img src="${u}" alt="">` : ""}</span>`; };
   /* ---------- Menüleiste links: zeigt, wo man ist ---------- */
   const spalte = (cls, inhalt) => `<section class="spalte ${cls}">${inhalt}</section>`;
   function menueHtml(oeff) {
@@ -6916,7 +7024,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function seiteProjekte(G) {
     const L = state.plattform.projekte.map(P => {
       const a = pfAuftrag(P);
-      return `<button class="pf-zeile${G && G.id === P.id ? " gewaehlt" : ""}" type="button" data-act="pf-projekt" data-id="${P.id}">${bildTag(P.ende, 120, 84)}
+      return `<button class="pf-zeile${G && G.id === P.id ? " gewaehlt" : ""}" type="button" data-act="pf-projekt" data-id="${P.id}">${endTag(P.ende, 120, 84)}
         <span class="pf-rest"><span class="pf-zt">${esc(P.titel)}</span><span class="pf-neben">${a ? `${a.id}, ${a.stationen.length} Schritte${a.traeger ? ", Träger " + a.traeger : ""}` : `${P.teile.length} Bestandteile`}</span></span>
         <span class="pf-pill">${esc(projektStand(P))}</span></button>`;
     }).join("");
@@ -6933,7 +7041,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   function schrittZusammen(P, k) {
     const kopf = `<p class="s-nr">${k + 1} ${SCHRITTE[k][1]}</p>`;
     let inhalt = "";
-    if (k === 0) inhalt = `${bildTag(P.ende, 240, 170, "zus")}<p class="pf-zt">${esc(P.titel || "Neues Projekt")}</p><p class="pf-neben">${P.stueckzahl} Stück</p>`;
+    if (k === 0) inhalt = `${endTag(P.ende, 240, 170, "zus")}<p class="pf-zt">${esc(P.titel || "Neues Projekt")}</p><p class="pf-neben">${P.stueckzahl} Stück</p>`;
     if (k === 1) inhalt = `<ul class="s-teile">${P.teile.map(t => `<li><span class="pf-zt">${esc(t.name || stoffVon(t))}</span><span class="pf-neben">${esc(stoffVon(t))}, ${esc([ENTSTEHT[t.art]].concat(t.zust.map(z => ZUSTAND[z.art])).filter(Boolean).join(" → "))}</span></li>`).join("")}</ul>`;
     if (k === 2) { const K = P.varianten[P.wahl]; inhalt = K ? `<p class="pf-zt">${esc(K.name)}</p><p class="pf-neben">${K.tage} Arbeitstage, ${K.kosten.toLocaleString("de-DE")} € je Stück</p>
       <ol class="s-teile">${K.stationen.map((st, i) => `<li><span class="pf-zt">${i + 1} ${esc(st.verfahren)}</span><span class="pf-neben">${esc(WERK[st.w].name)}</span></li>`).join("")}</ol>` : ""; }
@@ -6941,7 +7049,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Erledigter Schritt: was entschieden ist, darunter „Ändern“ */
   function schrittFertig(P, k) {
-    if (k === 0) return `<div class="s-fertig s-endmodell">${bildTag(P.ende, 200, 140, "zus")}<div><p class="pf-zt">${esc(P.titel || "Neues Projekt")}</p><p class="pf-neben">${P.stueckzahl} Stück</p></div></div>`;
+    if (k === 0) return `<div class="s-fertig s-endmodell">${endTag(P.ende, 200, 140, "zus")}<div><p class="pf-zt">${esc(P.titel || "Neues Projekt")}</p><p class="pf-neben">${P.stueckzahl} Stück</p></div></div>`;
     if (k === 1) return `<ul class="s-teile s-fertig">${P.teile.map(t => `<li><span class="pf-zt">${esc(t.name || stoffVon(t))}</span><span class="pf-neben">${esc(stoffVon(t))}, ${esc([ENTSTEHT[t.art]].concat(t.zust.map(z => ZUSTAND[z.art])).filter(Boolean).join(" → "))}</span></li>`).join("")}</ul>`;
     const K = P.varianten[P.wahl];
     return K ? `<div class="s-fertig"><p class="pf-zt">${esc(K.name)}</p><p class="pf-neben">${K.tage} Arbeitstage, ${K.kosten.toLocaleString("de-DE")} € je Stück, ${K.transporte} Transporte</p></div>` : "";
@@ -6962,7 +7070,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       return kopf + `<div class="pf-spalten"><section class="pf-karte"><label class="pf-feld"><span>Bezeichnung</span><input data-pfp="titel" value="${esc(P.titel)}" autocomplete="off"></label>
           <label class="pf-feld"><span>Stückzahl</span><input data-pfp="stueckzahl" type="number" min="1" value="${P.stueckzahl}"></label>
           <button class="pf-link" type="button" data-act="pf-datei" data-ziel="projekt-ende">${P.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section>
-        <section class="pf-karte pf-buehne">${P.ende ? `${bildTag(P.ende, 520, 340, "gross")}<p class="pf-neben">${esc(P.ende.datei || P.ende.name)}</p>` : '<p class="pf-leer">Kein Endmodell</p>'}</section></div>
+        <section class="pf-karte pf-buehne">${P.ende ? `${endTag(P.ende, 520, 340, "gross")}<p class="pf-neben">${esc(P.ende.datei || P.ende.name)}</p>` : '<p class="pf-leer">Kein Endmodell</p>'}</section></div>
         <div class="pf-fuss"><button class="pf-btn pri" type="button" data-act="pf-weiter" ${P.ende ? "" : "disabled"}>Weiter</button></div>`;
     }
     if (P.status === "bestandteile") {
@@ -7118,7 +7226,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
           <li class="pf-station ${!a.vorbereitung ? "ok" : ""}">${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">${esc(AUFTRAGGEBER.name)}</span><span class="pf-neben">${traeger}</span></span></li>
           ${stat}
           <li class="pf-station ${a.zurueck ? "ok" : ""}">${kreisNr("A")}<span class="pf-rest"><span class="pf-zt">Rückkehr</span><span class="pf-neben">${esc(AUFTRAGGEBER.name)}</span></span></li></ol></section>
-        <section class="s-modell">${bildTag(P.ende, 640, 460, "gross")}
+        <section class="s-modell">${endTag(P.ende, 640, 460, "gross")}
           <div class="pf-zahlen"><span><b>${a.id}</b> Auftrag</span><span><b>${a.auftrag.stueckzahl}</b> Stück</span>${offen ? `<span><b>${offen}</b> offene Meldung${offen === 1 ? "" : "en"}</span>` : ""}</div></section></div>`);
   }
 
@@ -7309,7 +7417,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
           <label class="pf-feld"><span>Lieferadresse für den Versand</span><textarea data-pfv="adresse" rows="3">${esc(v.adresse)}</textarea></label>
           <div class="pf-abschluss"><label><input type="checkbox" data-pfv="pruefen" ${v.pruefen ? "checked" : ""}> Qualitätskontrolle</label>
             <label><input type="checkbox" data-pfv="verpacken" ${v.verpacken ? "checked" : ""}> Verpackung und Versand</label></div></section>
-        <section class="pf-karte pf-buehne"><h2>Endmodell</h2>${v.ende ? bildTag(v.ende, 420, 260, "gross") : '<p class="pf-leer">Kein Endmodell</p>'}
+        <section class="pf-karte pf-buehne"><h2>Endmodell</h2>${v.ende ? endTag(v.ende, 420, 260, "gross") : '<p class="pf-leer">Kein Endmodell</p>'}
           ${v.ende ? `<div class="pf-drehen"><button class="pf-link" type="button" data-act="pf-v-drehen" data-achse="x">Nach vorn kippen</button><button class="pf-link" type="button" data-act="pf-v-drehen" data-achse="z">Zur Seite kippen</button><button class="pf-link" type="button" data-act="pf-v-drehen" data-achse="y">Um die Hochachse drehen</button></div>` : ""}
           <button class="pf-btn" type="button" data-act="pf-datei" data-ziel="ende">${v.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section></div>
       <section class="pf-karte"><h2>Bestandteile und Zwischenstände</h2>${teile}<button class="pf-btn" type="button" data-act="pf-datei" data-ziel="teil">+ Bestandteil</button></section>
@@ -9085,7 +9193,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         await modellHolen(vorf.ende.id);
         const bild = Ansicht.standbildFrei(vorf.ende.id, 480, 300, -0.55, 0.5) || "";
         return { bereit: true, bild, eigen: !!(vorf.kette && Object.keys(vorf.kette).length), editor: ketteEditor(),
-          bauteile: P.teile.filter(t => t.m && t.m.id).map(t => ({ id: t.m.id, name: (t.name || "").trim() || stoffVon(t), mark: ((vorf.ende.markiert || {})[t.m.id] || []).length })), titel: P.titel, teile: P.teile.map(t => (t.name || "").trim() || stoffVon(t)).concat(P.gruppen.map(g => g.name)),
+          bauteile: P.teile.filter(t => t.m && t.m.id).map(t => ({ id: t.m.id, name: (t.name || "").trim() || stoffVon(t) }))
+            .concat((P.gruppen || []).filter(g => g.m && g.m.id && g.m.id !== vorf.ende.id).map(g => ({ id: g.m.id, name: g.name || "Baugruppe", gruppe: true }))), titel: P.titel, teile: P.teile.map(t => (t.name || "").trim() || stoffVon(t)).concat(P.gruppen.map(g => g.name)),
           ketten: V.map(K => ({ name: K.name, tage: K.tage, kosten: K.kosten, stationen: K.stationen.map((s, i) => ({ nr: i + 1, w: s.w, name: WERK[s.w].name, verfahren: s.verfahren })) })) };
       }
       case "ansicht": {
@@ -9174,7 +9283,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         vorf.kette[d.id] = { v: d.v, w: d.w };
         vorfSpeichern(); render(); return true;
       }
-      case "ketteAutomatisch": vorf.kette = null; vorfSpeichern(); render(); return true;
+      case "ketteAutomatisch": vorf.kette = null; vorf.ketteFolge = null; vorfSpeichern(); render(); return true;
+      case "ketteFolge": {
+        // Eigene Kette: einen Arbeitsgang nach oben oder unten schieben
+        const ids = ketteEditor().map(r => r.id), i = ids.indexOf(d.id), j = i + (+d.richtung || 0);
+        if (i < 0 || j < 0 || j >= ids.length) return false;
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        vorf.ketteFolge = ids; vorfSpeichern(); render(); return true;
+      }
       case "zusagenAndere": {
         const a = state.auftraege[0];
         if (!a || !a.vorbereitung) return false;

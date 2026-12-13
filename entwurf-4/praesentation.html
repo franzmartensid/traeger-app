@@ -151,9 +151,13 @@ button { cursor: pointer; }
 .markdreh { position: absolute; right: 0; bottom: 0; display: flex; gap: 8px; }
 .markdreh .leise-knopf { text-decoration: none; font-size: 22px; padding: 0 6px; }
 .kz-liste { display: grid; gap: 0; }
-.kz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
+.kz { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
 .kz:first-child { border-top: 0; }
-.kz span { font-size: 15px; }
+.kz-titel { font-size: 15px; }
+.kz-folge { display: flex; gap: 2px; }
+.kz-folge .leise-knopf { text-decoration: none; font-size: 17px; padding: 2px 5px; }
+.kz-folge .leise-knopf:disabled { opacity: .25; }
+.kz-wahl { display: grid; gap: 4px; }
 .kz select { width: 100%; border: 0; border-bottom: 1px solid var(--sekundaer); background: transparent; padding: 6px 0; font-size: 15px; }
 
 body.modus-start .kopf, body.modus-start #bild, body.modus-start .storyboard, body.modus-start .leiste, body.modus-start .geraet { visibility: hidden; }
@@ -348,8 +352,11 @@ body.modus-einrichten .einrichten { display: block; }
       ${vorb.bauteile && vorb.bauteile.length ? `<section><h2>Bauteile im Endmodell</h2>
         <div class="markteile">${vorb.bauteile.map(b => `<button class="leise-knopf${b.id === markTeil ? " an" : ""}" type="button" data-a="markteil" data-id="${b.id}" aria-pressed="${b.id === markTeil}">${esc(b.name)}</button>`).join("")}</div>
         <div class="markfeld"><img id="markBild" alt="Endmodell, Teil antippen"><span class="markdreh"><button class="leise-knopf" type="button" data-a="markdreh" data-d="-1" aria-label="Ansicht nach links drehen">‹</button><button class="leise-knopf" type="button" data-a="markdreh" data-d="1" aria-label="Ansicht nach rechts drehen">›</button></span></div></section>` : ""}
-      ${vorb.editor && vorb.editor.length ? `<section><h2>Kette zusammenstellen</h2><div class="kz-liste">${vorb.editor.map(r => `<label class="kz"><span>${esc(r.titel)}</span>
-          <select data-kz="${esc(r.id)}">${r.optionen.map(o => `<option value="${esc(o.wert)}" ${o.wert === r.wahl ? "selected" : ""}>${esc(o.text)}</option>`).join("")}</select></label>`).join("")}</div>
+      ${vorb.editor && vorb.editor.length ? `<section><h2>Kette zusammenstellen</h2><div class="kz-liste">${vorb.editor.map((r, i, L) => `<div class="kz" data-id="${esc(r.id)}">
+          <span class="kz-folge"><button class="leise-knopf" type="button" data-a="kfolge" data-r="-1" ${i ? "" : "disabled"} aria-label="Nach oben">↑</button><button class="leise-knopf" type="button" data-a="kfolge" data-r="1" ${i < L.length - 1 ? "" : "disabled"} aria-label="Nach unten">↓</button></span>
+          <span class="kz-titel">${esc(r.titel)}</span>
+          <span class="kz-wahl">${r.wege.length > 1 ? `<select data-kz="v" aria-label="Verfahren">${r.wege.map(v => `<option ${v === r.v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>` : ""}
+          <select data-kz="w" aria-label="Betrieb">${r.werke.map(x => `<option value="${x.w}" ${x.w === r.w ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></span></div>`).join("")}</div>
         ${vorb.eigen ? `<button class="leise-knopf" type="button" data-a="kauto">Wieder automatisch</button>` : ""}</section>` : ""}
       <section><h2>Kette</h2><div class="wahl">${vorb.ketten.map((k, i) => `<label><input type="radio" name="kette" value="${i}" ${i === konfig.kette ? "checked" : ""}>
         <span>${esc(k.name)}<small>${k.stationen.length} Schritte, ${k.tage} Arbeitstage</small></span></label>`).join("")}</div></section>
@@ -378,8 +385,8 @@ body.modus-einrichten .einrichten { display: block; }
     const t = e.target;
     if (t.name === "kette") { konfig.kette = +t.value; einrichtenZeichnen(); return; }
     if (t.dataset.kz) {
-      const [v, w] = t.value.split("|");
-      befehl(WEB, "ketteSetzen", { id: t.dataset.kz, v, w }).then(async () => { konfig.kette = 0; konfigSpeichern(); await vorbereitungHolen(); einrichtenZeichnen(); }).catch(err => console.warn(err));
+      const zeile = t.closest(".kz"), v = (zeile.querySelector('[data-kz="v"]') || {}).value || (vorb.editor.find(r => r.id === zeile.dataset.id) || {}).v, w = zeile.querySelector('[data-kz="w"]').value;
+      befehl(WEB, "ketteSetzen", { id: zeile.dataset.id, v, w }).then(async () => { konfig.kette = 0; konfigSpeichern(); await vorbereitungHolen(); einrichtenZeichnen(); }).catch(err => console.warn(err));
       return;
     }
     if (t.name === "station") { konfig.station = +t.value; konfig.anmerkungen.forEach(m => { if (+m.von >= konfig.station) m.von = 1; }); einrichtenZeichnen(); return; }
@@ -404,6 +411,7 @@ body.modus-einrichten .einrichten { display: block; }
     else if (b.dataset.a === "fertig") { await vorbereitungHolen(); startZeigen(); }
     else if (b.dataset.a === "markteil") { markTeil = b.dataset.id; $$("[data-a=markteil]").forEach(x => { x.classList.toggle("an", x === b); x.setAttribute("aria-pressed", x === b); }); markBildHolen(); }
     else if (b.dataset.a === "markdreh") { markYaw += (+b.dataset.d) * Math.PI / 4; markBildHolen(); }
+    else if (b.dataset.a === "kfolge") { await befehl(WEB, "ketteFolge", { id: b.closest(".kz").dataset.id, richtung: +b.dataset.r }); konfig.kette = 0; konfigSpeichern(); await vorbereitungHolen(); einrichtenZeichnen(); }
     else if (b.dataset.a === "kauto") { await befehl(WEB, "ketteAutomatisch"); await vorbereitungHolen(); einrichtenZeichnen(); }
     else if (b.dataset.a === "drehen") {
       b.disabled = true;
