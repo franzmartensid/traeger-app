@@ -2968,7 +2968,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       else t(6, { zustand: true, titel: "Träger unterwegs zu Ihnen", kontext: Lg && Lg.nach === me ? logistikStand(Lg) : "Abholung geplant" });
     } else if (s.status === "in-arbeit") t(6, { titel: "Schritt abschließen", kontext: `${w.verfahren}, Station ${me} von ${anzahl(a)}`, knopf: "Abschließen", act: "fertigstellen" });
     else if (s.status === "geplant") t(7, { zustand: true, titel: "Arbeitsschritt geplant", kontext: `Träger zurzeit ${traegerOrt(a)}` });
-    else t(8, { zustand: true, titel: "Arbeitsschritt abgeschlossen", kontext: Lg && Lg.von === me ? `${logistikStand(Lg)}, Ziel: ${ort(a, Lg.nach).name}` : "" });
+    else if (Lg && Lg.von === me) t(8, { zustand: true, titel: logistikStand(Lg), kontext: `Ziel: ${ort(a, Lg.nach).name}` });
     return L.sort((p, q) => p.rang - q.rang);
   }
   const datenVon = t => (t.act ? `data-act="${t.act}"${t.id ? ` data-id="${t.id}"` : ""}${t.a ? ` data-auftrag="${t.a.id}"` : ""}` : "");
@@ -3293,8 +3293,6 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const serie = a.anmerkungen.filter(x => x.art === "serie").map(x => meldungZeile(a, x, meldungInhalt(a, x), `von Station ${x.von}`));
       agTeil = abschnitt("Hinweise", zahlen, "hinweise-" + a.id) + abschnitt("Serie", serie, "serie-" + a.id);
     }
-    const L = a.logistik;
-    const abholung = L && L.von === nr ? `<section class="karte"><h2 class="ktitel">Abholung</h2><p class="text">${esc(logistikStand(L))}</p><p class="neben">Ziel: ${esc(ort(a, L.nach).name)}</p></section>` : "";
     const uebernehmen = state.ich === "AG" && a.zurueck && !a.abgeschlossen
       ? `<div class="fusszeile"><button class="btn pri block" type="button" data-act="uebernehmen">In Unterlagen übernehmen</button></div>` : "";
     if (arbeitsgang) {
@@ -3307,9 +3305,9 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <button class="btn umriss block" type="button" data-act="notiz-speichern" id="notizSpeichern" ${ui.notiz.text.trim() ? "" : "disabled"}>Notiz speichern</button></section>`;
       const bestaetigung = a.vorbereitung && !meineStationen(a).every(q => q.bestaetigt)
         ? `<div class="fusszeile entscheiden"><button class="btn" type="button" data-act="rueckfrage">Rückfrage</button><button class="btn" type="button" data-act="absagen">Absagen</button><button class="btn pri" type="button" data-act="bestaetigen">Zusagen</button></div>` : "";
-      return { kopf, body: unterlagen + adressKarte(a, nr) + abschnitt("Hinweise zum Arbeitsgang", hinweise, "ag-hinweise-" + a.id) + notizKarte + abholung + bestaetigung };
+      return { kopf, body: unterlagen + adressKarte(a, nr) + abschnitt("Hinweise zum Arbeitsgang", hinweise, "ag-hinweise-" + a.id) + notizKarte + bestaetigung };
     }
-    return { kopf, body: unterlagen + adressKarte(a, nr) + stoppKarte + agTeil + abholung + uebernehmen };
+    return { kopf, body: unterlagen + adressKarte(a, nr) + stoppKarte + agTeil + uebernehmen };
   }
 
   /* Lieferadressen der Verpackung: Der Betrieb schickt das Produkt direkt an diese Adressen */
@@ -4807,6 +4805,21 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     toast(`Träger ${a.traeger} ist frei`);
   }
 
+  /* Schritt abschließen: Die Station scannt den Träger. Der Wunsch steht am Auftrag, so zählt auch der Scan eines anderen Handys derselben Station */
+  function abschlussScannen(a) {
+    const s = st(a, meinNr(a));
+    if (!s || s.status !== "in-arbeit") return;
+    s.abschluss = jetztIso();
+    speichern();
+    Scanner.oeffnen("abschliessen:" + a.id);
+  }
+  function abschlussAbbrechen() {
+    const z = Scanner.offen();
+    if (!z || z.indexOf("abschliessen:") !== 0) return;
+    const a = state.auftraege.find(x => x.id === z.slice(13));
+    if (a) a.stationen.forEach(q => { if (q.werkstatt === state.ich) delete q.abschluss; });
+    speichern();
+  }
   function oeffneUebergabe() {
     ui.ansicht = null; ui.blatt = "uebergabe"; ui.blattHoehe = "halb";
     render();
@@ -5071,6 +5084,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const dran = meine.find(q => q.status === "lieferung");
     if (dran) return { art: "annehmen", a: halt, s: dran };
     const arbeit = meine.find(q => q.status === "in-arbeit");
+    if (arbeit && arbeit.abschluss) return { art: "abschliessen", a: halt, s: arbeit };
     if (arbeit) return { art: "oeffnen", a: halt, s: arbeit };
     return { art: "website" };
   }
@@ -5105,6 +5119,14 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     }
     state.aktuellerAuftrag = a.id;
     schliesseAlles();
+    if (r.art === "abschliessen") {
+      delete r.s.abschluss;
+      scanMerken(traegerId, `abgeschlossen, Station ${r.s.nr}`, a);
+      ui.ebene = "traeger"; ui.ansicht = null;
+      uebergeben();
+      speichern();
+      return;
+    }
     let meldung = null;
     if (r.art === "transport") {
       ui.logAuftrag = a.id;
@@ -5463,7 +5485,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     async function oeffnen(z) {
       zweck = z;
       absichtSetzen(z);
-      zeigen(z === "koppeln" || z.indexOf("koppeln:") === 0 ? "Träger koppeln" : "Träger scannen");
+      zeigen(z === "koppeln" || z.indexOf("koppeln:") === 0 ? "Träger koppeln" : z.indexOf("abschliessen:") === 0 ? "Zum Abschließen scannen" : "Träger scannen");
       // Ohne Web NFC (iPhone, Desktop) liest das Handy den Sticker selbst und öffnet die Adresse der App
       if (!kannNfc) return;
       try {
@@ -5492,6 +5514,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     let hinten = null;
     function nebenbei() {
       const z = offen();
+      if (z && z.indexOf("abschliessen:") === 0) {
+        const a = state.auftraege.find(x => x.id === z.slice(13));
+        if (!a || !a.stationen.some(q => q.werkstatt === state.ich && q.status === "in-arbeit" && q.abschluss)) { schliessen(); return; }
+      }
       if (z && z.indexOf("koppeln:") === 0) {
         const a = state.auftraege.find(x => x.id === z.slice(8));
         if (a && a.traeger) { schliessen(); state.aktuellerAuftrag = a.id; toast(`Träger ${a.traeger} gekoppelt`); setTimeout(render, 0); return; }
@@ -5596,7 +5622,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         const nr = +el.dataset.nr, j = jetzt(a);
         if (ui.blatt === "uebergabe") { if (nr === j) schliesseBlatt(); break; }
         if (nr <= j) setzeAnsicht(nr);
-        else if (nr === j + 1 && darfUebergeben(a)) oeffneUebergabe();
+        else if (nr === j + 1 && darfUebergeben(a)) abschlussScannen(a);
         else if (state.ich === "AG" && nr < ende(a)) oeffneUnterlagen(nr);
         else toast(`${kurzName(a, nr)}: geplant`);
         break;
@@ -5642,7 +5668,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       case "zur-anmerkung": ui.antwort = null; ui.blatt = "anmerkung"; render(); break;
       case "antwort-senden": antwortSenden(); break;
       case "uebergeben": uebergeben(); break;
-      case "fertigstellen": if (darfUebergeben(a)) oeffneUebergabe(); break;
+      case "fertigstellen": if (darfUebergeben(a)) abschlussScannen(a); break;
       case "abspielen": abspielen(el.dataset.q); break;
       case "uebernehmen": {
         /* Erst wenn jede Meldung bearbeitet ist: Die geänderten Auftragstexte gehen an ihre Betriebe */
@@ -5693,7 +5719,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         Scanner.oeffnen(ziel && !ziel.traeger && state.ich === "AG" ? "koppeln:" + ziel.id : "scan");
         break;
       }
-      case "scan-zu": Scanner.schliessen(); break;
+      case "scan-zu": abschlussAbbrechen(); Scanner.schliessen(); break;
       /* Projekt anlegen */
       case "projekt-neu": neuesProjekt(null); break;
       case "p-zurueck": if (ui.projekt.schritt === 0) schliesseBlatt(); else { ui.projekt.schritt--; render(); } break;
@@ -5915,7 +5941,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     if (e.target.matches("input, textarea, select")) { if (e.key === "Escape") e.target.blur(); return; }
     const a = cur();
     if (e.key === "Escape") {
-      if (!$("#scanner").hidden) { Scanner.schliessen(); return; }
+      if (!$("#scanner").hidden) { abschlussAbbrechen(); Scanner.schliessen(); return; }
       if (document.body.classList.contains("demo-offen")) { document.body.classList.remove("demo-offen"); return; }
       if (ui.kreismenue || ui.modus) { ui.kreismenue = null; ui.modus = null; render(); }
       else if (ui.blatt !== "zu") schliesseBlatt();
@@ -6374,7 +6400,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261212222752";
+  const BUILD = "20261213091949";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -7167,7 +7193,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         <section class="pf-karte pf-buehne"><h2>Endmodell</h2>${v.ende ? bildTag(v.ende, 420, 260, "gross") : '<p class="pf-leer">Kein Endmodell</p>'}
           <button class="pf-btn" type="button" data-act="pf-datei" data-ziel="ende">${v.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section></div>
       <section class="pf-karte"><h2>Bestandteile und Zwischenstände</h2>${teile}<button class="pf-btn" type="button" data-act="pf-datei" data-ziel="teil">+ Bestandteil</button></section>
-      <section class="pf-karte"><h2>Baugruppen</h2>${gruppen}<button class="pf-btn" type="button" data-act="pf-datei" data-ziel="gruppe">+ Baugruppe</button></section>`;
+      <section class="pf-karte"><h2>Fügen: Baugruppen</h2>${gruppen}<button class="pf-btn" type="button" data-act="pf-datei" data-ziel="gruppe">+ Baugruppe</button></section>`;
   }
 
   /* ---------- Eingaben und Klicks der Plattform ---------- */
