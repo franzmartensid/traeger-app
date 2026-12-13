@@ -2745,11 +2745,11 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const P = ((state.plattform && state.plattform.projekte) || []).find(p => p.id === a.projekt);
     return P && P.ende && P.ende.id ? P.ende : null;
   }
-  /* Der Träger des Auftraggebers zeigt das Endmodell, solange noch nichts darin liegt */
+  /* Der Auftraggeber sieht im Träger immer das Endmodell seines Projekts, vor und während des Durchlaufs */
   function zeigtEndmodell(a, v) {
     if (ui.kreismenue || ui.modus || !endmodellVon(a)) return false;
     if (state.ich !== "AG") return !!stationsMarken(a);
-    return !!a.vorbereitung || !zwillingTeile(a, v).some(b => vorhanden(a, b, v));
+    return true;
   }
   /* Ist eine Station dran, sieht sie zuerst das Endmodell mit ihrem Bauteil in Rot (eingestellt in der Vorbereitung);
      nach dem Abschluss leuchtet ihr Bauteil grün. Ein Tippen darauf zeigt nur das eigene Bauteil. */
@@ -6645,7 +6645,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213210337";
+  const BUILD = "20261213213501";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
