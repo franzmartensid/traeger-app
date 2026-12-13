@@ -74,6 +74,8 @@ button { cursor: pointer; }
 #bild .d3.klein { font-size: 7px; }
 #bild .zeichen .gruen { fill: var(--akzent-hell); }
 #bild .zeichen text { fill: #fff; font: 400 13px var(--schrift); }
+#bild .flugbahn { stroke-dasharray: 1; stroke-dashoffset: 1; }
+#bild .s.weiss { stroke: #fff; }
 #traegerG { fill: var(--tinte); }
 #bild .zeichnen { stroke-dasharray: 1; stroke-dashoffset: 1; animation: zeichnen 900ms ease forwards; animation-delay: var(--d, 0ms); }
 #bild .auf { opacity: 0; animation: auf 500ms ease forwards; animation-delay: var(--d, 0ms); }
@@ -173,12 +175,15 @@ body.modus-einrichten .einrichten { display: block; }
   <div class="storyboard" aria-hidden="true"></div>
   <svg id="bild" viewBox="0 0 1600 900" aria-hidden="true"><defs><symbol id="traeger" viewBox="62 48 980 316"><g> <path d="M111.04,310.59h3.71c2.15,0,3.75-.42,4.81-1.26,1.06-.84,1.59-2.07,1.59-3.7s-.5-2.88-1.49-3.72c-.99-.83-2.48-1.25-4.48-1.25h-7.71v16.67h3.58v-6.75ZM111.04,303.45h3.86c.93,0,1.6.21,2.03.62.43.41.64.94.64,1.58,0,.69-.22,1.22-.67,1.6-.45.38-1.1.57-1.95.57h-3.91v-4.38Z"/> <path d="M126.65,310.33h2.27l4.21,7.02h4.01l-4.37-7.21c2.74-.51,4.11-2.05,4.11-4.64,0-3.22-1.98-4.83-5.95-4.83h-7.86v16.67h3.58v-7.02ZM126.65,303.45h4.01c.86,0,1.51.18,1.97.53.46.35.69.86.69,1.53s-.23,1.16-.68,1.51-1.09.53-1.93.53h-4.06v-4.1Z"/> <path d="M153.93,304.4c-.67-1.29-1.63-2.28-2.87-2.98-1.24-.7-2.72-1.05-4.42-1.05s-3.19.35-4.43,1.05c-1.24.7-2.2,1.69-2.87,2.98-.67,1.29-1.01,2.83-1.01,4.61s.34,3.31,1.01,4.6,1.63,2.29,2.87,2.99c1.24.7,2.72,1.05,4.42,1.05s3.19-.35,4.43-1.05c1.24-.7,2.2-1.69,2.87-2.99s1.01-2.83,1.01-4.6-.34-3.32-1.01-4.61ZM150.64,312.02c-.36.84-.88,1.48-1.56,1.93-.68.45-1.5.67-2.45.67s-1.76-.22-2.44-.67c-.68-.45-1.2-1.09-1.56-1.93-.36-.84-.54-1.84-.54-3.02s.18-2.19.54-3.02.88-1.47,1.56-1.92c.68-.45,1.49-.67,2.44-.67s1.78.22,2.45.67c.68.45,1.2,1.09,1.56,1.92s.54,1.84.54,3.02-.18,2.18-.54,3.02Z"/> <polygon points="160.91 317.34 164.49 317.34 164.49 303.69 170.41 303.69 170.41 300.67 155.02 300.67 155.02 303.69 160.91 303.69 160.91 317.34"/> <path d="M178.77,317.64c1.71,0,3.19-.35,4.43-1.05,1.24-.7,2.2-1.69,2.87-2.99s1.01-2.83,1.01-4.6-.34-3.32-1.01-4.61c-.67-1.29-1.63-2.28-2.87-2.98-1.24-.7-2.72-1.05-4.42-1.05s-3.19.35-4.43,1.05c-1.24.7-2.2,1.69-2.87,2.98-.67,1.29-1.01,2.83-1.01,4.61s.34,3.31,1.01,4.6,1.63,2.29,2.87,2.99c1.24.7,2.72,1.05,4.42,1.05ZM174.77,305.98c.36-.83.88-1.47,1.56-1.92.68-.45,1.49-.67,2.44-.67s1.78.22,2.45.67c.68.45,1.2,1.09,1.56,1.92s.54,1.84.54,3.02-.18,2.18-.54,3.02c-.36.84-.88,1.48-1.56,1.93-.68.45-1.5.67-2.45.67s-1.76-.22-2.44-.67c-.68-.45-1.2-1.09-1.56-1.93-.36-.84-.54-1.84-.54-3.02s.18-2.19.54-3.02Z"/> <polygon points="193.07 317.34 196.64 317.34 196.64 303.69 202.56 303.69 202.56 300.67 187.17 300.67 187.17 303.69 193.07 303.69 193.07 317.34"/> <polygon points="212.39 317.34 212.39 311.06 218.15 300.67 214.38 300.67 210.6 308.2 206.83 300.67 203.05 300.67 208.82 311.08 208.82 317.34 212.39 317.34"/> <path d="M223.04,310.59h3.71c2.15,0,3.75-.42,4.81-1.26,1.06-.84,1.59-2.07,1.59-3.7s-.5-2.88-1.49-3.72c-.99-.83-2.48-1.25-4.48-1.25h-7.71v16.67h3.58v-6.75ZM223.04,303.45h3.86c.93,0,1.6.21,2.03.62.43.41.64.94.64,1.58,0,.69-.22,1.22-.67,1.6-.45.38-1.1.57-1.95.57h-3.91v-4.38Z"/> <polygon points="246.99 314.32 238.64 314.32 238.64 310.03 245.59 310.03 245.59 307.13 238.64 307.13 238.64 303.69 246.83 303.69 246.83 300.67 235.06 300.67 235.06 317.34 246.99 317.34 246.99 314.32"/> <path d="M263.39,313.8c-.66.56-1.48.83-2.45.83-.9,0-1.68-.23-2.33-.69-.65-.46-1.15-1.11-1.49-1.96-.35-.84-.52-1.84-.52-2.98s.17-2.13.52-2.97c.34-.84.84-1.49,1.49-1.95.65-.46,1.45-.69,2.38-.69s1.79.28,2.46.83c.67.56,1.12,1.39,1.35,2.51l3.64-.85c-.42-1.79-1.29-3.16-2.61-4.1-1.32-.95-2.93-1.42-4.82-1.42-1.68,0-3.13.36-4.35,1.08-1.22.72-2.16,1.72-2.81,3.01-.66,1.29-.98,2.79-.98,4.52s.33,3.27,1,4.57,1.61,2.31,2.84,3.03c1.22.72,2.67,1.08,4.33,1.08,1.88,0,3.49-.47,4.81-1.41,1.32-.94,2.2-2.28,2.65-4.03l-3.72-.75c-.24,1.01-.69,1.79-1.35,2.35Z"/> <path d="M274.05,312.78h6.5l1.56,4.56h3.84l-6.37-16.67h-4.55l-6.39,16.67h3.84l1.56-4.56ZM277.3,303.26l2.28,6.66h-4.55l2.27-6.66Z"/> <path d="M290.92,310.33h2.27l4.21,7.02h4.01l-4.37-7.21c2.74-.51,4.11-2.05,4.11-4.64,0-3.22-1.98-4.83-5.95-4.83h-7.86v16.67h3.58v-7.02ZM290.92,303.45h4.01c.86,0,1.51.18,1.97.53.46.35.69.86.69,1.53s-.23,1.16-.68,1.51-1.09.53-1.93.53h-4.06v-4.1Z"/> <path d="M313.47,317.34h4.01l-4.37-7.21c2.74-.51,4.11-2.05,4.11-4.64,0-3.22-1.98-4.83-5.95-4.83h-7.86v16.67h3.58v-7.02h2.27l4.21,7.02ZM306.99,303.45h4.01c.86,0,1.51.18,1.97.53.46.35.69.86.69,1.53s-.23,1.16-.68,1.51-1.09.53-1.93.53h-4.06v-4.1Z"/> <polygon points="326.95 314.39 324.65 314.39 324.65 303.62 326.95 303.62 326.95 300.67 318.77 300.67 318.77 303.62 321.07 303.62 321.07 314.39 318.77 314.39 318.77 317.34 326.95 317.34 326.95 314.39"/> <polygon points="341.15 314.32 332.8 314.32 332.8 310.03 339.75 310.03 339.75 307.13 332.8 307.13 332.8 303.69 340.99 303.69 340.99 300.67 329.23 300.67 329.23 317.34 341.15 317.34 341.15 314.32"/> <path d="M346.89,310.33h2.27l4.21,7.02h4.01l-4.37-7.21c2.74-.51,4.11-2.05,4.11-4.64,0-3.22-1.98-4.83-5.95-4.83h-7.86v16.67h3.58v-7.02ZM346.89,303.45h4.01c.86,0,1.51.18,1.97.53.46.35.69.86.69,1.53s-.23,1.16-.68,1.51-1.09.53-1.93.53h-4.06v-4.1Z"/> </g> <g> <path d="M107.41,260.96v-27.82c0-12.12,7.99-19.83,20.68-19.83s20.87,7.71,20.87,19.83v27.82c0,12.22-8.18,19.93-20.87,19.93s-20.68-7.71-20.68-19.93ZM139.93,261.52v-28.76c0-7.05-4.61-11.56-11.84-11.56s-11.66,4.51-11.66,11.56v28.76c0,7.05,4.61,11.56,11.66,11.56s11.84-4.51,11.84-11.56Z"/> <path d="M159.48,260.96v-27.82c0-12.12,7.99-19.83,20.68-19.83s20.87,7.71,20.87,19.83v27.82c0,12.22-8.18,19.93-20.87,19.93s-20.68-7.71-20.68-19.93ZM192.01,261.52v-28.76c0-7.05-4.61-11.56-11.84-11.56s-11.66,4.51-11.66,11.56v28.76c0,7.05,4.61,11.56,11.66,11.56s11.84-4.51,11.84-11.56Z"/> <path d="M221.24,214.15h7.42c.56,0,.94.38.94.94v63.92c0,.56-.38.94-.94.94h-7.14c-.56,0-.94-.38-.94-.94v-55.17c0-.28-.28-.38-.47-.28l-9.87,3.38c-.56.19-1.03.09-1.13-.66l-.38-5.36c0-.47.09-.94.56-1.13l10.72-5.36c.38-.19.85-.28,1.22-.28Z"/> </g> <path d="M1038.31,66.42c.71-6.97-7.2-14.88-14.17-14.17H80.29c-6.97-.71-14.88,7.2-14.17,14.17v277.72c-.71,6.97,7.2,14.88,14.17,14.17h943.85c6.97.71,14.88-7.2,14.17-14.17V66.42ZM1024.14,354.06H80.29c-4.88.49-10.42-5.04-9.92-9.92V66.42c-.49-4.88,5.04-10.41,9.92-9.92h943.85c4.88-.49,10.42,5.04,9.92,9.92v277.72c.49,4.88-5.04,10.41-9.92,9.92Z"/> <polygon fill-rule="evenodd" points="961.57 126.95 961.54 126.1 961.46 125.27 961.32 124.43 961.13 123.61 960.89 122.8 960.59 122.01 960.24 121.25 959.84 120.5 959.4 119.79 958.9 119.1 958.37 118.45 957.79 117.83 957.18 117.26 956.53 116.72 955.84 116.23 955.12 115.78 954.38 115.39 953.61 115.04 952.82 114.74 952.01 114.5 951.19 114.31 950.36 114.17 949.52 114.09 948.68 114.06 947.83 114.09 947 114.17 946.17 114.31 945.34 114.5 944.53 114.74 943.75 115.04 942.98 115.39 942.23 115.78 941.52 116.23 940.83 116.72 940.18 117.26 939.57 117.83 938.99 118.45 938.45 119.1 937.96 119.79 937.52 120.5 937.12 121.25 936.77 122.01 936.47 122.8 936.23 123.61 936.04 124.43 935.9 125.27 935.82 126.1 935.79 126.95 935.82 127.79 935.9 128.63 936.04 129.46 936.23 130.28 936.47 131.09 936.77 131.88 937.12 132.65 937.52 133.39 937.96 134.11 938.45 134.8 938.99 135.45 939.57 136.06 940.18 136.64 940.83 137.17 941.52 137.67 942.23 138.11 942.98 138.51 943.75 138.86 944.53 139.16 945.34 139.4 946.17 139.59 947 139.73 947.83 139.81 948.68 139.84 949.52 139.81 950.36 139.73 951.19 139.59 952.01 139.4 952.82 139.16 953.61 138.86 954.38 138.51 955.12 138.11 955.84 137.67 956.53 137.17 957.18 136.64 957.79 136.06 958.37 135.45 958.9 134.8 959.4 134.11 959.84 133.39 960.24 132.65 960.59 131.88 960.89 131.09 961.13 130.28 961.32 129.46 961.46 128.63 961.54 127.79 961.57 126.95"/> <polygon fill-rule="evenodd" points="972.63 148.51 973.27 147.77 973.9 147.01 974.5 146.23 975.08 145.43 975.63 144.62 976.16 143.79 976.66 142.94 977.13 142.08 977.58 141.2 978 140.31 978.4 139.41 978.77 138.5 979.1 137.57 979.41 136.64 979.7 135.69 979.95 134.74 980.17 133.79 980.37 132.82 980.53 131.85 980.66 130.88 980.77 129.9 980.84 128.91 980.89 127.93 980.91 126.95 980.89 125.97 980.84 124.98 980.77 124 980.66 123.02 980.53 122.05 980.37 121.08 980.17 120.11 979.95 119.15 979.7 118.2 979.41 117.26 979.1 116.32 978.77 115.4 978.4 114.49 978 113.58 977.58 112.69 977.13 111.82 976.66 110.96 976.16 110.11 975.63 109.28 975.08 108.46 974.5 107.67 973.9 106.89 973.27 106.13 972.63 105.39 972.16 104.96 971.62 104.63 971.02 104.42 970.4 104.32 969.77 104.35 969.16 104.5 968.59 104.77 968.08 105.15 967.65 105.61 967.33 106.15 967.11 106.75 967.02 107.37 967.04 108 967.2 108.62 967.46 109.19 967.84 109.7 968.36 110.29 968.86 110.9 969.34 111.52 969.8 112.16 970.24 112.81 970.66 113.48 971.06 114.15 971.44 114.84 971.8 115.55 972.14 116.26 972.46 116.98 972.75 117.71 973.02 118.45 973.27 119.19 973.49 119.95 973.69 120.71 973.87 121.48 974.03 122.25 974.16 123.03 974.27 123.81 974.35 124.59 974.41 125.38 974.45 126.16 974.46 126.95 974.45 127.73 974.41 128.52 974.35 129.31 974.27 130.09 974.16 130.87 974.03 131.65 973.87 132.42 973.69 133.18 973.49 133.95 973.27 134.7 973.02 135.45 972.75 136.19 972.46 136.92 972.14 137.64 971.8 138.35 971.44 139.05 971.06 139.74 970.66 140.42 970.24 141.08 969.8 141.74 969.34 142.37 968.86 143 968.36 143.61 967.84 144.2 967.46 144.71 967.2 145.28 967.04 145.89 967.02 146.53 967.11 147.15 967.33 147.74 967.65 148.29 968.08 148.75 968.59 149.13 969.16 149.39 969.77 149.55 970.4 149.57 971.02 149.48 971.62 149.26 972.16 148.94 972.63 148.51"/> <polygon fill-rule="evenodd" points="924.73 105.39 924.08 106.13 923.46 106.89 922.86 107.67 922.28 108.46 921.73 109.28 921.2 110.11 920.7 110.96 920.23 111.82 919.78 112.69 919.35 113.58 918.96 114.49 918.59 115.4 918.25 116.32 917.94 117.26 917.66 118.2 917.41 119.15 917.19 120.11 916.99 121.08 916.83 122.05 916.69 123.02 916.59 124 916.51 124.98 916.47 125.97 916.45 126.95 916.47 127.93 916.51 128.91 916.59 129.9 916.69 130.88 916.83 131.85 916.99 132.82 917.19 133.79 917.41 134.74 917.66 135.69 917.94 136.64 918.25 137.57 918.59 138.5 918.96 139.41 919.35 140.31 919.78 141.2 920.23 142.08 920.7 142.94 921.2 143.79 921.73 144.62 922.28 145.43 922.86 146.23 923.46 147.01 924.08 147.77 924.73 148.51 925.2 148.94 925.74 149.26 926.33 149.48 926.96 149.57 927.59 149.55 928.2 149.39 928.77 149.13 929.28 148.75 929.71 148.29 930.03 147.74 930.25 147.15 930.34 146.53 930.31 145.89 930.16 145.28 929.89 144.71 929.52 144.2 929 143.61 928.5 143 928.02 142.37 927.56 141.74 927.12 141.08 926.7 140.42 926.29 139.74 925.91 139.05 925.56 138.35 925.22 137.64 924.9 136.92 924.61 136.19 924.34 135.45 924.09 134.7 923.86 133.95 923.67 133.18 923.48 132.42 923.33 131.65 923.2 130.87 923.09 130.09 923.01 129.31 922.95 128.52 922.91 127.73 922.9 126.95 922.91 126.16 922.95 125.38 923.01 124.59 923.09 123.81 923.2 123.03 923.33 122.25 923.48 121.48 923.67 120.71 923.86 119.95 924.09 119.19 924.34 118.45 924.61 117.71 924.9 116.98 925.22 116.26 925.56 115.55 925.91 114.84 926.29 114.15 926.7 113.48 927.12 112.81 927.56 112.16 928.02 111.52 928.5 110.9 929 110.29 929.52 109.7 929.89 109.19 930.16 108.62 930.31 108 930.34 107.37 930.25 106.75 930.03 106.15 929.71 105.61 929.28 105.15 928.77 104.77 928.2 104.5 927.59 104.35 926.96 104.32 926.33 104.42 925.74 104.63 925.2 104.96 924.73 105.39"/> <polygon fill-rule="evenodd" points="984.6 159.29 985.57 158.18 986.51 157.04 987.41 155.87 988.28 154.68 989.1 153.45 989.9 152.2 990.65 150.93 991.36 149.64 992.03 148.33 992.66 146.99 993.26 145.64 993.81 144.27 994.31 142.88 994.78 141.49 995.2 140.07 995.58 138.64 995.92 137.21 996.21 135.76 996.45 134.3 996.66 132.84 996.82 131.37 996.93 129.9 997 128.42 997.02 126.95 997 125.47 996.93 124 996.82 122.52 996.66 121.06 996.45 119.59 996.21 118.14 995.92 116.69 995.58 115.25 995.2 113.83 994.78 112.41 994.31 111.01 993.81 109.62 993.26 108.25 992.66 106.9 992.03 105.57 991.36 104.25 990.65 102.96 989.9 101.69 989.1 100.45 988.28 99.22 987.41 98.03 986.51 96.86 985.57 95.71 984.6 94.6 984.13 94.18 983.6 93.85 983 93.64 982.37 93.54 981.75 93.57 981.13 93.72 980.56 93.99 980.05 94.36 979.63 94.83 979.3 95.37 979.08 95.97 978.99 96.59 979.02 97.22 979.17 97.83 979.44 98.41 979.81 98.91 980.65 99.88 981.47 100.87 982.25 101.88 983 102.92 983.72 103.98 984.4 105.06 985.05 106.16 985.67 107.28 986.25 108.42 986.8 109.57 987.32 110.75 987.79 111.93 988.23 113.14 988.63 114.35 989 115.58 989.33 116.81 989.62 118.06 989.87 119.31 990.09 120.57 990.26 121.84 990.4 123.11 990.5 124.39 990.55 125.67 990.57 126.95 990.55 128.23 990.5 129.51 990.4 130.78 990.26 132.05 990.09 133.32 989.87 134.58 989.62 135.84 989.33 137.08 989 138.32 988.63 139.55 988.23 140.76 987.79 141.96 987.32 143.15 986.8 144.32 986.25 145.48 985.67 146.62 985.05 147.74 984.4 148.84 983.72 149.92 983 150.98 982.25 152.01 981.47 153.03 980.65 154.02 979.81 154.98 979.44 155.49 979.17 156.06 979.02 156.67 978.99 157.31 979.08 157.93 979.3 158.52 979.63 159.06 980.05 159.53 980.56 159.91 981.13 160.17 981.75 160.32 982.37 160.35 983 160.26 983.6 160.04 984.13 159.72 984.6 159.29"/> <polygon fill-rule="evenodd" points="912.76 94.6 911.79 95.71 910.85 96.86 909.95 98.03 909.08 99.22 908.25 100.45 907.46 101.69 906.71 102.96 906 104.25 905.33 105.57 904.69 106.9 904.1 108.25 903.55 109.62 903.04 111.01 902.58 112.41 902.15 113.83 901.78 115.25 901.44 116.69 901.15 118.14 900.9 119.59 900.7 121.06 900.54 122.52 900.43 124 900.36 125.47 900.34 126.95 900.36 128.42 900.43 129.9 900.54 131.37 900.7 132.84 900.9 134.3 901.15 135.76 901.44 137.21 901.78 138.64 902.15 140.07 902.58 141.49 903.04 142.88 903.55 144.27 904.1 145.64 904.69 146.99 905.33 148.33 906 149.64 906.71 150.93 907.46 152.2 908.25 153.45 909.08 154.68 909.95 155.87 910.85 157.04 911.79 158.18 912.76 159.29 913.22 159.72 913.76 160.04 914.36 160.26 914.98 160.35 915.61 160.32 916.23 160.17 916.8 159.91 917.31 159.53 917.73 159.06 918.06 158.52 918.27 157.93 918.37 157.31 918.34 156.67 918.19 156.06 917.92 155.49 917.55 154.98 916.7 154.02 915.89 153.03 915.11 152.01 914.36 150.98 913.64 149.92 912.96 148.84 912.31 147.74 911.69 146.62 911.11 145.48 910.56 144.32 910.04 143.15 909.57 141.96 909.13 140.76 908.73 139.55 908.36 138.32 908.03 137.08 907.74 135.84 907.49 134.58 907.27 133.32 907.1 132.05 906.96 130.78 906.86 129.51 906.8 128.23 906.78 126.95 906.8 125.67 906.86 124.39 906.96 123.11 907.1 121.84 907.27 120.57 907.49 119.31 907.74 118.06 908.03 116.81 908.36 115.58 908.73 114.35 909.13 113.14 909.57 111.93 910.04 110.75 910.56 109.57 911.11 108.42 911.69 107.28 912.31 106.16 912.96 105.06 913.64 103.98 914.36 102.92 915.11 101.88 915.89 100.87 916.7 99.88 917.55 98.91 917.92 98.41 918.19 97.83 918.34 97.22 918.37 96.59 918.27 95.97 918.06 95.37 917.73 94.83 917.31 94.36 916.8 93.99 916.23 93.72 915.61 93.57 914.98 93.54 914.36 93.64 913.76 93.85 913.22 94.18 912.76 94.6"/> <path d="M218.71,92.55c-7.3,0-13.24,5.94-13.24,13.25,0,3.4,1.3,6.5,3.41,8.84l-12.29,14.48c-1.49-.87-3.22-1.38-5.06-1.38-2.77,0-5.29,1.13-7.11,2.94l-9.07-6.42c.52-1.13.81-2.39.81-3.71,0-4.97-4.04-9.02-9.02-9.02s-9.02,4.04-9.02,9.02c0,2.26.84,4.33,2.23,5.91l-11.46,14.8c-1.02-.48-2.16-.75-3.36-.75-1.92,0-3.68.68-5.06,1.82l-7.42-6.44c.36-.83.56-1.75.56-2.71,0-3.79-3.08-6.88-6.88-6.88s-6.88,3.08-6.88,6.88c0,1.73.65,3.31,1.71,4.52l-10.19,15.21c-.22-.03-.43-.07-.66-.07-2.34,0-4.25,1.91-4.25,4.25s1.91,4.25,4.25,4.25,4.25-1.91,4.25-4.25c0-.83-.25-1.6-.66-2.25l10.17-15.18c.71.25,1.47.39,2.26.39,1.59,0,3.06-.55,4.23-1.46l7.41,6.43c-.5,1.04-.79,2.2-.79,3.44,0,4.38,3.57,7.95,7.95,7.95s7.95-3.57,7.95-7.95c0-1.92-.68-3.68-1.82-5.06l11.45-14.79c1.21.61,2.58.96,4.03.96,2.42,0,4.61-.96,6.23-2.51l9.08,6.43c-.63,1.32-1,2.78-1,4.34,0,5.56,4.52,10.08,10.08,10.08s10.08-4.52,10.08-10.08c0-2.44-.87-4.67-2.31-6.42l12.28-14.47c2.06,1.32,4.51,2.1,7.13,2.1,7.3,0,13.25-5.94,13.25-13.24s-5.94-13.25-13.25-13.25Z"/></symbol><symbol id="ico-trennen" viewBox="-12 -12 24 24"><path pathLength="1" d="M-3 -10 h6 v5 l-3 3 l-3 -3 Z"/><path pathLength="1" d="M0 -1 v5"/><path pathLength="1" d="M-10 7 h7"/><path pathLength="1" d="M3 7 h7"/></symbol><symbol id="ico-fuegen" viewBox="-12 -12 24 24"><path pathLength="1" d="M-10 6 h8"/><path pathLength="1" d="M2 6 h8"/><path pathLength="1" d="M-2 6 a2 2 0 0 1 4 0"/><path pathLength="1" d="M6 -9 l-5 11"/></symbol><symbol id="ico-beschichten" viewBox="-12 -12 24 24"><path pathLength="1" d="M-10 -3 h8 v6 h-8 Z"/><path pathLength="1" d="M-7 3 v6"/><path pathLength="1" d="M1 -4 l8 -4"/><path pathLength="1" d="M1 0 h9"/><path pathLength="1" d="M1 4 l8 4"/></symbol><symbol id="ico-umformen" viewBox="-12 -12 24 24"><path pathLength="1" d="M-10 7 h10 l7 -12"/><path pathLength="1" d="M-7 -9 h8 v4 h-8 Z"/></symbol><symbol id="ico-haerten" viewBox="-12 -12 24 24"><path pathLength="1" d="M0 10 c-5 0 -7 -4 -5 -8 c1 2 3 2 3 0 c0 -4 2 -6 4 -9 c0 4 5 6 5 11 c0 4 -3 6 -7 6 Z"/></symbol><symbol id="ico-giessen" viewBox="-12 -12 24 24"><path pathLength="1" d="M-9 -6 h10 l-2 8 h-6 Z"/><path pathLength="1" d="M1 -4 c4 1 5 4 5 9"/><path pathLength="1" d="M2 9 h8"/></symbol><symbol id="ico-montage" viewBox="-12 -12 24 24"><path pathLength="1" d="M-5 -8.7 h10 l5 8.7 l-5 8.7 h-10 l-5 -8.7 Z"/><path pathLength="1" d="M-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0"/></symbol><symbol id="ico-pruefen" viewBox="-12 -12 24 24"><path pathLength="1" d="M-9 -3 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/><path pathLength="1" d="M1.5 1.5 l7 7"/></symbol><symbol id="ico-verpacken" viewBox="-12 -12 24 24"><path pathLength="1" d="M-9 -4 l9 -5 l9 5 v10 l-9 5 l-9 -5 Z"/><path pathLength="1" d="M-9 -4 l9 5 l9 -5"/><path pathLength="1" d="M0 1 v10"/></symbol><symbol id="ico-holz" viewBox="-12 -12 24 24"><path pathLength="1" d="M-10 -5 h20 v10 h-20 Z"/><path pathLength="1" d="M-7 0 q3.5 -3 7 0 q3.5 3 7 0"/></symbol><symbol id="ico-metall" viewBox="-12 -12 24 24"><path pathLength="1" d="M-8 9 l9 -9"/><path pathLength="1" d="M-1 -6 l5 -5 l7 7 l-5 5 Z"/></symbol><symbol id="ico-werk" viewBox="-12 -12 24 24"><path pathLength="1" d="M-10 9 v-9 l6 -4 v4 l6 -4 v4 l6 -4 v-5 h3 v18 Z"/></symbol></defs>
     <g id="gOben"></g>
+    <g id="kamera">
     <g class="seq" id="seq1"><g class="linien"></g><g class="statisch"></g><g class="kreise"></g><g class="flug"></g></g>
     <g class="seq" id="seq2"><g class="statisch"></g></g>
     <g class="seq" id="seq3"><g class="statisch"></g></g>
     <g class="seq" id="seq4"><g class="statisch"></g></g>
-    <g id="traegerG" opacity="0"><use href="#traeger" width="150" height="48.4"/></g></svg>
+    <g id="traegerG" opacity="0"><use href="#traeger" width="150" height="48.4"/></g>
+    <g id="gWeit"></g><g id="gMeldung"></g></g></svg>
   <div class="geraet web weg" id="laptop"><div class="schirm"><iframe id="web" title="Website"></iframe></div><svg class="rahmen" viewBox="0 0 1016 638" aria-hidden="true"><rect x="1" y="1" width="1014" height="636"/></svg></div>
+  <div class="geraet web weg" id="laptop2"><div class="schirm"><iframe id="web2" title="Website des Betriebs"></iframe></div><svg class="rahmen" viewBox="0 0 1016 638" aria-hidden="true"><rect x="1" y="1" width="1014" height="636"/></svg></div>
   <div class="geraet handy weg" id="handyA"><div class="schirm"><iframe id="appA" title="Handy"></iframe></div><svg class="rahmen" viewBox="0 0 320 650" aria-hidden="true"><rect x="1" y="1" width="318" height="648" rx="46"/><rect x="125" y="15" width="70" height="20" rx="10"/></svg></div>
   <div class="geraet handy weg" id="handyB"><div class="schirm"><iframe id="appB" title="Handy des Betriebs"></iframe></div><svg class="rahmen" viewBox="0 0 320 650" aria-hidden="true"><rect x="1" y="1" width="318" height="648" rx="46"/><rect x="125" y="15" width="70" height="20" rx="10"/></svg></div>
   <div class="einrichten" id="einrichten"></div>
@@ -208,7 +213,7 @@ body.modus-einrichten .einrichten { display: block; }
   /* ---------- Die Anwendung, eingebettet: Website und Handy, gleicher Raum wie diese Seite ---------- */
   const such = new URLSearchParams(location.search), raum = such.get("raum");
   const zusatz = "?praes" + (raum ? "&raum=" + encodeURIComponent(raum) : "");
-  const WEB = $("#web"), HA = $("#appA"), HB = $("#appB");
+  const WEB = $("#web"), WEB2 = $("#web2"), HA = $("#appA"), HB = $("#appB");
   WEB.src = "index.html" + zusatz;
   [HA, HB].forEach(f => { f.src = "handy.html" + zusatz; });
   const bereit = { web: false };
@@ -235,7 +240,7 @@ body.modus-einrichten .einrichten { display: block; }
     const m = e.data;
     if (m.np === "antwort" && offen.has(m.id)) { const o = offen.get(m.id); offen.delete(m.id); m.ok ? o.res(m.r) : o.rej(new Error(m.r)); return; }
     if (m.np === "stand") {
-      const f = [WEB, HA, HB].find(x => x.contentWindow === e.source);
+      const f = [WEB, WEB2, HA, HB].find(x => x.contentWindow === e.source);
       if (f && !gemeldet.has(f)) { gemeldet.add(f); (wartende.get(f) || []).forEach(r => r()); wartende.delete(f); }
       /* Quelle für Grafik und Ereignisse ist die Website; alle Rahmen teilen denselben Stand */
       if (f === WEB) { bereit.web = true; neuerStand(m.stand); }
@@ -263,6 +268,11 @@ body.modus-einrichten .einrichten { display: block; }
     return s || null;
   }
 
+  /* Zweiter gezeigter Schritt: aus der Vorbereitung, sonst der Schritt nach dem ersten */
+  function zweiterSchritt(K) {
+    const L = (K && K.stationen) || [];
+    return L.find(x => x.nr === konfig.station2 && x.nr !== konfig.station) || L.find(x => x.nr === konfig.station + 1) || null;
+  }
   /* ---------- Startseite ---------- */
   function startZeigen() {
     document.body.className = "modus-start";
@@ -271,7 +281,7 @@ body.modus-einrichten .einrichten { display: block; }
     const zeilen = vorb && vorb.bereit ? `<dl>
         <dt>Projekt</dt><dd>${esc(vorb.titel)}, ${vorb.teile.length} Bestandteile</dd>
         <dt>Kette</dt><dd>${K ? `${esc(K.name)}, ${K.stationen.length} Schritte` : "–"}</dd>
-        <dt>Gezeigter Schritt</dt><dd>${s ? `${s.nr} ${esc(s.verfahren)}, ${esc(s.name)}` : "–"}</dd>
+        <dt>Gezeigte Schritte</dt><dd>${s ? `${s.nr} ${esc(s.verfahren)}, ${esc(s.name)}` : "–"}${zweiterSchritt(K) ? `<br>${zweiterSchritt(K).nr} ${esc(zweiterSchritt(K).verfahren)}, ${esc(zweiterSchritt(K).name)}` : ""}</dd>
         <dt>Hinweise der Vorgänger</dt><dd>${konfig.anmerkungen.filter(m => (m.text || "").trim()).length}</dd></dl>${K ? ketteSvg(K, s) : ""}`
       : `<p class="fehlt">${vorb === null ? "Die Anwendung lädt" : "Für die Präsentation fehlen noch Endmodell und Bestandteile"}</p>`;
     $("#start").innerHTML = `<div><h1>Präsentation</h1>${zeilen}<p class="status" id="status"></p></div>
@@ -360,7 +370,7 @@ body.modus-einrichten .einrichten { display: block; }
         ${vorb.eigen ? `<button class="leise-knopf" type="button" data-a="kauto">Wieder automatisch</button>` : ""}</section>` : ""}
       <section><h2>Kette</h2><div class="wahl">${vorb.ketten.map((k, i) => `<label><input type="radio" name="kette" value="${i}" ${i === konfig.kette ? "checked" : ""}>
         <span>${esc(k.name)}<small>${k.stationen.length} Schritte, ${k.tage} Arbeitstage</small></span></label>`).join("")}</div></section>
-      <section><h2>Gezeigter Schritt</h2><div class="wahl">${K.stationen.map(s => `<label><input type="radio" name="station" value="${s.nr}" ${s.nr === konfig.station ? "checked" : ""}>
+      <section><h2>Gezeigte Schritte</h2><div class="wahl">${K.stationen.map(s => `<label><input type="checkbox" name="station" value="${s.nr}" ${s.nr === konfig.station || s.nr === konfig.station2 ? "checked" : ""}>
         <span>${s.nr} ${esc(s.verfahren)}<small>${esc(s.name)}</small></span></label>`).join("")}</div></section>
       <section><h2>Hinweise der Vorgänger</h2>
         ${vorher.length ? konfig.anmerkungen.map((m, i) => `<div class="notiz" data-i="${i}">
@@ -389,7 +399,18 @@ body.modus-einrichten .einrichten { display: block; }
       befehl(WEB, "ketteSetzen", { id: zeile.dataset.id, v, w }).then(async () => { konfig.kette = 0; konfigSpeichern(); await vorbereitungHolen(); einrichtenZeichnen(); }).catch(err => console.warn(err));
       return;
     }
-    if (t.name === "station") { konfig.station = +t.value; konfig.anmerkungen.forEach(m => { if (+m.von >= konfig.station) m.von = 1; }); einrichtenZeichnen(); return; }
+    if (t.name === "station") {
+      /* Höchstens zwei Schritte: der zuletzt gewählte ersetzt den älteren */
+      let L = (konfig.schritte || [konfig.station, konfig.station2]).filter(x => x != null && x !== +t.value);
+      if (t.checked) L.push(+t.value);
+      if (!L.length) L = [+t.value];
+      L = L.slice(-2);
+      konfig.schritte = L;
+      const sort = L.slice().sort((x, y) => x - y);
+      konfig.station = sort[0]; konfig.station2 = sort[1] != null ? sort[1] : null;
+      konfig.anmerkungen.forEach(m => { if (+m.von >= konfig.station) m.von = 1; });
+      konfigSpeichern(); einrichtenZeichnen(); return;
+    }
     const n = t.closest(".notiz");
     if (n && t.dataset.f) { konfig.anmerkungen[+n.dataset.i][t.dataset.f] = t.dataset.f === "von" ? +t.value : t.value; konfigSpeichern(); }
   });
@@ -428,8 +449,8 @@ body.modus-einrichten .einrichten { display: block; }
   }
 
   /* ---------- Geräte: Website und Handys in Strichrahmen, oben groß; sie wachsen aus dem Storyboard ---------- */
-  const GERAET = { web: $("#laptop"), a: $("#handyA"), b: $("#handyB") };
-  const WEB_GROSS = [292, 18, 1], WEB_KLEIN = [282, 757, 96 / 1016];
+  const GERAET = { web: $("#laptop"), web2: $("#laptop2"), a: $("#handyA"), b: $("#handyB") };
+  const WEB_GROSS = [292, 18, 1], WEB_KLEIN = [282, 757, 96 / 1016], WEB_ECKE = [20, 436, .34], WEB2_GROSS = [400, 18, 1];
   const H_KLEIN = 34 / 320, HANDY_S2 = [783, 752, H_KLEIN];
   const MITTE = [640, 12, 1], HALB_L = [240, 12, 1], HALB_R = [1040, 12, 1];
   const AUSSEN = { links: [-420, 12, 1], rechts: [1700, 12, 1] };
@@ -452,7 +473,7 @@ body.modus-einrichten .einrichten { display: block; }
     };
     if (o.nach) el._uhr = setTimeout(() => { if (stellung[name] === ziel) los(); }, o.nach); else los();
   }
-  function setzeGeraete(o) { ["web", "a", "b"].forEach(k => setze(k, o[k] || null)); }
+  function setzeGeraete(o) { ["web", "web2", "a", "b"].forEach(k => setze(k, o[k] || null)); }
   const ANORDNUNG = { einrichten: { web: [24, 130, .98] } };
   /* Über der App oben die Farbe der obersten Fläche */
   setInterval(() => {
@@ -476,7 +497,7 @@ body.modus-einrichten .einrichten { display: block; }
   function naechsteStation() {
     const a = auftrag(), s = hauptStation();
     if (!a || !s) return null;
-    const q = a.stationen.find(x => x.nr === s.nr + 1) || a.stationen.find(x => x.nr === s.nr);
+    const q = (konfig.station2 > s.nr && a.stationen.find(x => x.nr === konfig.station2)) || a.stationen.find(x => x.nr === s.nr + 1) || a.stationen.find(x => x.nr === s.nr);
     return q ? { nr: q.nr, w: q.w, name: q.name } : null;
   }
   const stationStatus = nr => { const a = auftrag(), q = a && nr != null && a.stationen.find(x => x.nr === nr); return q ? q.status : ""; };
@@ -487,6 +508,7 @@ body.modus-einrichten .einrichten { display: block; }
     vorigeFolie = folie; folie = Math.max(0, Math.min(FOLIEN.length - 1, n));
     const vor = folie > vorigeFolie;
     zusagenUhr.forEach(clearTimeout); zusagenUhr = [];
+    if (folie !== vorigeFolie) meldungenLeeren();
     document.body.className = "modus-folien";
     $("#zahl").textContent = `${folie + 1} / ${FOLIEN.length}`;
     zeichnen(true);
@@ -498,7 +520,7 @@ body.modus-einrichten .einrichten { display: block; }
   /* Die Website beginnt auf der Startseite mit dem Video; das Projekt legt der Auftraggeber dort selbst an */
   const startAnsicht = () => befehl(WEB, "ansicht", { konto: "AG", seite: "start", angemeldet: true });
   async function f1() {
-    setzeGeraete({});
+    setzeGeraete({}); web2Leeren();
     await startAnsicht();
     await rolleWeb(1, "AG");
   }
@@ -508,12 +530,30 @@ body.modus-einrichten .einrichten { display: block; }
     if (vor && vorigeFolie === 0) { setze("web", WEB_GROSS, { von: WEB_KLEIN, unsichtbar: true, nach: 1500 }); await startAnsicht(); } else setze("web", WEB_GROSS);
     await rolleWeb(2, "AG");
   }
-  async function f3() { setzeGeraete({ web: WEB_GROSS }); await rolleWeb(3, "AG"); }
+  async function f3() { setzeGeraete({ web: WEB_GROSS }); setTimeout(web2Leeren, 1500); await rolleWeb(3, "AG"); }
   async function f4() {
-    setzeGeraete({ web: WEB_GROSS });
-    await projektAnsicht();
-    await rolleWeb(4, "AG", auftrag());
-    zusagenPlanen(500);
+    const a = auftrag();
+    if (a && a.vorbereitung && hauptStation()) { setze("a", null); setze("b", null); await betriebZeigen(); }
+    else { setzeGeraete({ web: WEB_GROSS }); await projektAnsicht(); }
+    await rolleWeb(4, "AG", a);
+  }
+  /* Der Kreis des Betriebs im Storyboard, aus dem seine Website wächst */
+  function betriebKreis() {
+    const P = projekt(), s = hauptStation();
+    const K = P && P.varianten && P.varianten[P.wahl != null ? P.wahl : 0];
+    if (!K || !s) return null;
+    return [kettenX(s.nr - 1, K.stationen.length) - 18, PL[1] - 18 * 638 / 1016, 36 / 1016];
+  }
+  /* Ein Betrieb prüft den Auftrag: seine Website wächst rechts aus seinem Kreis, die Plattform rückt klein nach links unten */
+  function web2Laden() { if (!WEB2.getAttribute("src") || WEB2.getAttribute("src") === "about:blank") { gemeldet.delete(WEB2); WEB2.src = "index.html" + zusatz; } }
+  function web2Leeren() { if (folie === 3) return; gemeldet.delete(WEB2); WEB2.src = "about:blank"; }
+  async function betriebZeigen() {
+    const a = auftrag(), s = hauptStation();
+    setze("web", WEB_ECKE);
+    web2Laden();
+    const k = betriebKreis();
+    if (stellung.web2 !== WEB2_GROSS) setze("web2", WEB2_GROSS, k ? { von: k, unsichtbar: true, nach: 900 } : {});
+    await befehl(WEB2, "ansicht", { konto: s.w, seite: "anfrage", anfrage: { a: a.id, nr: s.nr }, angemeldet: true });
   }
   /* Die Betriebe sagen nacheinander zu (nachdem die Daten angekommen sind) */
   function zusagenPlanen(verz) {
@@ -534,6 +574,8 @@ body.modus-einrichten .einrichten { display: block; }
     await restZusagen();
     const a = auftrag();
     setze("web", WEB_KLEIN, { dannWeg: 1100 }); setze("b", null);
+    /* Die Website des Betriebs kehrt in ihren Kreis zurück */
+    if (stellung.web2) { const k = betriebKreis(); setze("web2", k || null, k ? { dannWeg: 1100 } : {}); setTimeout(web2Leeren, 1500); }
     if (vor) setze("a", MITTE, { von: HANDY_S2, unsichtbar: true, nach: 1700 }); else setze("a", MITTE, { langsam: true });
     await alsAG(a);
     await rolleWeb(5, "AG", a);
@@ -590,7 +632,7 @@ body.modus-einrichten .einrichten { display: block; }
   }
   addEventListener("keydown", e => { if (taste(e)) e.preventDefault(); if (e.key === "Escape" && document.body.classList.contains("modus-folien")) startZeigen(); });
   /* Tasten aus der Anwendung (auch vom Präsentationsklicker) an die Folien weiterreichen */
-  [WEB, HA, HB].forEach(f => f.addEventListener("load", () => {
+  [WEB, WEB2, HA, HB].forEach(f => f.addEventListener("load", () => {
     try { f.contentWindow.addEventListener("keydown", e => { if (taste(e)) { e.preventDefault(); e.stopPropagation(); } }, true); } catch (err) { /* leer */ }
   }));
   $("#weiter").addEventListener("click", weiter);
@@ -615,7 +657,22 @@ body.modus-einrichten .einrichten { display: block; }
   function ereignisse(alt, neu) {
     if (!alt) return;
     const a0 = alt.auftraege[0], a1 = neu.auftraege[0];
-    if (!a0 && a1) { datenFliegen(); if (folie === 3) zusagenPlanen(2200); }
+    /* Jede neue Anmerkung einer gezeigten Station fliegt zu dem, den sie betrifft; eine Antwort fliegt zurück */
+    if (a0 && a1 && folie >= 5) {
+      const s0 = hauptStation(), n0 = naechsteStation(), gezeigt = [s0 && s0.nr, n0 && n0.nr].filter(x => x != null);
+      const alt = new Map(a0.anmerkungen.map(x => [x.id, x]));
+      a1.anmerkungen.forEach(x => {
+        const y = alt.get(x.id);
+        if (!y && gezeigt.includes(x.von)) meldungFliegen(x.von, x.art === "hinweis" ? (x.bezug && x.bezug !== x.von ? x.bezug : x.von + 1) : "AG", x.art, false);
+        else if (y && y.offen && !x.offen && (x.art === "stopp" || x.art === "entscheidung") && gezeigt.includes(x.von)) meldungFliegen("AG", x.von, x.art, true);
+      });
+    }
+    if (!a0 && a1) { datenFliegen(); if (folie === 3) setTimeout(() => { if (folie === 3) betriebZeigen().catch(() => {}); }, 2200); }
+    const s = hauptStation();
+    if (folie === 3 && a0 && a1 && a1.vorbereitung && s) {
+      const q0 = a0.stationen.find(q => q.nr === s.nr), q1 = a1.stationen.find(q => q.nr === s.nr);
+      if (q0 && q1 && !q0.bestaetigt && q1.bestaetigt) setTimeout(() => befehl(WEB, "zusagenAndere", { nr: -1 }).catch(() => {}), 700);
+    }
     if (a0 && a1 && !a0.traeger && a1.traeger) handyMeldung(HA, `Träger ${a1.traeger} gekoppelt`, `Auftrag ${a1.id}, ${a1.titel}`);
   }
 
@@ -694,17 +751,6 @@ body.modus-einrichten .einrichten { display: block; }
       add("s3-nr-" + nrArt(s.nr), 3, nrKreis(hx + 17, 842, s.nr, nrArt(s.nr), d(1300)));
       add(da ? "s3-wellen-fest" : "s3-wellen", 3, wellen(TRAEGER_POS[3][0] + 157, 787, !da, d(1900)));
       if (stationStatus(s.nr) === "abgeschlossen") add("s3-fertig", 3, Z(hakenD(hx + 17, hy + 35, 1.1), 0));
-      /* Meldung: ein Zeichen wandert zum Handy des Auftraggebers, die Antwort zurück */
-      const m = meldungAG();
-      if (m && folie === 5) {
-        const p0 = [hx + 17, hy - 4], p1 = [HANDY_POS[2][0] + 17, HANDY_POS[2][1] - 4], c = [(p0[0] + p1[0]) / 2, 668];
-        const bogen = `M${p0[0]} ${p0[1]} Q${c[0]} ${c[1]} ${p1[0]} ${p1[1]}`;
-        add("s3-bogen", 3, Z(bogen, 0, "leise"));
-        add(m.offen ? "s3-meldung" : "s3-antwort", 3, m.offen
-          ? `<g class="zeichen"><circle r="9" class="stopp"/><text y="4.5" text-anchor="middle">?</text></g>`
-          : `<g class="zeichen"><circle r="9" class="gruen s"/><path class="s" d="${hakenD(0, 0, .6)}"/></g>`,
-          g => { const z = g.querySelector(".zeichen"); z.setAttribute("opacity", 0); m.offen ? entlang(z, p0, c, p1, 1600, 500) : entlang(z, p1, c, p0, 1600, 300); });
-      }
     }
     if (folie >= 7 && n) {
       const [hx, hy] = HANDY_POS[4], da = angenommen(n.nr);
@@ -724,7 +770,7 @@ body.modus-einrichten .einrichten { display: block; }
 
   /* Betriebe: Kreise mit kleinen Zeichnungen; sie behalten ihre Identität und ziehen weich in jede neue Ordnung */
   const ICON = { "Trennen": "trennen", "Fügen": "fuegen", "Beschichten": "beschichten", "Umformen": "umformen", "Stoffeigenschaft ändern": "haerten", "Urformen": "giessen",
-    "Montage": "montage", "Qualitätskontrolle": "pruefen", "Verpackung": "verpacken", "Holzbearbeitung": "holz", "Metallbearbeitung": "metall" };
+    "Montage": "montage", "Kunststoff": "giessen", "Qualitätskontrolle": "pruefen", "Verpackung": "verpacken", "Holzbearbeitung": "holz", "Metallbearbeitung": "metall" };
   const iconVon = w => { const x = ((stand && stand.werke) || []).find(y => y.w === w); return ICON[x && x.verfahren] || "werk"; };
   const EIG = ["x", "y", "r", "lx", "ly", "lo", "zk", "zi", "h", "o"];
   const kreise = new Map();
@@ -849,7 +895,7 @@ body.modus-einrichten .einrichten { display: block; }
     K.stationen.forEach((s, si) => {
       const q = a && a.stationen[si], zu = !!(q && q.bestaetigt);
       ziel(`k:${wahl}:${si}`, { x: kettenX(si, K.stationen.length), y: PL[1], r: 18, o: 1, lo: 1, zk: 1, zi: zu ? 0 : 1, h: zu ? 1 : 0, farbe: zu ? "fertig" : "" },
-        { dauer: 1400, dauerJe: { h: 380, zi: 180 }, spaet: { h: 80 } });
+        { dauer: 1400, dauerJe: { h: 380, zi: 180 }, spaet: { h: 80 + si * 220, zi: si * 220 } });
     });
   }
   /* Die 3D-Daten wandern von der Plattform zu jedem Betrieb der Kette */
@@ -904,6 +950,60 @@ body.modus-einrichten .einrichten { display: block; }
     else traeger({ x, y, o: 1 }, 1700);
   }
 
+  /* ---------- Anmerkungen fliegen zu dem, den sie betreffen; die Kamera folgt ---------- */
+  const ZEICHEN = { stopp: ["#E53E34", "?"], entscheidung: ["#9A9A9A", "≠"], hinweis: ["#646564", "!"], serie: ["#CECECE", "→"] };
+  let kameraX = 0, kameraZiel = 0, kameraLauf = false;
+  function kameraSetzen(x) {
+    kameraZiel = Math.max(0, x);
+    if (kameraLauf) return;
+    kameraLauf = true;
+    const schritt = () => {
+      const d = kameraZiel - kameraX;
+      kameraX = Math.abs(d) < .5 ? kameraZiel : kameraX + d * .08;
+      $("#kamera").setAttribute("transform", `translate(${(-kameraX).toFixed(1)} 0)`);
+      if (kameraX !== kameraZiel) requestAnimationFrame(schritt); else kameraLauf = false;
+    };
+    requestAnimationFrame(schritt);
+  }
+  /* Ort eines Handys im Storyboard (oben Mitte); Stationen, die nicht zu sehen sind, kommen rechts dazu */
+  function handyOrt(nr, weit) {
+    const s = hauptStation(), n = naechsteStation();
+    if (nr === "AG") return [HANDY_POS[2][0] + 17, HANDY_POS[2][1] - 3];
+    if (s && nr === s.nr && folie >= 5) return [HANDY_POS[3][0] + 17, HANDY_POS[3][1] - 3];
+    if (n && nr === n.nr && folie >= 7) return [HANDY_POS[4][0] + 17, HANDY_POS[4][1] - 3];
+    const i = weit.indexOf(nr) >= 0 ? weit.indexOf(nr) : weit.push(nr) - 1, x = 1700 + i * 200;
+    const g = neuEl("g", { class: "weit-station" });
+    g.innerHTML = Z(handyD(x - 17, HANDY_POS[2][1]), 0, "flaeche") + nrKreis(x, 842, nr, "offen", 300);
+    $("#gWeit").appendChild(g);
+    return [x, HANDY_POS[2][1] - 3];
+  }
+  function weitAusblenden() {
+    $$("#gWeit .weit-station").forEach(w => { w.style.transition = "opacity 900ms ease"; w.style.opacity = 0; setTimeout(() => w.parentNode && w.parentNode.removeChild(w), 1000); });
+  }
+  function meldungFliegen(von, nach, art, zurueck) {
+    const weit = [], p0 = handyOrt(von, weit), p1 = handyOrt(nach, weit);
+    if (!p0 || !p1) return;
+    const c = [(p0[0] + p1[0]) / 2, Math.max(660, Math.min(p0[1], p1[1]) - 30 - Math.abs(p1[0] - p0[0]) * .12)];
+    const g = neuEl("g", { class: "meldungsflug" });
+    const [farbe, zeichen] = zurueck ? ["#646564", ""] : (ZEICHEN[art] || ZEICHEN.hinweis);
+    g.innerHTML = `<path class="s leise flugbahn" pathLength="1" d="M${p0[0]} ${p0[1]} Q${c[0]} ${c[1]} ${p1[0]} ${p1[1]}"/>`
+      + `<g class="zeichen" opacity="0"><circle r="10" style="fill:${farbe}"/>${zurueck ? `<path class="s weiss" d="${hakenD(0, 0, .6)}"/>` : `<text y="4.5" text-anchor="middle">${zeichen}</text>`}</g>`;
+    $("#gMeldung").appendChild(g);
+    const z = g.querySelector(".zeichen"), bahn = g.querySelector(".flugbahn"), dauer = 1400 + Math.abs(p1[0] - p0[0]) * 1.2, t0 = performance.now() + 250;
+    const lauf = t => {
+      const q = Math.min(1, Math.max(0, (t - t0) / dauer)), e = sanft(q), u = 1 - e;
+      const x = u * u * p0[0] + 2 * u * e * c[0] + e * e * p1[0], y = u * u * p0[1] + 2 * u * e * c[1] + e * e * p1[1];
+      z.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`); z.setAttribute("opacity", t < t0 ? 0 : 1);
+      bahn.style.strokeDashoffset = (1 - e).toFixed(3);
+      /* Die Kamera folgt dem Zeichen, wenn es rechts aus dem Bild fliegt */
+      if (weit.length) kameraSetzen(x - 1300);
+      if (q < 1) { requestAnimationFrame(lauf); return; }
+      bahn.style.transition = "opacity 900ms ease"; bahn.style.opacity = 0;
+      if (weit.length) setTimeout(() => { kameraSetzen(0); z.style.transition = "opacity 600ms ease"; z.style.opacity = 0; weitAusblenden(); }, 2200);
+    };
+    requestAnimationFrame(lauf);
+  }
+  function meldungenLeeren() { $("#gMeldung").innerHTML = ""; $("#gWeit").innerHTML = ""; kameraSetzen(0); }
   function zeichnen(neu) {
     if (!document.body.classList.contains("modus-folien")) return;
     festeTeile(neu);
@@ -914,7 +1014,7 @@ body.modus-einrichten .einrichten { display: block; }
   function grafikLeeren() {
     document.querySelectorAll("#bild .seq .linien, #bild .seq .statisch, #bild .seq .kreise, #bild .seq .flug, #gOben").forEach(g => { g.innerHTML = ""; });
     document.querySelectorAll("#bild .seq").forEach(g => g.classList.remove("vorbei"));
-    kreise.clear(); stuecke.clear();
+    kreise.clear(); stuecke.clear(); meldungenLeeren();
     traegerIst = { x: TRAEGER_POS[2][0] + 30, y: TRAEGER_POS[2][1], o: 0 }; traegerTw = null; traegerZiel = null;
     $("#traegerG").setAttribute("opacity", 0);
   }

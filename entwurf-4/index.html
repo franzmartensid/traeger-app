@@ -1232,6 +1232,9 @@ html.ansicht-handy, html.ansicht-handy body { background: var(--main); }
 .phone .b-unterlagen .karte > h2.ktitel:first-child { font-weight: 400 !important; }
 /* Endmodell wird gedreht: die Punkte der Anmerkungen kurz ausblenden */
 .twin.dreht .pin { visibility: hidden; }
+
+/* Der Kreis um eine neue Stelle liegt unter dem Blatt, das sich darauf öffnet */
+.kreis { z-index: 24; }
 /* ===== Entwurf 4: Plattform „Network Production“ links, App rechts; Steuerung als Schublade ===== */
 @media (min-width: 721px) {
   .stage { align-items: center; gap: 28px; padding: 24px 32px; justify-content: center; }
@@ -2260,7 +2263,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     W21: { name: "Wasserstrahl Süd", verfahren: "Trennen", hg: 3, kompetenzen: ["Wasserstrahlschneiden"], km: 36, preis: 1.1, adresse: "Düsenstraße 8, 62021 Beispielstadt" },
     W22: { name: "Lackiererei Nord", verfahren: "Beschichten", hg: 5, kompetenzen: ["Nasslackieren", "Pulverbeschichten"], km: 10, preis: 1.05, adresse: "Farbweg 2, 72022 Beispielstadt" },
     W23: { name: "Entgratung Mitte", verfahren: "Entgraten", hg: 3, kompetenzen: ["Entgraten"], km: 17, preis: 0.85, adresse: "Schleifgasse 5, 82023 Beispielstadt" },
-    W24: { name: "Biegetechnik Süd", verfahren: "Umformen", hg: 2, kompetenzen: ["Abkanten", "Biegen"], km: 29, preis: 0.9, adresse: "Kantweg 7, 92024 Beispielstadt" }
+    W24: { name: "Biegetechnik Süd", verfahren: "Umformen", hg: 2, kompetenzen: ["Abkanten", "Biegen"], km: 29, preis: 0.9, adresse: "Kantweg 7, 92024 Beispielstadt" },
+    W25: { name: "Kunststofftechnik Mitte", verfahren: "Kunststoff", hg: 1, kompetenzen: ["Gießen", "Laserschneiden"], km: 19, preis: 1, adresse: "Formenweg 4, 33025 Beispielstadt" }
   };
   const AUFTRAGGEBER = { name: "Produktentwicklung", adresse: "Entwicklungsweg 1, 10001 Beispielstadt" };
   const LOGISTIK = { name: "Kurier Mitte" };
@@ -3245,7 +3249,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const eigene = L.map(x => x.modell), alle = [].concat.apply([], a.bauteile.map(q => stufenVon(a, q).map(x => x.modell)));
     const doks = a.unterlagen.filter(u => !u.modell || eigene.includes(u.modell) || !alle.includes(u.modell));
     const mitDoks = !istWerk() || betrifft(a, b, meinNr(a) != null ? st(a, meinNr(a)) : null);
-    return `<div class="head"><div class="kopf-l"><button class="textbtn" type="button" data-act="ebene" data-ebene="traeger" style="min-height:32px">${stationsMarken(a) ? "‹ Endmodell" : `‹ Träger ${a.id}`}</button>
+    return `<div class="head"><div class="kopf-l"><button class="textbtn" type="button" data-act="ebene" data-ebene="traeger" style="min-height:32px">${stationsMarken(a) ? `‹ ${esc(a.titel || "Projekt")}` : `‹ Träger ${a.id}`}</button>
         <h1 class="titel">${esc(b.name)}</h1></div></div>
       ${umschalter}
       ${b.form === "modell"
@@ -6585,7 +6589,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213103433";
+  const BUILD = "20261213173020";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6652,13 +6656,13 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   const METALL = ["Stahl", "Edelstahl", "Aluminium"];
   const STOFFE = { W1: METALL, W2: ["Stahl", "Edelstahl"], W3: METALL, W4: METALL, W5: METALL, W6: ["Stahl"], W7: ["Aluminium", "Messing"],
     W14: ["Holz"], W15: ["Holz"], W16: METALL, W17: METALL.concat("Messing", "Kunststoff"), W20: ["Stahl", "Edelstahl"],
-    W21: METALL.concat("Messing", "Holz", "Kunststoff"), W22: METALL.concat("Holz", "Kunststoff"), W23: METALL.concat("Messing"), W24: METALL };
+    W21: METALL.concat("Messing", "Holz", "Kunststoff"), W22: METALL.concat("Holz", "Kunststoff"), W23: METALL.concat("Messing"), W24: METALL, W25: ["Kunststoff"] };
   Object.keys(STOFFE).forEach(w => { WERK[w].werkstoffe = STOFFE[w]; });
   /* Und welche Werkstoffe ein Verfahren überhaupt kann */
   const ALLE_STOFFE = METALL.concat("Messing", "Holz", "Kunststoff"), SPANBAR = METALL.concat("Messing", "Kunststoff");
-  const VERFAHREN_STOFFE = { "Laserschneiden": METALL, "Plasmaschneiden": ["Stahl", "Edelstahl", "Aluminium"], "Wasserstrahlschneiden": ALLE_STOFFE,
+  const VERFAHREN_STOFFE = { "Laserschneiden": METALL.concat("Kunststoff"), "Plasmaschneiden": ["Stahl", "Edelstahl", "Aluminium"], "Wasserstrahlschneiden": ALLE_STOFFE,
     "Entgraten": METALL.concat("Messing"), "Abkanten": METALL, "Biegen": METALL, "Fräsen": SPANBAR, "Drehen": SPANBAR, "CNC-Fräsen Holz": ["Holz"],
-    "Gießen": ["Aluminium", "Messing"], "Härten": ["Stahl"], "Pulverbeschichten": METALL, "Nasslackieren": ALLE_STOFFE, "MAG-Schweißen": ["Stahl"], "WIG-Schweißen": METALL };
+    "Gießen": ["Aluminium", "Messing", "Kunststoff"], "Härten": ["Stahl"], "Pulverbeschichten": METALL, "Nasslackieren": ALLE_STOFFE, "MAG-Schweißen": ["Stahl"], "WIG-Schweißen": METALL };
   const stoffVon = x => (!x.werkstoff || x.werkstoff === "Stahlblech" ? "Stahl" : x.werkstoff);
   const verarbeitet = (w, s, v) => (!WERK[w].werkstoffe || WERK[w].werkstoffe.includes(s)) && (!v || !VERFAHREN_STOFFE[v] || VERFAHREN_STOFFE[v].includes(s));
   /* Eine Bearbeitung ist möglich, wenn im Netz ein Betrieb eines ihrer Verfahren für diese Werkstoffe anbietet */
@@ -6721,7 +6725,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       /* Das Verfahren der Variante, wenn es für den Werkstoff einen Betrieb gibt, sonst das erste, das geht */
       const wege = ARBEIT[o.art].wege.map(x => x.v), lieber = o.art === "trennen" ? V.trennen : wege[0];
       const geht = v => alleW.some(w => passt(w, o, v)), e = V.eigen && V.eigen[o.id];
-      const v = e && wege.includes(e.v) && geht(e.v) ? e.v : geht(lieber) ? lieber : (wege.find(geht) || lieber);
+      const v = e && wege.includes(e.v) ? e.v : geht(lieber) ? lieber : (wege.find(geht) || lieber);
       L.push(Object.assign({}, o, { v }));
       if (v === "Plasmaschneiden") L.push({ id: o.id + ":e", art: "entgraten", ziel: o.ziel, k: o.k, m: null, v: "Entgraten", ebene: o.ebene + .5, entgraten: true, stoffe: o.stoffe });
     });
@@ -6811,7 +6815,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     });
   }
   /* Die in der Vorbereitung zusammengestellte Kette: Sie wird in der Vorführung als erste vorgeschlagen */
-  const EIGENE_KETTE = () => ({ key: "eigen", name: "Eigene Kette", trennen: "Laserschneiden", wahl: "nah", eigen: vorf.kette || {}, folge: vorf.ketteFolge || [] });
+  const EIGENE_KETTE = () => ({ key: "eigen", name: "Empfohlen", trennen: "Laserschneiden", wahl: "nah", eigen: vorf.kette || {}, folge: vorf.ketteFolge || [] });
   function kettenVarianten(P) {
     modelleErgaenzen(P);
     const eigen = ((vorf.kette && Object.keys(vorf.kette).length) || (vorf.ketteFolge && vorf.ketteFolge.length)) && P.ende && vorf.ende && P.ende.id === vorf.ende.id;
