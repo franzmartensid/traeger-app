@@ -1809,6 +1809,7 @@ button.pf-zeile:hover .pf-zt { text-decoration: underline; text-underline-offset
 .s-liste .pf-zeile.gewaehlt { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left top; background-size: 3px 100%; }
 .pf-meldung.gewaehlt { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left top; background-size: 3px 100%; }
 .pf-reiter button[aria-pressed="true"] { box-shadow: none; background-image: linear-gradient(var(--rot), var(--rot)); background-repeat: no-repeat; background-position: left bottom; background-size: 100% 2px; }
+.pf-drehen { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 12px; }
 /* ===== Öffentliche Website: Kopf, Startseite mit Video, Infoseiten, Formulare, Fuß ===== */
 html.ansicht-website .pf-inhalt.web { padding: 0; }
 .pf-inhalt.web { background: var(--paper); }
@@ -2709,16 +2710,29 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Der Träger des Auftraggebers zeigt das Endmodell, solange noch nichts darin liegt */
   function zeigtEndmodell(a, v) {
-    if (state.ich !== "AG" || ui.kreismenue || ui.modus || !endmodellVon(a)) return false;
+    if (ui.kreismenue || ui.modus || !endmodellVon(a)) return false;
+    if (state.ich !== "AG") return !!stationsMarken(a) && ui.eigenesTeil !== a.id + ":" + meinNr(a);
     return !!a.vorbereitung || !zwillingTeile(a, v).some(b => vorhanden(a, b, v));
+  }
+  /* Ist eine Station dran, sieht sie zuerst das Endmodell mit ihrem Bauteil in Rot (eingestellt in der Vorbereitung).
+     Ein Tippen darauf zeigt nur das eigene Bauteil. */
+  function stationsMarken(a) {
+    const m = endmodellVon(a);
+    if (!m || !m.markiert || state.ich === "AG" || state.ich === "LOG" || a.vorbereitung) return null;
+    const me = meinNr(a), q = me != null ? st(a, me) : null;
+    if (!q || !["lieferung", "in-arbeit"].includes(q.status)) return null;
+    const k = [];
+    a.bauteile.filter(b => teilAufgabe(a, b, q)).forEach(b => (m.markiert[b.modell] || []).forEach(x => { if (!k.includes(x)) k.push(x); }));
+    return k.length ? k.sort((x, y) => x - y) : null;
   }
   /* Das Endmodell im Träger: mit dem Finger frei drehbar, immer gleich groß */
   const END_DREH = { yaw: -0.55, pitch: 0.5 };
   function endmodellSvg(a) {
     const m = endmodellVon(a), x = 4, y = 4, w = 92, h = TH - 8, W = Math.round(w * PXU), H = Math.round(h * PXU), d = ui.endDreh || END_DREH;
-    let bild = Ansicht.standbildFrei(m.id, W, H, d.yaw, d.pitch);
+    const mark = state.ich === "AG" ? null : stationsMarken(a);
+    let bild = Ansicht.standbildFrei(m.id, W, H, d.yaw, d.pitch, mark);
     if (!bild && !MODELLE.has(m.id) && !HOLT.has(m.id)) { HOLT.add(m.id); modellHolen(m.id).then(mm => { if (mm) nachLaden(); }); }
-    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}"/>` : ""}</svg>`;
+    return `<svg viewBox="0 0 100 ${TH}" preserveAspectRatio="xMidYMid meet" data-endmodell="${m.id}" aria-label="Endmodell, mit dem Finger drehen">${bild ? `<image class="teil-bild endmodell" href="${bild}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" data-farbe="neutral" data-modell="${m.id}" data-w="${W}" data-h="${H}" data-mark="${mark ? mark.join(",") : ""}"/>` : ""}</svg>`;
   }
   let endUhr = 0;
   function enddrehen(dx, dy) {
@@ -2729,7 +2743,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       endUhr = 0;
       const img = $(".twin image.endmodell");
       if (!img) return;
-      const url = Ansicht.standbildFrei(img.dataset.modell, +img.dataset.w, +img.dataset.h, ui.endDreh.yaw, ui.endDreh.pitch);
+      const mark = img.dataset.mark ? img.dataset.mark.split(",").map(Number) : null;
+      const url = Ansicht.standbildFrei(img.dataset.modell, +img.dataset.w, +img.dataset.h, ui.endDreh.yaw, ui.endDreh.pitch, mark);
       if (url) img.setAttribute("href", url);
     });
   }
@@ -4228,22 +4243,84 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       const b = bildExt(mm.ext), s = Math.min(W / (b[0] || 1), H / (b[2] || 1)) * 0.9;
       return { R, s, cx: (h.x0 + h.x1) / 2, cy: (h.y0 + h.y1) / 2, z0: h.z0, z1: h.z1, W, H };
     }
-    /* Frei gedrehtes Standbild: Größe aus der umschließenden Kugel, damit das Modell beim Drehen nicht pumpt */
-    const FREI = new Map();
-    function standbildFrei(id, W, H, yaw, pitch) {
+    /* Ein Endmodell besteht oft aus getrennten Körpern (Schirm, Fuß, Stange): Dreiecke, die Ecken teilen, gehören zusammen */
+    const KOMP = new Map();
+    function komponenten(id) {
+      if (KOMP.has(id)) return KOMP.get(id);
       const mm = MODELLE.get(id);
       if (!mm || !mm.pos) return null;
-      const key = `${id}|${W}x${H}|${yaw.toFixed(3)}|${pitch.toFixed(3)}`;
+      const P = mm.pos, n = P.length / 9, q = (Math.hypot(mm.ext[0], mm.ext[1], mm.ext[2]) || 1) * 1e-5;
+      const eltern = new Int32Array(n).map((_, i) => i), wurzel = x => { while (eltern[x] !== x) { eltern[x] = eltern[eltern[x]]; x = eltern[x]; } return x; };
+      const ecken = new Map();
+      for (let t = 0; t < n; t++) for (let c = 0; c < 3; c++) {
+        const i = t * 9 + c * 3, key = Math.round(P[i] / q) + "," + Math.round(P[i + 1] / q) + "," + Math.round(P[i + 2] / q);
+        if (ecken.has(key)) { const a = wurzel(ecken.get(key)), b = wurzel(t); if (a !== b) eltern[a] = b; } else ecken.set(key, t);
+      }
+      const nummer = new Map(), von = new Int32Array(n);
+      for (let t = 0; t < n; t++) { const r = wurzel(t); if (!nummer.has(r)) nummer.set(r, nummer.size); von[t] = nummer.get(r); }
+      const k = { von, anzahl: nummer.size };
+      KOMP.set(id, k);
+      return k;
+    }
+    const TEILE = new Map();
+    function aufteilen(id, mm, mark) {
+      if (!mm.nor || !komponenten(id)) return null;
+      const key = id + "|" + mark.join(",");
+      if (TEILE.has(key)) return TEILE.get(key);
+      const k = komponenten(id), rot = new Set(mark), n = mm.pos.length / 9;
+      let nr = 0;
+      for (let t = 0; t < n; t++) if (rot.has(k.von[t])) nr++;
+      const teil = m => ({ pos: new Float32Array(m * 9), nor: new Float32Array(m * 9) }), r = teil(nr), g = teil(n - nr);
+      let i = 0, j = 0;
+      for (let t = 0; t < n; t++) {
+        const z = rot.has(k.von[t]) ? r : g, o = (z === r ? i++ : j++) * 9;
+        z.pos.set(mm.pos.subarray(t * 9, t * 9 + 9), o); z.nor.set(mm.nor.subarray(t * 9, t * 9 + 9), o);
+      }
+      const x = { rest: g, rot: r };
+      TEILE.set(key, x);
+      if (TEILE.size > 20) TEILE.delete(TEILE.keys().next().value);
+      return x;
+    }
+    const freiDrehung = (yaw, pitch) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); return [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]]; };
+    const freiRadius = mm => 0.5 * Math.hypot(mm.ext[0], mm.ext[1], mm.ext[2]) || 1;
+    /* Frei gedrehtes Standbild: Größe aus der umschließenden Kugel, damit das Modell beim Drehen nicht pumpt; markierte Teile in Rot */
+    const FREI = new Map();
+    function standbildFrei(id, W, H, yaw, pitch, mark) {
+      const mm = MODELLE.get(id);
+      if (!mm || !mm.pos) return null;
+      const m = mark && mark.length ? mark : null;
+      const key = `${id}|${W}x${H}|${yaw.toFixed(3)}|${pitch.toFixed(3)}|${m ? m.join(",") : ""}`;
       if (FREI.has(key)) return FREI.get(key);
       if (!sstart()) return null;
-      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const R = [[cy, 0, sy], [sp * sy, cp, -sp * cy], [-cp * sy, sp, cp * cy]];
-      const rad = 0.5 * Math.hypot(mm.ext[0], mm.ext[1], mm.ext[2]) || 1;
-      const url = standZeichnen(mm, { R, s: Math.min(W, H) / (2 * rad) * 0.96, cx: 0, cy: 0, z0: -rad * 1.01, z1: rad * 1.01, W, H }, "neutral");
+      const rad = freiRadius(mm);
+      const url = standZeichnen(mm, { R: freiDrehung(yaw, pitch), s: Math.min(W, H) / (2 * rad) * 0.96, cx: 0, cy: 0, z0: -rad * 1.01, z1: rad * 1.01, W, H }, "neutral", m ? aufteilen(id, mm, m) : null);
       FREI.set(key, url);
       if (FREI.size > 60) FREI.delete(FREI.keys().next().value);
       return url;
     }
+    /* Welcher Teil des Endmodells liegt unter diesem Punkt des Standbilds? -1, wenn keiner */
+    function trefferFrei(id, W, H, yaw, pitch, px, py) {
+      const mm = MODELLE.get(id), k = komponenten(id);
+      if (!mm || !k) return -1;
+      const R = freiDrehung(yaw, pitch), rad = freiRadius(mm), s = Math.min(W, H) / (2 * rad) * 0.96;
+      const vx = (px - W / 2) / s, vy = (H / 2 - py) / s;
+      const o = [0, 1, 2].map(c => R[0][c] * vx + R[1][c] * vy + R[2][c] * rad * 2), d = [-R[2][0], -R[2][1], -R[2][2]];
+      const P = mm.pos;
+      let best = Infinity, bt = -1;
+      for (let t = 0; t < P.length; t += 9) {
+        const e1 = [P[t + 3] - P[t], P[t + 4] - P[t + 1], P[t + 5] - P[t + 2]], e2 = [P[t + 6] - P[t], P[t + 7] - P[t + 1], P[t + 8] - P[t + 2]];
+        const p = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]], det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+        if (Math.abs(det) < 1e-12) continue;
+        const inv = 1 / det, tv = [o[0] - P[t], o[1] - P[t + 1], o[2] - P[t + 2]], u = (tv[0] * p[0] + tv[1] * p[1] + tv[2] * p[2]) * inv;
+        if (u < 0 || u > 1) continue;
+        const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]], v = (d[0] * qv[0] + d[1] * qv[1] + d[2] * qv[2]) * inv;
+        if (v < 0 || u + v > 1) continue;
+        const dist = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) * inv;
+        if (dist > 0 && dist < best) { best = dist; bt = t / 9; }
+      }
+      return bt >= 0 ? k.von[bt] : -1;
+    }
+    const komponentenZahl = id => { const k = komponenten(id); return k ? k.anzahl : 0; };
     function standbild(id, W, H, farbe) {
       const mm = MODELLE.get(id);
       if (!mm || !mm.pos) return null;
@@ -4254,7 +4331,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       BILDER.set(key, url);
       return url;
     }
-    function standZeichnen(mm, k, farbe) {
+    function standZeichnen(mm, k, farbe, teile) {
       const W = k.W, H = k.H, R = k.R, g = sgl;
       const ax = 2 * k.s / W, ay = 2 * k.s / H, dz = (k.z1 - k.z0) || 1, az = -2 / dz;
       const bx = -k.cx * ax, by = -k.cy * ay, bz = 1 + 2 * k.z0 / dz;
@@ -4265,11 +4342,22 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       g.uniformMatrix4fv(sloc.mvp, false, mvp);
       g.uniformMatrix3fv(sloc.rot, false, new Float32Array([R[0][0], R[1][0], R[2][0], R[0][1], R[1][1], R[2][1], R[0][2], R[1][2], R[2][2]]));
       const weiss = tokenFarbe("--card"), akz = tokenFarbe("--hervor");
+      const malen = (P, N) => {
+        if (!P || !P.length) return;
+        g.bindBuffer(g.ARRAY_BUFFER, sP); g.bufferData(g.ARRAY_BUFFER, P, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.p); g.vertexAttribPointer(sloc.p, 3, g.FLOAT, false, 0, 0);
+        g.bindBuffer(g.ARRAY_BUFFER, sN); g.bufferData(g.ARRAY_BUFFER, N, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.n); g.vertexAttribPointer(sloc.n, 3, g.FLOAT, false, 0, 0);
+        g.drawArrays(g.TRIANGLES, 0, P.length / 3);
+      };
       if (farbe === "orange") { g.uniform3fv(sloc.hell, akz.map((c, i) => c + (weiss[i] - c) * 0.55)); g.uniform3fv(sloc.dunkel, akz.map(c => c * 0.72)); }
       else { const mh = tokenFarbe("--modell-hell"), md = tokenFarbe("--modell-dunkel"); g.uniform3fv(sloc.hell, mh); g.uniform3fv(sloc.dunkel, md); }
-      g.bindBuffer(g.ARRAY_BUFFER, sP); g.bufferData(g.ARRAY_BUFFER, mm.pos, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.p); g.vertexAttribPointer(sloc.p, 3, g.FLOAT, false, 0, 0);
-      g.bindBuffer(g.ARRAY_BUFFER, sN); g.bufferData(g.ARRAY_BUFFER, mm.nor, g.STATIC_DRAW); g.enableVertexAttribArray(sloc.n); g.vertexAttribPointer(sloc.n, 3, g.FLOAT, false, 0, 0);
-      g.drawArrays(g.TRIANGLES, 0, mm.pos.length / 3);
+      if (!teile) malen(mm.pos, mm.nor);
+      else {
+        malen(teile.rest.pos, teile.rest.nor);
+        /* Das eigene Bauteil in Signalrot */
+        const rot = tokenFarbe("--rot");
+        g.uniform3fv(sloc.hell, rot.map(c => c + (1 - c) * 0.3)); g.uniform3fv(sloc.dunkel, rot.map(c => c * 0.62));
+        malen(teile.rot.pos, teile.rot.nor);
+      }
       return scv.toDataURL("image/png");
     }
     /* Lage eines Punkts auf dem Standbild, als Anteil von Breite und Höhe */
@@ -4300,7 +4388,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       return { y0: (H / 2 - (h.y1 - k.cy) * k.s) / H, y1: (H / 2 - (h.y0 - k.cy) * k.s) / H };
     }
     return {
-      standbild, standbildFrei, standPunkt, standRahmen, bildExt, vergessen,
+      standbild, standbildFrei, trefferFrei, komponentenZahl, standPunkt, standRahmen, bildExt, vergessen,
       anbinden(s, a) {
         slot = s;
         const b = a.bauteile.find(q => q.id === s.dataset.bt);
@@ -6038,7 +6126,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     const geste = g;
     g = null;
     if (geste.typ === "dreh") sperreKlick();
-    else if (geste.typ === "enddreh") { if (geste.bewegt) sperreKlick(); }
+    else if (geste.typ === "enddreh") {
+      if (geste.bewegt) sperreKlick();
+      else if (state.ich !== "AG" && cur()) { const a = cur(); ui.eigenesTeil = a.id + ":" + meinNr(a); render(); }
+    }
     else if (geste.typ === "memo") stoppeAufnahme();
     else if (geste.typ === "strich") zeichneStriche();
     else if (geste.typ === "lp") {
@@ -6400,7 +6491,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213091949";
+  const BUILD = "20261213095446";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -6535,8 +6626,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     arbeitsgaenge(P).forEach(o => {
       /* Das Verfahren der Variante, wenn es für den Werkstoff einen Betrieb gibt, sonst das erste, das geht */
       const wege = ARBEIT[o.art].wege.map(x => x.v), lieber = o.art === "trennen" ? V.trennen : wege[0];
-      const geht = v => alleW.some(w => passt(w, o, v));
-      const v = geht(lieber) ? lieber : (wege.find(geht) || lieber);
+      const geht = v => alleW.some(w => passt(w, o, v)), e = V.eigen && V.eigen[o.id];
+      const v = e && wege.includes(e.v) && geht(e.v) ? e.v : geht(lieber) ? lieber : (wege.find(geht) || lieber);
       L.push(Object.assign({}, o, { v }));
       if (v === "Plasmaschneiden") L.push({ id: o.id + ":e", art: "entgraten", ziel: o.ziel, k: o.k, m: null, v: "Entgraten", ebene: o.ebene + .5, entgraten: true, stoffe: o.stoffe });
     });
@@ -6551,7 +6642,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     /* Ein Betrieb je Verfahren, wenn einer alle Werkstoffe dafür kann; sonst je Arbeitsgang */
     const wahl = {};
     verfahren.forEach(v => { const os = L.filter(o => o.v === v); wahl[v] = ordnen(alleW.filter(w => os.every(o => passt(w, o))))[0] || null; });
-    L.forEach(o => { o.w = wahl[o.v] || ordnen(alleW.filter(w => passt(w, o)))[0] || ordnen(alleW.filter(w => kann(w, o.v)))[0]; });
+    L.forEach(o => { const e = V.eigen && V.eigen[o.id]; o.w = (e && e.w && passt(e.w, o) && e.w) || wahl[o.v] || ordnen(alleW.filter(w => passt(w, o)))[0] || ordnen(alleW.filter(w => kann(w, o.v)))[0]; });
     const stationen = [];
     L.forEach(o => { const s = stationen[stationen.length - 1]; if (s && s.w === o.w) s.ops.push(o); else stationen.push({ w: o.w, ops: [o] }); });
     stationen.forEach(s => { s.verfahren = [...new Set(s.ops.map(o => o.v))].join(", "); });
@@ -6564,6 +6655,31 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     });
     km += vorKm;
     return { key: V.key, name: V.name, stationen, tage, kosten: Math.round(kosten / Math.max(1, +P.stueckzahl || 1) / 10) * 10, km: Math.round(km), transporte: stationen.length + 1 };
+  }
+  /* Für die Vorbereitung: jeder Arbeitsgang der eigenen Kette mit allen Betrieben, die ihn können */
+  function ketteEditor() {
+    if (!vorfBereit()) return [];
+    const P = praesProjekt("PV");
+    modelleErgaenzen(P);
+    const K = ketteBauen(P, EIGENE_KETTE());
+    return K.stationen.reduce((x, st) => x.concat(st.ops), []).map(o => {
+      const wege = o.entgraten ? ["Entgraten"] : ARBEIT[o.art].wege.map(x => x.v), optionen = [];
+      wege.forEach(v => Object.keys(WERK).filter(w => passt(w, o, v)).forEach(w => optionen.push({ wert: v + "|" + w, text: (wege.length > 1 ? v + ", " : "") + WERK[w].name })));
+      const n = o.ziel ? teilName(P, o.ziel) : "";
+      return { id: o.id, titel: n ? `${o.v}, ${n}` : o.v, wahl: o.v + "|" + o.w, optionen };
+    });
+  }
+  /* Endmodell der Vorbereitung um 90° drehen; überall, wo es gezeigt wird, erscheint es so */
+  async function endmodellDrehen(achse) {
+    if (!vorf.ende) return null;
+    await modellHolen(vorf.ende.id);
+    const neu = modellGedreht(vorf.ende, ["x", "y", "z"].includes(achse) ? achse : "y");
+    if (!neu) return null;
+    const alt = vorf.ende.id;
+    vorf = JSON.parse(JSON.stringify(vorf).split(alt).join(neu.id));
+    Object.assign(vorf.ende, neu);
+    vorfSpeichern(); render();
+    return neu;
   }
   /* Modell um 90° drehen (Achse x, y oder z): ein neues Modell mit eigener Kennung, damit alle Bilder neu entstehen */
   function modellGedreht(x, achse) {
@@ -6593,9 +6709,12 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       t.mAuto = true;
     });
   }
+  /* Die in der Vorbereitung zusammengestellte Kette: Sie wird in der Vorführung als erste vorgeschlagen */
+  const EIGENE_KETTE = () => ({ key: "eigen", name: "Eigene Kette", trennen: "Laserschneiden", wahl: "nah", eigen: vorf.kette || {} });
   function kettenVarianten(P) {
     modelleErgaenzen(P);
-    const L = VARIANTEN.map(V => ketteBauen(P, V)), sig = k => k.stationen.map(s => s.w + ":" + s.verfahren).join("|");
+    const eigen = vorf.kette && Object.keys(vorf.kette).length && P.ende && vorf.ende && P.ende.id === vorf.ende.id;
+    const L = (eigen ? [EIGENE_KETTE()] : []).concat(VARIANTEN).map(V => ketteBauen(P, V)), sig = k => k.stationen.map(s => s.w + ":" + s.verfahren).join("|");
     return L.filter((k, i) => L.findIndex(x => sig(x) === sig(k)) === i);
   }
 
@@ -7191,6 +7310,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
           <div class="pf-abschluss"><label><input type="checkbox" data-pfv="pruefen" ${v.pruefen ? "checked" : ""}> Qualitätskontrolle</label>
             <label><input type="checkbox" data-pfv="verpacken" ${v.verpacken ? "checked" : ""}> Verpackung und Versand</label></div></section>
         <section class="pf-karte pf-buehne"><h2>Endmodell</h2>${v.ende ? bildTag(v.ende, 420, 260, "gross") : '<p class="pf-leer">Kein Endmodell</p>'}
+          ${v.ende ? `<div class="pf-drehen"><button class="pf-link" type="button" data-act="pf-v-drehen" data-achse="x">Nach vorn kippen</button><button class="pf-link" type="button" data-act="pf-v-drehen" data-achse="z">Zur Seite kippen</button><button class="pf-link" type="button" data-act="pf-v-drehen" data-achse="y">Um die Hochachse drehen</button></div>` : ""}
           <button class="pf-btn" type="button" data-act="pf-datei" data-ziel="ende">${v.ende ? "Anderes Endmodell" : "Endmodell hochladen"}</button></section></div>
       <section class="pf-karte"><h2>Bestandteile und Zwischenstände</h2>${teile}<button class="pf-btn" type="button" data-act="pf-datei" data-ziel="teil">+ Bestandteil</button></section>
       <section class="pf-karte"><h2>Fügen: Baugruppen</h2>${gruppen}<button class="pf-btn" type="button" data-act="pf-datei" data-ziel="gruppe">+ Baugruppe</button></section>`;
@@ -7223,6 +7343,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         pf.seite = "projekt"; pf.projekt = id; render(); break;
       }
       case "pf-datei": pfDateiZiel = el.dataset.ziel; $("#pfDatei").click(); break;
+      case "pf-v-drehen": endmodellDrehen(el.dataset.achse); break;
       case "pf-weiter": if (P) { P.status = "bestandteile"; render(); } break;
       case "pf-schritt": if (P && el.dataset.z) { P.status = el.dataset.z; render(); } break;
       case "pf-betrieb": pf.betrieb = el.dataset.id; render(); break;
@@ -8963,7 +9084,8 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         const P = praesProjekt("PV"), V = kettenVarianten(P);
         await modellHolen(vorf.ende.id);
         const bild = Ansicht.standbildFrei(vorf.ende.id, 480, 300, -0.55, 0.5) || "";
-        return { bereit: true, bild, titel: P.titel, teile: P.teile.map(t => (t.name || "").trim() || stoffVon(t)).concat(P.gruppen.map(g => g.name)),
+        return { bereit: true, bild, eigen: !!(vorf.kette && Object.keys(vorf.kette).length), editor: ketteEditor(),
+          bauteile: P.teile.filter(t => t.m && t.m.id).map(t => ({ id: t.m.id, name: (t.name || "").trim() || stoffVon(t), mark: ((vorf.ende.markiert || {})[t.m.id] || []).length })), titel: P.titel, teile: P.teile.map(t => (t.name || "").trim() || stoffVon(t)).concat(P.gruppen.map(g => g.name)),
           ketten: V.map(K => ({ name: K.name, tage: K.tage, kosten: K.kosten, stationen: K.stationen.map((s, i) => ({ nr: i + 1, w: s.w, name: WERK[s.w].name, verfahren: s.verfahren })) })) };
       }
       case "ansicht": {
@@ -8971,6 +9093,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         if (d.seite) pf.seite = d.seite;
         pf.angemeldet = d.angemeldet != null ? d.angemeldet : !istOeffentlich(pf.seite);
         if (d.projekt !== undefined) pf.projekt = d.projekt;
+        if (d.seite) setTimeout(() => { try { (document.scrollingElement || document.documentElement).scrollTop = 0; document.querySelectorAll("#plattform, #plattform .spalte").forEach(x => { x.scrollTop = 0; }); } catch (e) { /* leer */ } }, 0);
         if (d.anfrage) { pf.anfrage = d.anfrage; pf.teil = null; pf.stufe = null; pf.entwurf = null; pf.meldung = null; }
         render(); return true;
       }
@@ -9022,17 +9145,36 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
         speichern(); render(); return true;
       }
       case "endmodellDrehen": {
-        // Das Endmodell der Vorbereitung um 90° drehen; überall, wo es gezeigt wird, erscheint es so
+        const neu = await endmodellDrehen(d.achse);
+        return neu ? { id: neu.id, bild: Ansicht.standbildFrei(neu.id, 480, 300, -0.55, 0.5) || "" } : false;
+      }
+      case "endmodellBild": {
+        // Endmodell mit den Teilen, die zu einem Bestandteil gehören, in Rot
         if (!vorf.ende) return false;
         await modellHolen(vorf.ende.id);
-        const neu = modellGedreht(vorf.ende, ["x", "y", "z"].includes(d.achse) ? d.achse : "y");
-        if (!neu) return false;
-        const alt = vorf.ende.id;
-        vorf = JSON.parse(JSON.stringify(vorf).split(alt).join(neu.id));
-        Object.assign(vorf.ende, neu);
-        vorfSpeichern(); render();
-        return { id: neu.id, bild: Ansicht.standbildFrei(neu.id, 480, 300, -0.55, 0.5) || "" };
+        const mark = ((vorf.ende.markiert || {})[d.teil]) || [];
+        return { bild: Ansicht.standbildFrei(vorf.ende.id, 480, 300, +d.yaw || 0, 0.5, mark) || "", anzahl: Ansicht.komponentenZahl(vorf.ende.id) };
       }
+      case "endmodellMarkieren": {
+        // Ein Teil des Endmodells dem Bestandteil zuordnen oder wieder lösen
+        if (!vorf.ende || !d.teil) return false;
+        await modellHolen(vorf.ende.id);
+        const k = Ansicht.trefferFrei(vorf.ende.id, 480, 300, +d.yaw || 0, 0.5, d.x * 480, d.y * 300);
+        if (k >= 0) {
+          const m = vorf.ende.markiert = vorf.ende.markiert || {}, L = m[d.teil] = m[d.teil] || [];
+          const i = L.indexOf(k);
+          if (i >= 0) L.splice(i, 1); else L.push(k);
+          vorfSpeichern(); render();
+        }
+        return { treffer: k, bild: Ansicht.standbildFrei(vorf.ende.id, 480, 300, +d.yaw || 0, 0.5, ((vorf.ende.markiert || {})[d.teil]) || []) || "" };
+      }
+      case "ketteSetzen": {
+        // Eigene Kette: für einen Arbeitsgang Verfahren und Betrieb wählen
+        vorf.kette = vorf.kette || {};
+        vorf.kette[d.id] = { v: d.v, w: d.w };
+        vorfSpeichern(); render(); return true;
+      }
+      case "ketteAutomatisch": vorf.kette = null; vorfSpeichern(); render(); return true;
       case "zusagenAndere": {
         const a = state.auftraege[0];
         if (!a || !a.vorbereitung) return false;

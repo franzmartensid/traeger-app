@@ -70,6 +70,8 @@ button { cursor: pointer; }
 #bild .leise { stroke: var(--sekundaer); }
 #bild .trenn { stroke: var(--hell); }
 #bild .zeichen .stopp { fill: var(--akzent); }
+#bild .d3 { font: 400 11px var(--schrift); fill: currentColor; }
+#bild .d3.klein { font-size: 7px; }
 #bild .zeichen .gruen { fill: var(--akzent-hell); }
 #bild .zeichen text { fill: #fff; font: 400 13px var(--schrift); }
 #traegerG { fill: var(--tinte); }
@@ -141,6 +143,18 @@ button { cursor: pointer; }
 .ausrichten { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: center; }
 .ausrichten img { width: 240px; height: 150px; object-fit: contain; background: var(--papier); display: block; }
 .dreh-knoepfe { display: grid; justify-items: start; gap: 2px; }
+.markteile { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; }
+.markteile .leise-knopf { text-decoration: none; color: var(--grau); }
+.markteile .leise-knopf.an { color: var(--tinte); text-decoration: underline; text-decoration-color: var(--akzent); text-decoration-thickness: 2px; }
+.markfeld { position: relative; }
+.markfeld img { width: 480px; max-width: 100%; height: auto; aspect-ratio: 480 / 300; display: block; background: var(--papier); cursor: crosshair; }
+.markdreh { position: absolute; right: 0; bottom: 0; display: flex; gap: 8px; }
+.markdreh .leise-knopf { text-decoration: none; font-size: 22px; padding: 0 6px; }
+.kz-liste { display: grid; gap: 0; }
+.kz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linie); }
+.kz:first-child { border-top: 0; }
+.kz span { font-size: 15px; }
+.kz select { width: 100%; border: 0; border-bottom: 1px solid var(--sekundaer); background: transparent; padding: 6px 0; font-size: 15px; }
 
 body.modus-start .kopf, body.modus-start #bild, body.modus-start .storyboard, body.modus-start .leiste, body.modus-start .geraet { visibility: hidden; }
 body.modus-folien .kopf { display: none; }
@@ -176,6 +190,7 @@ body.modus-einrichten .einrichten { display: block; }
 (function () {
   "use strict";
   const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ---------- Bühne einpassen ---------- */
@@ -330,6 +345,12 @@ body.modus-einrichten .einrichten { display: block; }
         <div class="dreh-knoepfe"><button class="leise-knopf" type="button" data-a="drehen" data-achse="x">Nach vorn kippen</button>
         <button class="leise-knopf" type="button" data-a="drehen" data-achse="z">Zur Seite kippen</button>
         <button class="leise-knopf" type="button" data-a="drehen" data-achse="y">Um die Hochachse drehen</button></div></div></section>
+      ${vorb.bauteile && vorb.bauteile.length ? `<section><h2>Bauteile im Endmodell</h2>
+        <div class="markteile">${vorb.bauteile.map(b => `<button class="leise-knopf${b.id === markTeil ? " an" : ""}" type="button" data-a="markteil" data-id="${b.id}" aria-pressed="${b.id === markTeil}">${esc(b.name)}</button>`).join("")}</div>
+        <div class="markfeld"><img id="markBild" alt="Endmodell, Teil antippen"><span class="markdreh"><button class="leise-knopf" type="button" data-a="markdreh" data-d="-1" aria-label="Ansicht nach links drehen">‹</button><button class="leise-knopf" type="button" data-a="markdreh" data-d="1" aria-label="Ansicht nach rechts drehen">›</button></span></div></section>` : ""}
+      ${vorb.editor && vorb.editor.length ? `<section><h2>Kette zusammenstellen</h2><div class="kz-liste">${vorb.editor.map(r => `<label class="kz"><span>${esc(r.titel)}</span>
+          <select data-kz="${esc(r.id)}">${r.optionen.map(o => `<option value="${esc(o.wert)}" ${o.wert === r.wahl ? "selected" : ""}>${esc(o.text)}</option>`).join("")}</select></label>`).join("")}</div>
+        ${vorb.eigen ? `<button class="leise-knopf" type="button" data-a="kauto">Wieder automatisch</button>` : ""}</section>` : ""}
       <section><h2>Kette</h2><div class="wahl">${vorb.ketten.map((k, i) => `<label><input type="radio" name="kette" value="${i}" ${i === konfig.kette ? "checked" : ""}>
         <span>${esc(k.name)}<small>${k.stationen.length} Schritte, ${k.tage} Arbeitstage</small></span></label>`).join("")}</div></section>
       <section><h2>Gezeigter Schritt</h2><div class="wahl">${K.stationen.map(s => `<label><input type="radio" name="station" value="${s.nr}" ${s.nr === konfig.station ? "checked" : ""}>
@@ -342,11 +363,25 @@ body.modus-einrichten .einrichten { display: block; }
             <textarea data-f="text" aria-label="Text">${esc(m.text || "")}</textarea></div>`).join("")
           + `<button class="leise-knopf" type="button" data-a="neu">Hinweis hinzufügen</button>` : `<p class="hinweis">Der erste Schritt hat keine Vorgänger</p>`}
       </section>${fertigKnopf()}`;
+    markBildHolen();
+  }
+  /* Das Endmodell mit den Teilen des gewählten Bestandteils in Rot; ein Klick ordnet ein Teil zu oder löst es */
+  let markTeil = null, markYaw = -0.55;
+  async function markBildHolen() {
+    const img = $("#markBild");
+    if (!img || !vorb || !vorb.bauteile || !vorb.bauteile.length) return;
+    if (!vorb.bauteile.some(b => b.id === markTeil)) { markTeil = vorb.bauteile[0].id; $$("[data-a=markteil]").forEach(b => { b.classList.toggle("an", b.dataset.id === markTeil); b.setAttribute("aria-pressed", b.dataset.id === markTeil); }); }
+    try { const r = await befehl(WEB, "endmodellBild", { teil: markTeil, yaw: markYaw }); if (r && r.bild) img.src = r.bild; } catch (e) { /* leer */ }
   }
   const fertigKnopf = () => `<div class="fertig"><button class="knopf pri" type="button" data-a="fertig">Fertig</button></div>`;
   $("#einrichten").addEventListener("change", e => {
     const t = e.target;
     if (t.name === "kette") { konfig.kette = +t.value; einrichtenZeichnen(); return; }
+    if (t.dataset.kz) {
+      const [v, w] = t.value.split("|");
+      befehl(WEB, "ketteSetzen", { id: t.dataset.kz, v, w }).then(async () => { konfig.kette = 0; konfigSpeichern(); await vorbereitungHolen(); einrichtenZeichnen(); }).catch(err => console.warn(err));
+      return;
+    }
     if (t.name === "station") { konfig.station = +t.value; konfig.anmerkungen.forEach(m => { if (+m.von >= konfig.station) m.von = 1; }); einrichtenZeichnen(); return; }
     const n = t.closest(".notiz");
     if (n && t.dataset.f) { konfig.anmerkungen[+n.dataset.i][t.dataset.f] = t.dataset.f === "von" ? +t.value : t.value; konfigSpeichern(); }
@@ -356,11 +391,20 @@ body.modus-einrichten .einrichten { display: block; }
     if (n && t.dataset.f === "text") { konfig.anmerkungen[+n.dataset.i].text = t.value; konfigSpeichern(); }
   });
   $("#einrichten").addEventListener("click", async e => {
+    const bild = e.target.closest("#markBild");
+    if (bild && markTeil) {
+      const r = bild.getBoundingClientRect();
+      try { const x = await befehl(WEB, "endmodellMarkieren", { teil: markTeil, yaw: markYaw, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); if (x && x.bild) bild.src = x.bild; } catch (err) { console.warn(err); }
+      return;
+    }
     const b = e.target.closest("[data-a]");
     if (!b) return;
     if (b.dataset.a === "neu") { konfig.anmerkungen.push({ von: 1, teil: vorb.teile[0] || "", text: "" }); konfigSpeichern(); einrichtenZeichnen(); }
     else if (b.dataset.a === "weg") { konfig.anmerkungen.splice(+b.closest(".notiz").dataset.i, 1); konfigSpeichern(); einrichtenZeichnen(); }
     else if (b.dataset.a === "fertig") { await vorbereitungHolen(); startZeigen(); }
+    else if (b.dataset.a === "markteil") { markTeil = b.dataset.id; $$("[data-a=markteil]").forEach(x => { x.classList.toggle("an", x === b); x.setAttribute("aria-pressed", x === b); }); markBildHolen(); }
+    else if (b.dataset.a === "markdreh") { markYaw += (+b.dataset.d) * Math.PI / 4; markBildHolen(); }
+    else if (b.dataset.a === "kauto") { await befehl(WEB, "ketteAutomatisch"); await vorbereitungHolen(); einrichtenZeichnen(); }
     else if (b.dataset.a === "drehen") {
       b.disabled = true;
       try { await befehl(WEB, "endmodellDrehen", { achse: b.dataset.achse }); await vorbereitungHolen(); } catch (err) { console.warn(err); }
@@ -584,6 +628,8 @@ body.modus-einrichten .einrichten { display: block; }
   const wellen = (x, y, suchen, v = 0) => `<g class="wellen${suchen ? " suchen" : ""}">${[0, 1, 2].map(i => { const h = 5 + i * 5, r = h * 1.35; return `<path class="s auf" style="--d:${v + i * 160}ms" d="M${x + i * 8} ${y - h} A${r} ${r} 0 0 1 ${x + i * 8} ${y + h}"/>`; }).join("")}</g>`;
   const nrKreis = (x, y, t, art, v = 0) => `<g class="nrk ${art} auf" style="--d:${v}ms"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${t}</text></g>`;
   const nrArt = nr => { const st = stationStatus(nr); return st === "abgeschlossen" ? "fertig" : ["in-arbeit", "lieferung"].includes(st) ? "jetzt" : "offen"; };
+  const dateiD = (x, y, w = 29, h = 38) => `M${x} ${y} h${w - 9} l9 9 v${h - 9} h${-w} Z M${x + w - 9} ${y} v9 h9`;
+  const dreiDDatei = (x, y, v = 0) => Z(dateiD(x, y), v) + `<text class="d3 auf" style="--d:${v + 450}ms" x="${x + 14.5}" y="${y + 29}" text-anchor="middle">3D</text>`;
   const hakenD = (x, y, s = 1) => `M${x - 7 * s} ${y} l${4.5 * s} ${4.5 * s} l${9 * s} ${-9.5 * s}`;
 
   /* Feste Teile je Sequenz: entstehen einmal (sie ziehen sich), verschwinden weich */
@@ -620,7 +666,7 @@ body.modus-einrichten .einrichten { display: block; }
     const a = auftrag(), s = hauptStation(), n = naechsteStation(), d = ms => (neu ? ms : 0), soll = new Map();
     const add = (key, seq, html, nachher) => soll.set(key, [seq, html, nachher]);
     add("s1-person", 1, person(64, 795, 0));
-    add("s1-daten", 1, Z(wuerfelD(108, 787, 1.7), d(500)));
+    add("s1-daten", 1, dreiDDatei(94, 768, d(500)));
     if (folie >= 1) {
       add("s1-pfeil", 1, Z(pfeilD(134, 787, 268, 787), 0));
       add("s1-plattform", 1, Z(rechteckD(282, 757, 96, 60.3), d(550), "flaeche plattform"));
@@ -810,7 +856,7 @@ body.modus-einrichten .einrichten { display: block; }
       const verz = 300 + si * 260, dauer = 700 + (x2 - x1) * 3.2, ankunft = jetzt + verz + dauer;
       if (k) k.farbeAb = Math.max(k.farbeAb, ankunft);
       const g = neuEl("g", { class: "wuerfel", opacity: 0 });
-      g.innerHTML = `<path class="s flaeche" d="${wuerfelD(0, 0, 1.45)}"/>`;
+      g.innerHTML = `<path class="s flaeche" d="${dateiD(-9, -12, 18, 24)}"/><text class="d3 klein" x="0" y="7" text-anchor="middle">3D</text>`;
       $("#seq1 .flug").appendChild(g);
       const t0 = jetzt + verz;
       const lauf = t => {
