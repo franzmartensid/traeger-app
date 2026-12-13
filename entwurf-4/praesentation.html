@@ -39,7 +39,7 @@ button { cursor: pointer; }
 .geraet.sofort { transition: none; }
 .geraet.weg { opacity: 0; pointer-events: none; }
 .geraet .rahmen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
-.geraet .rahmen * { fill: none; stroke: var(--tinte); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.geraet .rahmen * { fill: none; stroke: var(--tinte); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .geraet .schirm { position: absolute; overflow: hidden; background: var(--papier); z-index: 1; }
 .web { width: 1016px; height: 638px; }
 .web .schirm { left: 4px; top: 4px; width: 1008px; height: 630px; }
@@ -51,13 +51,13 @@ button { cursor: pointer; }
 /* Storyboard im unteren Viertel: Strichgrafik, 2 px, runde Enden */
 .storyboard { position: absolute; left: 0; top: 675px; width: 1600px; height: 225px; background: var(--papier); z-index: 0; }
 #bild { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; z-index: 1; overflow: visible; pointer-events: none; color: var(--tinte); }
-#bild .s { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#bild .s { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 #bild .flaeche { fill: var(--papier); }
 #bild .linie { stroke: var(--sekundaer); stroke-dasharray: 1; }
 #bild .kreis { fill: var(--papier); stroke-dasharray: 1; transition: fill 700ms ease; }
 #bild .kreis.f-fertig { fill: var(--dunkel); stroke: var(--dunkel); }
-#bild .haken { stroke-dasharray: 1; stroke-width: 2.4; stroke: #fff; }
-#bild .nrk circle { fill: var(--papier); stroke: currentColor; stroke-width: 1.5; }
+#bild .haken { stroke-dasharray: 1; stroke-width: 1.7; stroke: #fff; }
+#bild .nrk circle { fill: var(--papier); stroke: currentColor; stroke-width: 1.05; }
 #bild .nrk text { fill: currentColor; font: 400 13px var(--schrift); }
 #bild .nrk.jetzt circle { fill: var(--akzent); stroke: var(--akzent); }
 #bild .nrk.fertig circle { fill: var(--dunkel); stroke: var(--dunkel); }
@@ -66,7 +66,7 @@ button { cursor: pointer; }
 #bild .seq.vorbei .nrk.fertig circle { fill: #CFCFCF; stroke: #CFCFCF; }
 #bild .seq.vorbei .nrk text { fill: currentColor; }
 #bild .seq.vorbei .nrk.fertig text { fill: #fff; }
-#bild use.ico { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+#bild use.ico { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 #bild .leise { stroke: var(--sekundaer); }
 #bild .trenn { stroke: var(--hell); }
 #bild .zeichen .stopp { fill: var(--akzent); }
@@ -214,8 +214,10 @@ body.modus-einrichten .einrichten { display: block; }
   const such = new URLSearchParams(location.search), raum = such.get("raum");
   const zusatz = "?praes" + (raum ? "&raum=" + encodeURIComponent(raum) : "");
   const WEB = $("#web"), WEB2 = $("#web2"), HA = $("#appA"), HB = $("#appB");
-  WEB.src = "index.html" + zusatz;
+  WEB.src = "index.html" + zusatz + "&fuehren";
   [HA, HB].forEach(f => { f.src = "handy.html" + zusatz; });
+  /* Die Website des Betriebs lädt gleich mit, damit sie in der Vorführung nicht erst später dazukommt */
+  WEB2.src = "index.html" + zusatz;
   const bereit = { web: false };
   let stand = null;
   let nId = 0;
@@ -259,7 +261,8 @@ body.modus-einrichten .einrichten { display: block; }
   }
   const laeuft = () => !!(stand && stand.praes && stand.praes.aktiv);
   const auftrag = () => (stand && stand.auftraege[0]) || null;
-  const projekt = () => (stand && stand.projekte[0]) || null;
+  /* Das Projekt der Vorführung: das mit dem Auftrag, sonst das neueste */
+  const projekt = () => { if (!stand) return null; const a = auftrag(), L = stand.projekte || []; return (a && a.projekt && L.find(P => P.id === a.projekt)) || L[0] || null; };
   function hauptStation() {
     const a = auftrag();
     if (a) { const q = a.stationen.find(s => s.nr === konfig.station) || a.stationen[Math.min(1, a.stationen.length - 1)]; return q ? { nr: q.nr, w: q.w, name: q.name, verfahren: q.verfahren } : null; }
@@ -321,7 +324,7 @@ body.modus-einrichten .einrichten { display: block; }
     b.disabled = true;
     try {
       if (a === "starten") {
-        await Promise.all([HA, HB].map(geladen));
+        await Promise.all([HA, HB, WEB2].map(geladen));
         await befehl(WEB, "sichern");
         await befehl(WEB, "start", { konfig });
         gesehen = null; grafikLeeren(); folie = -1;
@@ -545,15 +548,20 @@ body.modus-einrichten .einrichten { display: block; }
     return [kettenX(s.nr - 1, K.stationen.length) - 18, PL[1] - 18 * 638 / 1016, 36 / 1016];
   }
   /* Ein Betrieb prüft den Auftrag: seine Website wächst rechts aus seinem Kreis, die Plattform rückt klein nach links unten */
-  function web2Laden() { if (!WEB2.getAttribute("src") || WEB2.getAttribute("src") === "about:blank") { gemeldet.delete(WEB2); WEB2.src = "index.html" + zusatz; } }
-  function web2Leeren() { if (folie === 3) return; gemeldet.delete(WEB2); WEB2.src = "about:blank"; }
+  function web2Laden() { /* lädt mit der Seite */ }
+  function web2Leeren() { /* bleibt geladen */ }
   async function betriebZeigen() {
     const a = auftrag(), s = hauptStation();
     setze("web", WEB_ECKE);
     web2Laden();
     const k = betriebKreis();
-    if (stellung.web2 !== WEB2_GROSS) setze("web2", WEB2_GROSS, k ? { von: k, unsichtbar: true, nach: 900 } : {});
+    /* Erst zeigen, wenn die Website des Betriebs den Auftrag kennt: dann ist der Betrieb angemeldet und hat seine Anfrage */
+    for (let i = 0; i < 12; i++) {
+      try { const r = await befehl(WEB2, "melden"); if (r && r.auftraege.some(x => x.id === a.id)) break; } catch (e) { /* weiter warten */ }
+      await new Promise(r => setTimeout(r, 500));
+    }
     await befehl(WEB2, "ansicht", { konto: s.w, seite: "anfrage", anfrage: { a: a.id, nr: s.nr }, angemeldet: true });
+    if (stellung.web2 !== WEB2_GROSS) setze("web2", WEB2_GROSS, k ? { von: k, unsichtbar: true, nach: 300 } : {});
   }
   /* Die Betriebe sagen nacheinander zu (nachdem die Daten angekommen sind) */
   function zusagenPlanen(verz) {

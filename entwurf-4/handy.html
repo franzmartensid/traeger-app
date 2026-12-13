@@ -6589,7 +6589,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
   }
   /* Neue Fassung erkennen: Ein offener Tab holt sich die neue Fassung, sobald er wieder in den Vordergrund kommt
      (zum Beispiel nach einem Scan, bei dem Safari nur den alten Tab nach vorn holt). */
-  const BUILD = "20261213173020";
+  const BUILD = "20261213182639";
   let letzterScan = null;
   let fassungGeprueft = 0;
   async function pruefeFassung() {
@@ -7950,6 +7950,10 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
     netz.sb = window.supabase.createClient(NETZ.url, NETZ.key, { auth: { persistSession: false, autoRefreshToken: false } });
     (netz.warten || []).forEach(w => ablegen.apply(null, w)); netz.warten = null;
     netzStatus("verbindet");
+    /* In der Präsentation führt nur die Website (mit „fuehren“); die übrigen Rahmen hängen über den Tab-Kanal daran.
+       So kann ein später geladener Rahmen nie einen älteren Stand vom Server übernehmen. */
+    const q = new URLSearchParams(location.search);
+    if (window.parent !== window && q.has("praes") && !q.has("fuehren")) return;
     netz.ohneSperre = !(navigator.locks && navigator.locks.request);
     if (!netz.ohneSperre) netzSperre(document.visibilityState === "visible");
     else netzFuehren();
@@ -9103,7 +9107,7 @@ html.ansicht-website .pf-inhalt.web { padding: 0; }
       projekte: state.plattform.projekte.map(P => ({ id: P.id, titel: P.titel, status: P.status, auftrag: P.auftrag, wahl: P.wahl, sucheStart: P.sucheStart || 0,
         teile: P.teile.map(t => ({ name: (t.name || "").trim() || stoffVon(t), stoff: stoffVon(t) })),
         varianten: (P.varianten || []).map(K => ({ name: K.name, stationen: K.stationen.map(s => ({ w: s.w, name: WERK[s.w].name, verfahren: s.verfahren })) })) })),
-      auftraege: state.auftraege.map(a => ({ id: a.id, titel: a.titel, traeger: a.traeger, vorbereitung: !!a.vorbereitung, zurueck: !!a.zurueck,
+      auftraege: state.auftraege.map(a => ({ id: a.id, projekt: a.projekt || null, titel: a.titel, traeger: a.traeger, vorbereitung: !!a.vorbereitung, zurueck: !!a.zurueck,
         logistik: a.logistik ? { von: a.logistik.von, nach: a.logistik.nach, status: a.logistik.status } : null,
         stationen: a.stationen.map(q => ({ nr: q.nr, w: q.werkstatt, name: WERK[q.werkstatt].name, verfahren: q.verfahren, status: q.status, bestaetigt: !!q.bestaetigt })),
         anmerkungen: a.anmerkungen.map(x => ({ id: x.id, art: x.art, rueckfrage: !!x.rueckfrage, von: x.von, bezug: x.bezug, offen: !!x.offen, antworten: x.antworten.length, text: x.abschrift || "", zeit: x.zeit })) })),
